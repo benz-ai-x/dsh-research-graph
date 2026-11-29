@@ -203,7 +203,7 @@ export function createSessionMergeHostModule(
         || target.archived || target.cwd.trim() === '') {
         throw new SessionMergeHostError(
           'invalid-target',
-          'The Merge target must be independent, unarchived, ordinary, and have a working directory',
+          'The Merge target must be an independent, unarchived Canvas Session with a working directory',
           'resolving',
         )
       }

@@ -467,7 +467,7 @@
   margin: 0 0 12px;
 }
 
-.collapsed .newSession {
+.collapsed :where(:scope, *) .newSession {
   flex: none;
   align-self: flex-start;
   width: 36px;
@@ -479,7 +479,7 @@
   background: transparent;
 }
 
-.collapsed .newSession:hover {
+.collapsed :where(:scope, *) .newSession:hover {
   background: var(--dsw-alias-interactive-bg-hover);
 }
 
@@ -489,7 +489,7 @@
   white-space: nowrap;
 }
 
-.collapsed .newSessionLabel {
+.collapsed :where(:scope, *) .newSessionLabel {
   max-width: 0;
 }
 

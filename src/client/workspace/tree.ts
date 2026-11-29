@@ -11,6 +11,7 @@ import type {
   SessionStatusSnapshot,
 } from '@deepseek-ai/dsh-client-ui-session-status/client'
 import type { SessionId } from '@deepseek-ai/dsh-session/types'
+// Local delta vs upstream: use the package's shared Canvas-origin predicate on Host and Client.
 import { isCanvasSessionOrigin } from '../../session-origin.ts'
 import { assertNever } from '@deepseek-ai/dsh-util-values'
 import { workspaceTitleOf } from '@deepseek-ai/dsh-util-workspace-path'
@@ -40,7 +41,7 @@ export function owningGroupKey(
 export type SessionPendingInteractionStatus = 'approval' | 'plan-review' | 'question'
 type SessionStatuses = SessionStatusSnapshot
 
-/** Resolve the ordinary browser row that represents the viewed Session or its nearest ordinary ancestor. */
+/** Resolve the browser row for the viewed Session or its nearest ancestor eligible as a Canvas Session. */
 export function currentRowSessionId(list: SessionListState): SessionId | undefined {
   let session = Object.values(list.byId).find(row => (row.retainedBy.mainView ?? 0) > 0)
   const seen = new Set<SessionId>()

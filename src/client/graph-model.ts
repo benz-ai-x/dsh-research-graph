@@ -295,10 +295,10 @@ function byRecency(a: SessionSummary, b: SessionSummary): number {
 /**
  * Derive the session graph for one scope.
  *
- * Rules: blank rows are excluded except the Viewed Session; subagent and
- * side rows never render as ordinary canvas nodes (subagents fold into
+ * Rules: blank rows are excluded except the Viewed Session; Subagent and
+ * Side Conversation rows never become Canvas Sessions (subagents fold into
  * ancestor badges); a Branch edge requires the parent to be a visible Canvas
- * Session (a Branch taken inside a non-ordinary Session renders as a new Root
+ * Session (a Branch whose parent is not a Canvas Session becomes a new Root
  * Session); every canvas node carries the badge totals of its own
  * uninterrupted subagent chain. Session Clusters partition Canvas Sessions by Root Session.
  * @param list - the sessions-list snapshot.
@@ -371,8 +371,8 @@ function deriveRowsGraph(
   const branchParent = new Map<SessionId, SessionId>()
   const branchChildren = new Map<SessionId, SessionSummary[]>()
   for (const row of visible.values()) {
-    // Ordinary Host parentage wins over a Branch Origin. Side conversations
-    // are excluded: their source parent is not an ordinary Branch relation.
+    // Host parentage between Canvas Sessions wins over a Branch Origin. Side
+    // Conversations are excluded: their source parent does not create a Branch.
     const parentId = row.parentId ?? branchOrigins?.get(row.id)
     if (!isCanvasSessionOrigin(row.origin) || parentId === undefined) continue
     const parent = visible.get(parentId as SessionId)

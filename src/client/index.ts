@@ -294,8 +294,8 @@ async function registerUi(ctx: Context): Promise<void> {
         if (!result.ok) throw new Error(result.error.message)
         return result.value.origins
       },
-      // Canvas Sessions exclude Subagent Sessions by construction, so
-      // navigation is a plain open.
+      // Canvas Sessions exclude Subagent and Side Conversations by construction,
+      // so navigation is a plain open.
       openSession: (id: SessionId) => {
         ctx.uiWorkspace.openSession(id)
       },

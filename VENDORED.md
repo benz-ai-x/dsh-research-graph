@@ -44,7 +44,8 @@ Every intentional difference from upstream is marked with a
 - `src/client/workspace/tree.ts` — `GroupNode` gains `folders`
   (`FolderNode`), `deriveGroups` partitions each Workspace's visible members
   between its folders and the unassigned remainder, and `TreeView` gains
-  `expandedFolders` (`folderViewKey`).
+  `expandedFolders` (`folderViewKey`). Origin classification also uses the
+  package-shared `isCanvasSessionOrigin` predicate as a marked local delta.
 - `src/client/workspace/stores.ts` — persisted `folderExpansion` view state
   (optional so pre-folder snapshots hydrate) with `setFolderExpanded`.
 - `src/client/workspace/rows/Rows.tsx` — new `FolderRowItem` (header, count,
@@ -164,7 +165,7 @@ The local Session Backup row action, Workspace-aware download naming, restore HO
 
 ### DSH 0.2.3-alpha.3 (2026-11-29): side Sessions and Renderer roots
 
-This is a targeted compatibility port, not a full re-vendor. `currentRowSessionId` maps a viewed subagent or side Session to its nearest ordinary ancestor, and every Workspace row/search path excludes both origins. The sidebar consumes the layout's `animating` owner prop and its reduced-motion rule. New Session HOC selectors account for the renderer's `[data-slot-children]` outlet, including list/item roots around contributed controls. The Workspace search dismissal uses the mount-independent DOM containment path.
+This is a targeted compatibility port, not a full re-vendor. `currentRowSessionId` maps a viewed subagent or side Session to its nearest ancestor eligible as a Canvas Session, and every Workspace row/search path excludes both origins. The sidebar consumes the layout's `animating` owner prop and its reduced-motion rule. New Session HOC selectors account for the renderer's `[data-slot-children]` outlet, including list/item roots around contributed controls. The Workspace search dismissal uses the mount-independent DOM containment path.
 
 The official package-root TypeScript and browser compatibility commitments remain in use. Harness tests alias the exact `ui-primitives` and `ui-slots` roots to their Client sources because Node's package root now exports only an empty Host `apply`. The vendored `default-workspace.ts` remains unchanged.
 
