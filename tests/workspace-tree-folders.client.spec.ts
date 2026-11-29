@@ -156,7 +156,7 @@ describe('Workspace tree folders', () => {
     expect(groups[0]?.sessions.map(node => node.id)).toEqual(['s1'])
   })
 
-  it('maps a side Session to its ordinary source row without listing the side Session', () => {
+  it('maps a Side Conversation to its nearest Canvas Session ancestor without listing the Side Conversation', () => {
     const list = listState({
       s1: session('s1'),
       side: session('side', { origin: 'side', parentId: id('s1'), retainedBy: { mainView: 1 } }),
