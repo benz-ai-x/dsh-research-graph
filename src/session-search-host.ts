@@ -90,7 +90,7 @@ export class SessionGraphSearchService extends TypertRemoteService {
     const scope = request.scope
     const workspace = scope.kind === 'workspace' ? workspaces.find(item => item.id === scope.workspaceId) : undefined
     const sessions = listed.filter(({ header }) =>
-      header.origin !== 'subagent'
+      header.origin === undefined
       && (request.includeArchived || !archived.has(header.id))
       && (scope.kind === 'all' || (scope.kind === 'directory' ? header.cwd === scope.cwd
         : workspace !== undefined && (workspace.sessionIds.includes(header.id) || workspace.path === header.cwd))),

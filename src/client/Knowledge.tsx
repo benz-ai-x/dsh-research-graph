@@ -59,14 +59,14 @@ export function KnowledgeProvider({ api, topics, read, models, openSession, bran
 }): ReactElement {
   const [dialogs, setDialogs] = useState<readonly KnowledgeDialog[]>([])
   const [exporting, setExporting] = useState<readonly ExportChoice[]>()
-  const exportTrigger = useRef<HTMLElement>()
-  const returnFocus = useRef<HTMLElement>()
+  const exportTrigger = useRef<HTMLElement>(null)
+  const returnFocus = useRef<HTMLElement>(null)
   useLayoutEffect(() => {
     // An async save can close before React removes inert from the reader.
     // Restore focus only after that commit, without moving the source scroll.
     const trigger = returnFocus.current
-    if (trigger === undefined) return
-    returnFocus.current = undefined
+    if (trigger === null) return
+    returnFocus.current = null
     if (trigger.isConnected) trigger.focus({ preventScroll: true })
   }, [dialogs, exporting])
   const [refresh, setRefresh] = useState(0)
@@ -77,7 +77,7 @@ export function KnowledgeProvider({ api, topics, read, models, openSession, bran
     setDialogs(current => [...current, dialog])
   }
   const close = (): void => {
-    returnFocus.current = dialogs.at(-1)?.trigger
+    returnFocus.current = dialogs.at(-1)?.trigger ?? null
     setDialogs(current => current.slice(0, -1))
   }
   const closeExport = (): void => {
@@ -164,7 +164,7 @@ export function KnowledgeEditor({ cardId, readRevisionId, synthesisDraft, frozen
   readonly t: Translate
   readonly draft?: ExtractionDraft
   readonly preparation?: ExtractionPreparation
-  readonly scrollContainer?: RefObject<HTMLElement>
+  readonly scrollContainer?: RefObject<HTMLElement | null>
 }): ReactElement {
   const [identity] = useState(() => cardId ?? synthesisDraft?.cardId ?? draft?.cardId ?? crypto.randomUUID())
   const [card, setCard] = useState<KnowledgeCard>()
@@ -193,12 +193,12 @@ export function KnowledgeEditor({ cardId, readRevisionId, synthesisDraft, frozen
   const editorRef = useRef<HTMLDivElement>(null)
   const scrollRef = scrollContainer ?? editorRef
   const resultRef = useRef<HTMLDivElement>(null)
-  const editTrigger = useRef<HTMLElement>()
-  const readingScroll = useRef<number>()
+  const editTrigger = useRef<HTMLElement>(null)
+  const readingScroll = useRef<number>(undefined)
   useLayoutEffect(() => {
-    if (editing || editTrigger.current === undefined) return
+    if (editing || editTrigger.current === null) return
     const trigger = editTrigger.current
-    editTrigger.current = undefined
+    editTrigger.current = null
     let cancelled = false
     // DraftGuard's parent ref removes inert after this child's layout effect.
     queueMicrotask(() => {
@@ -223,8 +223,8 @@ export function KnowledgeEditor({ cardId, readRevisionId, synthesisDraft, frozen
   }
   const dirty = editing && (draft !== undefined && card === undefined || JSON.stringify({ content, sources, selectedTopic, synthesis }) !== baseline.current)
   const discard = useDraftProtection(dirty, busy)
-  const attempt = useRef<{ readonly payload: string; readonly revisionId: string }>()
-  const write = useRef<AbortController>()
+  const attempt = useRef<{ readonly payload: string; readonly revisionId: string }>(undefined)
+  const write = useRef<AbortController>(undefined)
   useEffect(() => () => { write.current?.abort() }, [])
   useEffect(() => {
     const controller = new AbortController()
@@ -366,7 +366,7 @@ export function KnowledgeEditor({ cardId, readRevisionId, synthesisDraft, frozen
         <KnowledgeReader key={`${identity}:${version}`} card={card} initialRevisionId={version} read={read} t={t}
           onRetry={() => { setReload(value => value + 1) }} onEdit={revision => {
             if (busy) return
-            editTrigger.current = document.activeElement instanceof HTMLElement ? document.activeElement : undefined
+            editTrigger.current = document.activeElement instanceof HTMLElement ? document.activeElement : null
             readingScroll.current = scrollRef.current?.scrollTop
             loadRevisionDraft(revision)
             setFailed(false)

@@ -152,6 +152,23 @@ describe('Historical branch public Host workflow', () => {
     expect((await restarted.ctx.sessionPersistence.list()).filter(item => item.header.parentSession === host.source.id)).toHaveLength(1)
   })
 
+  it('rejects a side conversation before preparing a historical Branch', async () => {
+    const host = await fixture()
+    const side = host.ctx.sessions.create(undefined, {
+      meta: { cwd: '/a', origin: 'side', parentSession: host.source.id },
+    })
+    side.append('turn/start', { turn: 1 })
+    side.append('user/message', createUserMessage({
+      source: { kind: 'user' }, content: [{ type: 'text', text: 'Side question' }],
+    }), { surfaceOp: 'append' })
+    side.append('turn/end', { turn: 1, reason: { kind: 'completed' } })
+    const resume = vi.spyOn(host.ctx.agents, 'resume')
+    await expect(host.ctx.sessionGraphBranch.prepare({
+      ...host.request, sessionId: side.id, startSeq: 0, endSeq: 2,
+    }, signal())).rejects.toThrow('This source cannot be branched')
+    expect(resume).not.toHaveBeenCalled()
+  })
+
   it('refuses invalid, past-end and stale boundaries before creating a target', async () => {
     const host = await fixture()
     const resume = vi.spyOn(host.ctx.agents, 'resume').mockResolvedValue(undefined)

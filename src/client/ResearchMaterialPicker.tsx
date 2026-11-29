@@ -33,7 +33,7 @@ export function ResearchMaterialPicker({ api, useSessions, read, t, selection, t
   const [selected, setSelected] = useState('')
   const [busy, setBusy] = useState(false)
   const [failed, setFailed] = useState(false)
-  const active = useRef<AbortController>()
+  const active = useRef<AbortController>(undefined)
   const search = async (): Promise<void> => {
     active.current?.abort()
     const controller = new AbortController()

@@ -16,7 +16,7 @@ export function KnowledgeExport({ cards, api, t }: {
   const [preview, setPreview] = useState<KnowledgeExportResult>()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string>()
-  const active = useRef<AbortController>()
+  const active = useRef<AbortController>(undefined)
   const urls = useRef(new Map<string, ReturnType<typeof setTimeout>>())
   useEffect(() => () => {
     active.current?.abort()

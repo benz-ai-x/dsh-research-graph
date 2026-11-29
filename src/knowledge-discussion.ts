@@ -8,7 +8,7 @@ import { inspectHarnessSession } from './session-inspect.ts'
 export async function readKnowledgeDiscussion(ctx: Context, address: KnowledgeDiscussionAddress, signal: AbortSignal): Promise<KnowledgeSource> {
   const snapshot = await inspectHarnessSession(ctx, address.sessionId as SessionId, signal)
   signal.throwIfAborted()
-  if (snapshot.meta.origin === 'subagent') throw new Error('Select a direct discussion')
+  if (snapshot.meta.origin !== undefined) throw new Error('Select a direct discussion')
   const turns = discussionTurns(snapshot.events)
   const first = turns.findIndex(turn => turn.startSeq === address.startSeq)
   const last = turns.findIndex(turn => turn.endSeq === address.endSeq)

@@ -21,7 +21,7 @@ export function withKnowledgeCards(graph: SessionGraph, cards: readonly Knowledg
           id: sessionId, clusterId: sessionId, title: source.title, blank: false, displayStatus: undefined, viewed: false,
           updatedAt: source.source.turns.at(-1)!.startedAt, subagentCount: 0, runningSubagents: 0, branchFrom: undefined, mergeSources: [],
           retainedSource: source.source,
-          topicSource: { sessionId, title: source.title, status: row === undefined || row.origin === 'subagent' ? 'unavailable' : 'listed', archived: archived.has(sessionId),
+          topicSource: { sessionId, title: source.title, status: row === undefined || row.origin !== undefined ? 'unavailable' : 'listed', archived: archived.has(sessionId),
             ...(source.cwd === undefined ? {} : { cwd: source.cwd }) },
         })
         children.set(sessionId, [])

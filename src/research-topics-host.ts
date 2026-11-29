@@ -45,7 +45,7 @@ export class ResearchTopicsService extends TypertRemoteService {
         sources: topic.references.map(reference => {
           const header = byId.get(reference.sessionId)
           const base = { ...reference, archived: archived.has(reference.sessionId) }
-          if (header === undefined || header.origin === 'subagent') return { ...base, status: 'unavailable' as const }
+          if (header === undefined || header.origin !== undefined) return { ...base, status: 'unavailable' as const }
           const workspace = owner(header)
           return {
             sessionId: reference.sessionId, title: reference.title,
@@ -106,7 +106,7 @@ export class ResearchTopicsService extends TypertRemoteService {
     const references: ResearchTopicReference[] = []
     for (const id of new Set(ids)) {
       const source = byId.get(id)
-      if (source === undefined || source.origin === 'subagent') throw new Error('Source Session is unavailable')
+      if (source === undefined || source.origin !== undefined) throw new Error('Source Session is unavailable')
       const owner = ownerOf(source)
       references.push({
         sessionId: id,

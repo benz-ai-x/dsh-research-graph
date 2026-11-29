@@ -28,7 +28,7 @@ import { resolveSlotLabel } from '@deepseek-ai/dsh-client-ui-slots'
 import { SlotRegistry } from '@deepseek-ai/dsh-client-ui-renderer/client'
 import { EMPTY_CONVERSATION_SNAPSHOT } from '@deepseek-ai/dsh-client-ui-conversation/client'
 import type {
-  ConvViewProps, InputActions, InputState, ViewTab,
+  ConversationFocus, ConvViewProps, InputActions, InputState, ViewTab,
 } from '@deepseek-ai/dsh-client-ui-conversation/client'
 import {
   ConversationSession, ConversationSessionHeader,
@@ -932,14 +932,18 @@ describe('Knowledge Cards registered Graph workflow', () => {
     fireEvent.click(screen.getByRole('button', { name: '提炼知识' }))
     const dialog = await screen.findByRole('dialog', { name: '提炼知识' })
     fireEvent.click(within(dialog).getByRole('button', { name: '预览纳入材料' }))
-    fireEvent.click(await within(dialog).findByRole('button', { name: '生成知识草稿' }))
-    fireEvent.click(within(dialog).getByRole('button', { name: '打开会话' }))
+    const openingGenerate = await within(dialog).findByRole('button', { name: '生成知识草稿' }) as HTMLButtonElement
+    await waitFor(() => { expect(openingGenerate.disabled).toBe(false) })
+    fireEvent.click(openingGenerate)
+    fireEvent.click(await within(dialog).findByRole('button', { name: '打开会话' }))
     expect(b.open).toHaveBeenCalledWith('a')
     expect(b.extractKnowledge.mock.calls[0]?.[1]?.aborted).toBe(true)
     await act(async () => { opening.resolve({ ok: true, value: { provider: 'fixture', model: 'fixed-v1', drafts: [] } }) })
     expect(within(dialog).queryByRole('textbox', { name: '结论' })).toBeNull()
-    fireEvent.click(within(dialog).getByRole('button', { name: '生成知识草稿' }))
-    fireEvent.click(within(dialog).getByRole('button', { name: '开新分支' }))
+    const branchingGenerate = within(dialog).getByRole('button', { name: '生成知识草稿' }) as HTMLButtonElement
+    await waitFor(() => { expect(branchingGenerate.disabled).toBe(false) })
+    fireEvent.click(branchingGenerate)
+    fireEvent.click(await within(dialog).findByRole('button', { name: '开新分支' }))
     expect(b.fork).toHaveBeenCalledWith({ sessionId: 'a', increaseTitle: true })
     expect(b.extractKnowledge.mock.calls[1]?.[1]?.aborted).toBe(true)
     await act(async () => { branching.resolve({ ok: true, value: { provider: 'fixture', model: 'fixed-v1', drafts: [] } }) })
@@ -1759,13 +1763,14 @@ function mount(
   // whole observable effect, and passing both shapes keeps the bench running
   // across every matrix Harness (extra props are ignored on older alphas).
   const selectView = (view: string): void => { conversation.actions.setView(view) }
-  const openView = (view: string, focus: string): void => {
+  const openView = (view: string, focus: ConversationFocus): void => {
     conversation.actions.openView(view, focus)
   }
   const useInput = bindSnapshotSelector(createSnapshotStore<InputState>({
     draft: '', attachmentIds: [], draftRev: 0, phase: 'plain', occurrences: [], queue: [],
   }))
   const useInspectCall = bindSnapshotSelector(createSnapshotStore<((callId: string) => void) | undefined>(undefined))
+  const useInspectRequest = bindSnapshotSelector(createSnapshotStore<((turn: number, step: number) => void) | undefined>(undefined))
   const inputActions: InputActions = {
     captureInsertion: vi.fn(() => ({ start: 0, end: 0, draftRev: 0 })),
     insertText: vi.fn(() => false),
@@ -1858,6 +1863,7 @@ function mount(
         bindDraftPersistence={() => () => {}}
         openView={openView}
         useInspectCall={useInspectCall}
+        useInspectRequest={useInspectRequest}
         useInput={useInput}
         inputActions={inputActions}
       />

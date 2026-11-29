@@ -187,7 +187,7 @@ declare module '@deepseek-ai/cordis' {
         readonly header: {
           readonly id: import('@deepseek-ai/dsh-session/types').SessionId
           readonly cwd?: string
-          readonly origin?: 'subagent'
+          readonly origin?: 'subagent' | 'side'
           readonly parentSession?: import('@deepseek-ai/dsh-session/types').SessionId
           readonly agentPreset?: string
         }
@@ -198,7 +198,7 @@ declare module '@deepseek-ai/cordis' {
         readonly header: {
           readonly id: import('@deepseek-ai/dsh-session/types').SessionId
           readonly cwd?: string
-          readonly origin?: 'subagent'
+          readonly origin?: 'subagent' | 'side'
           readonly parentSession?: import('@deepseek-ai/dsh-session/types').SessionId
         }
       }[]>
@@ -213,7 +213,7 @@ declare module '@deepseek-ai/cordis' {
           readonly header: {
             readonly id: import('@deepseek-ai/dsh-session/types').SessionId
             readonly cwd?: string
-            readonly origin?: 'subagent'
+            readonly origin?: 'subagent' | 'side'
           }
         }[]
         readonly nextCursor?: string

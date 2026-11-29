@@ -4,7 +4,7 @@ import type { WorkspaceView } from '@deepseek-ai/dsh-api-workspace-controller/cl
 import type { SessionId } from '@deepseek-ai/dsh-session/types'
 import type { SessionStatusSnapshot } from '@deepseek-ai/dsh-client-ui-session-status/client'
 import type { WorkspaceFolderRecord } from '../src/workspace-folder.ts'
-import { deriveGroups, folderViewKey, UNGROUPED_KEY } from '../src/client/workspace/tree.ts'
+import { currentRowSessionId, deriveGroups, folderViewKey, UNGROUPED_KEY } from '../src/client/workspace/tree.ts'
 
 const id = (value: string): SessionId => value as SessionId
 
@@ -153,6 +153,21 @@ describe('Workspace tree folders', () => {
     )
     expect(groups[0]?.key).toBe(UNGROUPED_KEY)
     expect(groups[0]?.folders).toEqual([])
+    expect(groups[0]?.sessions.map(node => node.id)).toEqual(['s1'])
+  })
+
+  it('maps a side Session to its ordinary source row without listing the side Session', () => {
+    const list = listState({
+      s1: session('s1'),
+      side: session('side', { origin: 'side', parentId: id('s1'), retainedBy: { mainView: 1 } }),
+    })
+    expect(currentRowSessionId(list)).toBe(id('s1'))
+    const groups = derive(
+      list,
+      [workspace('w1', ['s1', 'side'])],
+      [],
+      { expandedGroups: ['w1'], expandedFolders: [] },
+    )
     expect(groups[0]?.sessions.map(node => node.id)).toEqual(['s1'])
   })
 

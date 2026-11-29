@@ -10,7 +10,7 @@ export function SubagentDetails({ node, onOpen, t }: {
   readonly onOpen: (parentId: SessionId, childId: SessionId, signal: AbortSignal) => Promise<void>
   readonly t: (key: SessionGraphKey, params?: Record<string, unknown>) => string
 }): ReactElement | null {
-  const active = useRef<AbortController>()
+  const active = useRef<AbortController>(undefined)
   const [opening, setOpening] = useState<SessionId>()
   const [failed, setFailed] = useState(false)
   useEffect(() => () => { active.current?.abort() }, [node.id])

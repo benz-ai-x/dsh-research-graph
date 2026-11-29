@@ -57,7 +57,7 @@ export function TopicGraph({ topic, context, arrangement, onArrange, remove, bus
   const [snapshot, setSnapshot] = useState<ResearchTopicSnapshot>()
   const [phase, setPhase] = useState<'loading' | 'ready' | 'error' | 'canceled'>('loading')
   const [revision, setRevision] = useState(0)
-  const active = useRef<AbortController>()
+  const active = useRef<AbortController>(undefined)
   const reuse = useResearchReuse()
   const relations = useResearchRelations(context.actions.reuse, { cardIds: cards.map(card => card.cardId), sessionIds: topic.references.map(item => item.sessionId) }, revision + (reuse?.refresh ?? 0))
   const membership = JSON.stringify(topic.references.map(reference => reference.sessionId))

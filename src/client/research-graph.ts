@@ -24,7 +24,7 @@ export function withResearchRelations(graph: SessionGraph, relations: readonly R
         blank: false, viewed: false, displayStatus: undefined, subagentCount: 0, runningSubagents: 0,
         branchFrom: undefined, mergeSources: [], reuseRelations: [relation],
         topicSource: { sessionId: targetId, title: row?.displayTitle || relation.question,
-          status: row === undefined || row.origin === 'subagent' ? 'unavailable' : 'listed', archived: archived.has(targetId),
+          status: row === undefined || row.origin !== undefined ? 'unavailable' : 'listed', archived: archived.has(targetId),
           cwd: row?.cwd ?? relation.workspace.cwd, workspace: { id: relation.workspace.id, title: relation.workspace.title } },
       })
       clusters.push({ rootId: targetId, label: relation.question, memberIds: [targetId] })

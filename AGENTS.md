@@ -26,7 +26,7 @@ Keep machine-specific paths in `HANDOFF.md`.
 
 ## Behavior Invariants
 
-- DSH facts determine Session identity, parentage, activity, and original history. A scope-relative Root Session may still have a Host parent. Inherited Merge snapshots on a Branch remain inspectable but must not create duplicate direct Merge relations.
+- DSH facts determine Session identity, parentage, activity, and original history. A scope-relative Root Session may still have a Host parent. Side Conversations are not Canvas Sessions; their Host source parent is not a Branch relation. Inherited Merge snapshots on a Branch remain inspectable but must not create duplicate direct Merge relations.
 - Subagent summaries follow uninterrupted Subagent Derivations and stop at Branch boundaries. Inspecting them does not create canvas nodes or a team roster. Open native records only after refreshing the direct parent's catalog and checking its child entry and mode; ordinary Session navigation is insufficient. Missing completion facts do not mean Completed.
 - Short canvas titles and duplicate-title identifiers are display choices. Preserve full native titles and immutable source boundaries; changing a displayed label must not rename a Session.
 - Relayout clears manual positions and cluster offsets while preserving collapse, reading state, and viewport. Retain the last useful undo across repeated Relayout. Fit changes the viewport; Reset also clears collapse. Workspace arrangements are browser-local; Topic arrangements synchronize only after explicit Save arrangement.

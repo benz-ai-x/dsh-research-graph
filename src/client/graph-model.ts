@@ -276,7 +276,7 @@ function indexBadges(
       badge.count += 1
       if (descendant.running) badge.runningCount += 1
       const parent = visible.get(current.parentId)
-      if (parent !== undefined && parent.origin !== 'subagent') badge.sessions.push(descendant)
+      if (parent !== undefined && parent.origin === undefined) badge.sessions.push(descendant)
       indexed.set(current.parentId, badge)
       current = visible.get(current.parentId)
     }
@@ -294,12 +294,12 @@ function byRecency(a: SessionSummary, b: SessionSummary): number {
 /**
  * Derive the session graph for one scope.
  *
- * Rules: blank rows are excluded except the Viewed Session; subagent-origin
- * rows never render as canvas nodes (they fold into ancestor badges); a
- * Branch edge requires the parent to be a visible Canvas Session (a Branch
- * taken inside a Subagent Session renders as a new Root Session); every
- * canvas node carries the badge totals of its own uninterrupted subagent
- * chain. Session Clusters partition Canvas Sessions by Root Session.
+ * Rules: blank rows are excluded except the Viewed Session; subagent and
+ * side rows never render as ordinary canvas nodes (subagents fold into
+ * ancestor badges); a Branch edge requires the parent to be a visible Canvas
+ * Session (a Branch taken inside a non-ordinary Session renders as a new Root
+ * Session); every canvas node carries the badge totals of its own
+ * uninterrupted subagent chain. Session Clusters partition Canvas Sessions by Root Session.
  * @param list - the sessions-list snapshot.
  * @param scope - the resolved graph scope, or undefined for the empty state.
  * @param viewedId - the Viewed Session (kept when blank, highlighted).
@@ -370,12 +370,12 @@ function deriveRowsGraph(
   const branchParent = new Map<SessionId, SessionId>()
   const branchChildren = new Map<SessionId, SessionSummary[]>()
   for (const row of visible.values()) {
-    // Host parentage is Session Lineage and always wins; a Branch Origin only
-    // restores the Branch relation DSH 0.2.2 stopped persisting for forks.
+    // Ordinary Host parentage wins over a Branch Origin. Side conversations
+    // are excluded: their source parent is not an ordinary Branch relation.
     const parentId = row.parentId ?? branchOrigins?.get(row.id)
-    if (row.origin === 'subagent' || parentId === undefined) continue
+    if (row.origin !== undefined || parentId === undefined) continue
     const parent = visible.get(parentId as SessionId)
-    if (parent === undefined || parent.origin === 'subagent' || sources?.get(parent.id)?.status === 'unavailable') continue
+    if (parent === undefined || parent.origin !== undefined || sources?.get(parent.id)?.status === 'unavailable') continue
     branchParent.set(row.id, parent.id)
     const siblings = branchChildren.get(parent.id)
     if (siblings === undefined) branchChildren.set(parent.id, [row])
@@ -457,7 +457,7 @@ function deriveRowsGraph(
   }
 
   const roots = [...visible.values()]
-    .filter(row => row.origin !== 'subagent' && !branchParent.has(row.id))
+    .filter(row => row.origin === undefined && !branchParent.has(row.id))
     .sort(byRecency)
   for (const root of roots) {
     const members: SessionId[] = []

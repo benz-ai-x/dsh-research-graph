@@ -159,12 +159,12 @@ function GraphViewBody(props: GraphViewProps): ReactElement {
   const [mergeOpen, setMergeOpen] = useState(false)
   const [mergedTarget, setMergedTarget] = useState<SessionId>()
   const [toolbarTarget, setToolbarTarget] = useState<HTMLDivElement | null>(null)
-  const mergeTrigger = useRef<HTMLButtonElement>()
+  const mergeTrigger = useRef<HTMLButtonElement>(null)
   useEffect(() => { saveWorkingPosition(workbenchKey, { workbenchView: view }) }, [workbenchKey, view])
   const closeMerge = (): void => { setMergeOpen(false); queueMicrotask(() => { restoreFocus(mergeTrigger.current) }) }
   const [adding, setAdding] = useState<SessionId>()
   const [topicRevision, setTopicRevision] = useState(0)
-  const addTrigger = useRef<HTMLElement>()
+  const addTrigger = useRef<HTMLElement>(null)
   const addToTopic = (id: SessionId): void => {
     if (document.activeElement instanceof HTMLElement) addTrigger.current = document.activeElement
     setAdding(id)
@@ -174,7 +174,7 @@ function GraphViewBody(props: GraphViewProps): ReactElement {
     queueMicrotask(() => { addTrigger.current?.focus() })
   }
   const searchButton = useRef<HTMLButtonElement>(null)
-  const searchTrigger = useRef<HTMLButtonElement>()
+  const searchTrigger = useRef<HTMLButtonElement>(null)
   const moreButton = useRef<HTMLButtonElement>(null)
   const restoreFocus = (trigger: HTMLElement | null | undefined): void => {
     if (trigger?.isConnected) trigger.focus()
@@ -228,7 +228,7 @@ function GraphViewBody(props: GraphViewProps): ReactElement {
   useEffect(() => {
     if (refreshSessionProjections === undefined || scope === undefined) return
     const targets = [...scope.members]
-      .filter(member => sessions.byId[member]?.origin !== 'subagent')
+      .filter(member => sessions.byId[member]?.origin === undefined)
     let stale = false
     void (async () => {
       for (let index = 0; index < targets.length; index += PROJECTION_REFRESH_BATCH) {

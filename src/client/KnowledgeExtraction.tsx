@@ -36,7 +36,7 @@ export function KnowledgeExtraction({ source, api, topics, read, models, openSes
   const [batches, setBatches] = useState<readonly { readonly id: string; readonly result: ExtractionResult; readonly preparation: ExtractionPreparation }[]>([])
   const scrollContainer = useRef<HTMLDivElement>(null)
   useDraftProtection(false, busy)
-  const active = useRef<AbortController>()
+  const active = useRef<AbortController>(undefined)
   useEffect(() => () => { active.current?.abort() }, [])
   const cancel = (): void => {
     active.current?.abort()

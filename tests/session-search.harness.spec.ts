@@ -246,6 +246,18 @@ describe('Discussion Search public Host interface', () => {
     expect(await inspectSession(ctx, archived.id)).toEqual(before)
   })
 
+  it('excludes side conversations from direct Discussion Search', async () => {
+    const { ctx } = await searchHost()
+    const source = ctx.sessions.create(undefined, { meta: { cwd: '/a' } })
+    const side = ctx.sessions.create(undefined, { meta: { cwd: '/a', origin: 'side', parentSession: source.id } })
+    addTurn(source, 1, 'Ordinary needle.')
+    addTurn(side, 1, 'Side-only needle.')
+    const result = await ctx.get('sessionGraphSearch').search({
+      ...request, scope: { kind: 'all' }, query: 'needle',
+    }, new AbortController().signal)
+    expect(result.hits.map(hit => hit.sessionId)).toEqual([source.id])
+  })
+
   it('invalidates continuation when the query, scope, or archive membership changes', async () => {
     const { ctx, archivedSessionIds } = await searchHost()
     for (let index = 0; index < 3; index++) {

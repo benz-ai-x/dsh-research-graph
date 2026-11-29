@@ -23,8 +23,8 @@ export function HistoryBranchProvider({ api, hostId, openSession, children, t }:
   const [record, setRecord] = useState<HistoryBranchRecord>()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string>()
-  const active = useRef<AbortController>()
-  const trigger = useRef<HTMLElement>()
+  const active = useRef<AbortController>(undefined)
+  const trigger = useRef<HTMLElement>(undefined)
   const contentRoot = useRef<HTMLDivElement | null>(null)
   const memory = useRef(new Map<string, string>())
   useLayoutEffect(() => {

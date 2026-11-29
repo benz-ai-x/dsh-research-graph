@@ -40,12 +40,12 @@ export function ResearchMerge({ props, visible, close, completed }: {
   const [captured, setCaptured] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
-  const active = useRef<AbortController>()
+  const active = useRef<AbortController>(undefined)
   const submitting = useRef(false)
   useEffect(() => () => { active.current?.abort() }, [])
   const choices = sessions.ids.flatMap(id => {
     const row = sessions.byId[id]
-    if (!row || row.blank || !row.cwd?.trim() || row.origin === 'subagent' || workspaces.archivedSessionIds.includes(id)) return []
+    if (!row || row.blank || !row.cwd?.trim() || row.origin !== undefined || workspaces.archivedSessionIds.includes(id)) return []
     const workspace = workspaces.items.find(item => item.sessionIds.includes(id)) ?? workspaces.items.find(item => item.path === row.cwd)
     return [{ id, title: row.displayTitle, workspaceId: workspace?.workspaceId ?? '', workspace: workspace?.title || row.cwd }]
   })

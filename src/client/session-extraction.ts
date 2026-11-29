@@ -18,7 +18,7 @@ export function useSessionExtraction(node: SessionGraphNode | undefined, read: G
   readonly extractionFailed: boolean
 } {
   const knowledge = useKnowledge()
-  const active = useRef<ExtractionRequest>()
+  const active = useRef<ExtractionRequest>(undefined)
   const nextRequestId = useRef(0)
   const [loading, setLoading] = useState<SessionId>()
   const [failed, setFailed] = useState<SessionId>()

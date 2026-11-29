@@ -19,7 +19,7 @@ export function KnowledgeSearch({ t, workingKey }: {
   const [busy, setBusy] = useState(false)
   const [failed, setFailed] = useState(false)
   const [canceled, setCanceled] = useState(false)
-  const active = useRef<AbortController>()
+  const active = useRef<AbortController>(undefined)
   useEffect(() => () => { active.current?.abort() }, [])
   const invalidate = (): void => {
     active.current?.abort()

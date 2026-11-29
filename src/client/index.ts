@@ -93,7 +93,7 @@ async function registerUi(ctx: Context): Promise<void> {
         title: row.displayTitle,
         cwd: row.cwd ?? '',
         ...(workspace === undefined ? {} : { workspaceId: workspace.workspaceId }),
-        canvas: row.origin !== 'subagent'
+        canvas: row.origin === undefined
           && row.cwd !== undefined
           && !row.blank
           && !workspaces.archivedSessionIds.includes(row.id),

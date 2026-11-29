@@ -18,12 +18,12 @@ export function SessionTitleControl({ sessionId, title, generate, rename, t }: {
   const [busy, setBusy] = useState<'generate' | 'save'>()
   const [error, setError] = useState<SessionGraphKey>()
   const [saved, setSaved] = useState(false)
-  const active = useRef<AbortController>()
+  const active = useRef<AbortController>(undefined)
   const alive = useRef(true)
-  const attempted = useRef<string>()
+  const attempted = useRef<string>(undefined)
   const trigger = useRef<HTMLButtonElement>(null)
   const input = useRef<HTMLInputElement>(null)
-  const focusTarget = useRef<'trigger' | 'input'>()
+  const focusTarget = useRef<'trigger' | 'input'>(undefined)
   const stale = draft !== undefined && baseTitle !== title
   useEffect(() => { alive.current = true; return () => { alive.current = false; active.current?.abort() } }, [])
   useEffect(() => {

@@ -131,7 +131,7 @@ export class WorkspaceFoldersService extends TypertRemoteService {
     if (!account.includes(sessionId)) throw new Error('Session does not belong to this Workspace')
     const listed = await this.ctx.sessionQuery.listSessions(signal)
     const source = listed.find(item => String(item.header.id) === sessionId)
-    if (source === undefined || source.header.origin === 'subagent') throw new Error('Session is unavailable')
+    if (source === undefined || source.header.origin !== undefined) throw new Error('Session is unavailable')
     signal.throwIfAborted()
   }
 
