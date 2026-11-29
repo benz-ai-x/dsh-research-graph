@@ -338,7 +338,7 @@ Folder assignment never changes Session ownership, history, Workspace accounting
 
 ## Search discussion history
 
-Choose **Search discussions & knowledge** in the Research Graph header, enter words or a phrase, and select a Workspace, the Viewed Session's directory, or all ordinary sessions on this Host. Subagent and side conversations are not candidates. **Include archived** adds archived sources for reading. It does not restore them or add them to the canvas. The existing title filter continues to emphasize Canvas Sessions independently.
+Choose **Search discussions & knowledge** in the Research Graph header, enter words or a phrase, and select a Workspace, the Viewed Session's directory, or all Sessions on this Host. Subagent and Side Conversations are not candidates. **Include archived** adds archived sources for reading. It does not restore them or add them to the canvas. The existing title filter continues to emphasize Canvas Sessions independently.
 
 Results show the session title, workspace or directory, message time, and a short passage. Each session contributes its latest matching passage from completed direct user/assistant discussion, ordered newest first. Select a result to read its exact turn in the search Inspector; the matching message is marked, and earlier/later discussion remains available. Only **Open session** changes the Viewed Session; native chat scroll positioning is not implied.
 
@@ -386,7 +386,7 @@ The preview identifies sources, Workspaces, question, and destination. Discussio
 
 The canvas retains **Merge selected sessions**, using the numbered selection order and its existing same-Workspace/directory rule; it offers the same model choice.
 
-- Sources must be distinct, non-blank, non-archived, ordinary sessions on the same Host; Subagent and side conversations are ineligible. Cross-workspace merges require an explicitly selected, available destination Workspace.
+- Sources must be distinct, non-blank, non-archived Canvas Sessions on the same Host; Subagent and Side Conversations are ineligible. Cross-workspace merges require an explicitly selected, available destination Workspace.
 - Merge instructions cannot contain `dsh-session:` references, because Harness reserves them for the exact source snapshot set.
 - Harness creates one independent target Session, gives it a source-derived title, and captures each source at an immutable event boundary. The sources and their existing Branch lineages remain unchanged.
 - At submission time the Host re-inspects the target and every source instead of trusting browser metadata. It validates canonical destination Workspace membership, directory, and source eligibility, accepting only an unparented blank target or an exact same-source retry target. Calls without an explicit destination keep the same-directory requirement.

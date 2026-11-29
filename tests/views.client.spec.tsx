@@ -844,12 +844,16 @@ describe('Knowledge Cards registered Graph workflow', () => {
     fireEvent.click(within(dialog).getByRole('button', { name: '预览纳入材料' }))
     await within(dialog).findAllByText('明确的测试证据')
     expect(b.extractKnowledge).not.toHaveBeenCalled()
-    fireEvent.click(within(dialog).getByRole('button', { name: '生成知识草稿' }))
-    fireEvent.click(within(dialog).getByRole('button', { name: '取消生成' }))
+    const generate = within(dialog).getByRole('button', { name: '生成知识草稿' }) as HTMLButtonElement
+    await waitFor(() => { expect(generate.disabled).toBe(false) })
+    fireEvent.click(generate)
+    fireEvent.click(await within(dialog).findByRole('button', { name: '取消生成' }))
     expect(b.extractKnowledge.mock.calls[0]![1]!.aborted).toBe(true)
     await act(async () => { late.resolve({ ok: true, value: output }) })
     expect(within(dialog).queryByRole('textbox', { name: '结论' })).toBeNull()
-    fireEvent.click(within(dialog).getByRole('button', { name: '生成知识草稿' }))
+    const regenerate = within(dialog).getByRole('button', { name: '生成知识草稿' }) as HTMLButtonElement
+    await waitFor(() => { expect(regenerate.disabled).toBe(false) })
+    fireEvent.click(regenerate)
     const conclusion = await within(dialog).findByRole('textbox', { name: '结论' }) as HTMLTextAreaElement
     fireEvent.change(conclusion, { target: { value: '人工改写，必须保留' } })
     expect(within(dialog).getByText('待验证：请核对推论并补充有效来源。')).toBeTruthy()
