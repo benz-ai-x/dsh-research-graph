@@ -1,4 +1,5 @@
 import type { Context } from '@deepseek-ai/cordis'
+import { isCanvasSessionOrigin } from './session-origin.ts'
 import type { SessionId } from '@deepseek-ai/dsh-session/types'
 import type { KnowledgeDiscussionAddress, KnowledgeSource } from './knowledge.ts'
 import { discussionTurns } from './session-discussion.ts'
@@ -8,7 +9,7 @@ import { inspectHarnessSession } from './session-inspect.ts'
 export async function readKnowledgeDiscussion(ctx: Context, address: KnowledgeDiscussionAddress, signal: AbortSignal): Promise<KnowledgeSource> {
   const snapshot = await inspectHarnessSession(ctx, address.sessionId as SessionId, signal)
   signal.throwIfAborted()
-  if (snapshot.meta.origin !== undefined) throw new Error('Select a direct discussion')
+  if (!isCanvasSessionOrigin(snapshot.meta.origin)) throw new Error('Select a direct discussion')
   const turns = discussionTurns(snapshot.events)
   const first = turns.findIndex(turn => turn.startSeq === address.startSeq)
   const last = turns.findIndex(turn => turn.endSeq === address.endSeq)

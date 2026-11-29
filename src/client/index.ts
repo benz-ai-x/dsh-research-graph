@@ -4,6 +4,7 @@
  * official ui-sidebar / ui-workspace plugins.
  */
 import type { Context } from '@deepseek-ai/cordis'
+import { isCanvasSessionOrigin } from '../session-origin.ts'
 import type { SessionId } from '@deepseek-ai/dsh-session/types'
 import type { WorkspaceId } from '@deepseek-ai/dsh-workspace/types'
 import type { TypertRemoteContribution } from '@deepseek-ai/dsh-typert-protocol'
@@ -93,7 +94,7 @@ async function registerUi(ctx: Context): Promise<void> {
         title: row.displayTitle,
         cwd: row.cwd ?? '',
         ...(workspace === undefined ? {} : { workspaceId: workspace.workspaceId }),
-        canvas: row.origin === undefined
+        canvas: isCanvasSessionOrigin(row.origin)
           && row.cwd !== undefined
           && !row.blank
           && !workspaces.archivedSessionIds.includes(row.id),

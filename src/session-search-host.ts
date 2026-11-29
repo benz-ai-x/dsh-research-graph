@@ -1,4 +1,5 @@
 import type { Context } from '@deepseek-ai/cordis'
+import { isCanvasSessionOrigin } from './session-origin.ts'
 import { createHash, randomUUID } from 'node:crypto'
 import type {} from '@deepseek-ai/dsh-session-query'
 import type {} from '@deepseek-ai/dsh-workspace'
@@ -90,7 +91,7 @@ export class SessionGraphSearchService extends TypertRemoteService {
     const scope = request.scope
     const workspace = scope.kind === 'workspace' ? workspaces.find(item => item.id === scope.workspaceId) : undefined
     const sessions = listed.filter(({ header }) =>
-      header.origin === undefined
+      isCanvasSessionOrigin(header.origin)
       && (request.includeArchived || !archived.has(header.id))
       && (scope.kind === 'all' || (scope.kind === 'directory' ? header.cwd === scope.cwd
         : workspace !== undefined && (workspace.sessionIds.includes(header.id) || workspace.path === header.cwd))),

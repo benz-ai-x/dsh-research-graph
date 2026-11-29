@@ -7,6 +7,7 @@
  */
 import { useEffect, useMemo, useRef, useState, type ReactElement } from 'react'
 import type { SessionId } from '@deepseek-ai/dsh-session/types'
+import { isCanvasSessionOrigin } from '../session-origin.ts'
 import type { ConvViewProps } from '@deepseek-ai/dsh-client-ui-conversation/client'
 import type { InjectFace, PropsLocale } from '@deepseek-ai/dsh-client-ui-slots'
 import type { SessionDigestResult } from '../session-digest.ts'
@@ -228,7 +229,7 @@ function GraphViewBody(props: GraphViewProps): ReactElement {
   useEffect(() => {
     if (refreshSessionProjections === undefined || scope === undefined) return
     const targets = [...scope.members]
-      .filter(member => sessions.byId[member]?.origin === undefined)
+      .filter(member => isCanvasSessionOrigin(sessions.byId[member]?.origin))
     let stale = false
     void (async () => {
       for (let index = 0; index < targets.length; index += PROJECTION_REFRESH_BATCH) {

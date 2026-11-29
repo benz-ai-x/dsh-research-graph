@@ -4,6 +4,7 @@ import {
   sessionMergeMarkerOfEvent,
   type SessionMergeProjection,
 } from './session-merge-projection.ts'
+import { isCanvasSessionOrigin } from './session-origin.ts'
 import {
   containsSessionReferenceUri,
   type SessionMergeSubmission,
@@ -198,7 +199,7 @@ export function createSessionMergeHostModule(
         )
       }
       signal.throwIfAborted()
-      if (target.parentSessionId !== undefined || target.origin !== undefined
+      if (target.parentSessionId !== undefined || !isCanvasSessionOrigin(target.origin)
         || target.archived || target.cwd.trim() === '') {
         throw new SessionMergeHostError(
           'invalid-target',
@@ -249,7 +250,7 @@ export function createSessionMergeHostModule(
         )
       }
       const invalidSource = sources.find(source =>
-        source.origin !== undefined || source.archived || source.blank || !source.cwd?.trim())
+        !isCanvasSessionOrigin(source.origin) || source.archived || source.blank || !source.cwd?.trim())
       if (invalidSource !== undefined) {
         throw new SessionMergeHostError(
           'invalid-source',

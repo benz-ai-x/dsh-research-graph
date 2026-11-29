@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactElement } from 'react'
 import type { SessionId } from '@deepseek-ai/dsh-session/types'
+import { isCanvasSessionOrigin } from '../session-origin.ts'
 import type { SessionMergeModelSelection } from '../session-merge.ts'
 import type { GraphViewProps } from './GraphView.tsx'
 import { useKnowledge } from './Knowledge.tsx'
@@ -45,7 +46,7 @@ export function ResearchMerge({ props, visible, close, completed }: {
   useEffect(() => () => { active.current?.abort() }, [])
   const choices = sessions.ids.flatMap(id => {
     const row = sessions.byId[id]
-    if (!row || row.blank || !row.cwd?.trim() || row.origin !== undefined || workspaces.archivedSessionIds.includes(id)) return []
+    if (!row || row.blank || !row.cwd?.trim() || !isCanvasSessionOrigin(row.origin) || workspaces.archivedSessionIds.includes(id)) return []
     const workspace = workspaces.items.find(item => item.sessionIds.includes(id)) ?? workspaces.items.find(item => item.path === row.cwd)
     return [{ id, title: row.displayTitle, workspaceId: workspace?.workspaceId ?? '', workspace: workspace?.title || row.cwd }]
   })

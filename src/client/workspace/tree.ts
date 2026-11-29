@@ -11,6 +11,7 @@ import type {
   SessionStatusSnapshot,
 } from '@deepseek-ai/dsh-client-ui-session-status/client'
 import type { SessionId } from '@deepseek-ai/dsh-session/types'
+import { isCanvasSessionOrigin } from '../../session-origin.ts'
 import { assertNever } from '@deepseek-ai/dsh-util-values'
 import { workspaceTitleOf } from '@deepseek-ai/dsh-util-workspace-path'
 // Local delta vs upstream: mirror the pure directory read without pulling the full Controller declarations into the standalone compiler.
@@ -43,7 +44,7 @@ type SessionStatuses = SessionStatusSnapshot
 export function currentRowSessionId(list: SessionListState): SessionId | undefined {
   let session = Object.values(list.byId).find(row => (row.retainedBy.mainView ?? 0) > 0)
   const seen = new Set<SessionId>()
-  while ((session?.origin === 'subagent' || session?.origin === 'side') && session.parentId !== undefined && !seen.has(session.id)) {
+  while (session !== undefined && !isCanvasSessionOrigin(session.origin) && session.parentId !== undefined && !seen.has(session.id)) {
     seen.add(session.id)
     const parent: SessionSummary | undefined = list.byId[session.parentId]
     if (parent === undefined) break
@@ -288,7 +289,7 @@ function sessionVisible(
   archived: ReadonlySet<SessionId>,
   archivedFilter: ArchivedFilter,
 ): boolean {
-  if (session.origin !== undefined) return false
+  if (!isCanvasSessionOrigin(session.origin)) return false
   if (session.blank && session.id !== current) return false
   switch (archivedFilter) {
     case 'default':

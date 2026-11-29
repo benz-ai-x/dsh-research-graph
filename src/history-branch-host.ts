@@ -1,5 +1,6 @@
 import { createHash, randomUUID } from 'node:crypto'
 import type { Context } from '@deepseek-ai/cordis'
+import { isCanvasSessionOrigin } from './session-origin.ts'
 import type { Domain } from '@deepseek-ai/dsh-storage-domain'
 import type { SessionHeader, SessionEvent, SessionId, SessionLogOffset } from '@deepseek-ai/dsh-session/types'
 import type {} from '@deepseek-ai/dsh-session-persistence'
@@ -82,7 +83,7 @@ export class HistoryBranchService extends TypertRemoteService {
     })
     try {
       const source = { meta: observation.header, events: [...observation.events] }
-      if (source.meta.origin !== undefined || source.meta.cwd === undefined
+      if (!isCanvasSessionOrigin(source.meta.origin) || source.meta.cwd === undefined
         || this.ctx.workspaceRegistry.archivedSessionIds.includes(source.meta.id)) throw new Error('This source cannot be branched')
       const turns = discussionTurns(source.events)
       const last = turns.findIndex(turn => turn.startSeq === request.startSeq && turn.endSeq === request.endSeq)

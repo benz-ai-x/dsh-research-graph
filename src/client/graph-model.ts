@@ -12,6 +12,7 @@ import { selectSessionDirectory } from './session-directory.ts'
 import type { SessionStatusSnapshot } from '@deepseek-ai/dsh-client-ui-session-status/client'
 import type { WorkspaceSnapshot } from '@deepseek-ai/dsh-api-workspace-controller/client'
 import type { SessionId } from '@deepseek-ai/dsh-session/types'
+import { isCanvasSessionOrigin } from '../session-origin.ts'
 import type { SessionStatsProjection } from '@deepseek-ai/dsh-session-stats/client'
 import type { GoalPhase } from '@deepseek-ai/dsh-goal/client'
 // Type-only: pull the Host projection-key declarations into the program so the
@@ -276,7 +277,7 @@ function indexBadges(
       badge.count += 1
       if (descendant.running) badge.runningCount += 1
       const parent = visible.get(current.parentId)
-      if (parent !== undefined && parent.origin === undefined) badge.sessions.push(descendant)
+      if (parent !== undefined && isCanvasSessionOrigin(parent.origin)) badge.sessions.push(descendant)
       indexed.set(current.parentId, badge)
       current = visible.get(current.parentId)
     }
@@ -373,9 +374,9 @@ function deriveRowsGraph(
     // Ordinary Host parentage wins over a Branch Origin. Side conversations
     // are excluded: their source parent is not an ordinary Branch relation.
     const parentId = row.parentId ?? branchOrigins?.get(row.id)
-    if (row.origin !== undefined || parentId === undefined) continue
+    if (!isCanvasSessionOrigin(row.origin) || parentId === undefined) continue
     const parent = visible.get(parentId as SessionId)
-    if (parent === undefined || parent.origin !== undefined || sources?.get(parent.id)?.status === 'unavailable') continue
+    if (parent === undefined || !isCanvasSessionOrigin(parent.origin) || sources?.get(parent.id)?.status === 'unavailable') continue
     branchParent.set(row.id, parent.id)
     const siblings = branchChildren.get(parent.id)
     if (siblings === undefined) branchChildren.set(parent.id, [row])
@@ -457,7 +458,7 @@ function deriveRowsGraph(
   }
 
   const roots = [...visible.values()]
-    .filter(row => row.origin === undefined && !branchParent.has(row.id))
+    .filter(row => isCanvasSessionOrigin(row.origin) && !branchParent.has(row.id))
     .sort(byRecency)
   for (const root of roots) {
     const members: SessionId[] = []

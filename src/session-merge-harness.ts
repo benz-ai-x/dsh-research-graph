@@ -1,6 +1,7 @@
 /** Harness adapters for the package-owned Session Merge Host workflow. */
 
 import type { Context } from '@deepseek-ai/cordis'
+import { isCanvasSessionOrigin } from './session-origin.ts'
 import type { Agent } from '@deepseek-ai/dsh-agent'
 import type {} from '@deepseek-ai/dsh-api-session-controller'
 import type {} from '@deepseek-ai/dsh-session-reference'
@@ -85,7 +86,7 @@ export function sessionMergeDependenciesFromHarness(
         ...(agent.session.header.parentSession === undefined
           ? {}
           : { parentSessionId: agent.session.header.parentSession }),
-        ...(agent.session.header.origin === undefined
+        ...(isCanvasSessionOrigin(agent.session.header.origin)
           ? {}
           : { origin: agent.session.header.origin }),
         archived: ctx.workspaceRegistry.archivedSessionIds.includes(targetSessionId as SessionId),
@@ -112,7 +113,7 @@ export function sessionMergeDependenciesFromHarness(
         sessionId: candidate.sessionId,
         ...(source.meta.cwd === undefined ? {} : { cwd: source.meta.cwd }),
         mention: candidate.mention,
-        ...(source.meta.origin === undefined ? {} : { origin: source.meta.origin }),
+        ...(isCanvasSessionOrigin(source.meta.origin) ? {} : { origin: source.meta.origin }),
         archived: ctx.workspaceRegistry.archivedSessionIds.includes(sourceId as SessionId),
         blank: !source.events.some(event => event.type === 'turn/start'),
       }
