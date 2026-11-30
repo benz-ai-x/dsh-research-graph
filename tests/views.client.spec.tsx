@@ -673,7 +673,7 @@ describe('Working position in the registered Graph', () => {
     fireEvent.change(screen.getByRole('combobox', { name: '研究范围' }), { target: { value: 'topics' } })
     await screen.findByTestId('topic-source-panel')
     expect((screen.getByRole('combobox', { name: '选择研究主题' }) as HTMLSelectElement).value).toBe(bTopic.topic.topicId)
-    expect(nodeButton('source-0001').style.left).toBe(left)
+    await waitFor(() => { expect(nodeButton('source-0001').style.left).toBe(left) })
     expect((screen.getByRole('button', { name: zh['topic.saveArrangement'] }) as HTMLButtonElement).disabled).toBe(false)
     expect(b.writeTopic).not.toHaveBeenCalled()
     switchTab('Chat')
