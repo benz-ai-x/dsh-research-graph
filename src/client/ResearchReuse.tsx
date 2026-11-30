@@ -57,9 +57,9 @@ export function ResearchReuseProvider({ api, workspaces, viewedId, openSession, 
   const [notice, setNotice] = useState<SessionGraphKey>()
   const [busy, setBusy] = useState(false)
   const [failed, setFailed] = useState<string>()
-  const attempt = useRef<{ readonly payload: string; readonly operationId: string }>()
-  const active = useRef<AbortController>()
-  const trigger = useRef<HTMLElement>()
+  const attempt = useRef<{ readonly payload: string; readonly operationId: string }>(undefined)
+  const active = useRef<AbortController>(undefined)
+  const trigger = useRef<HTMLElement>(null)
   useEffect(() => () => { active.current?.abort() }, [])
   const show = (next: ReuseMode): void => {
     if (document.activeElement instanceof HTMLElement) trigger.current = document.activeElement

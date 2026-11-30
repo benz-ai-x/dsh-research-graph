@@ -4,6 +4,7 @@ import {
   sessionMergeMarkerOfEvent,
   type SessionMergeProjection,
 } from './session-merge-projection.ts'
+import { isCanvasSessionOrigin } from './session-origin.ts'
 import {
   containsSessionReferenceUri,
   type SessionMergeSubmission,
@@ -55,7 +56,7 @@ export interface SessionMergeHostTarget {
   readonly workspaceId?: string
   readonly cwd: string
   readonly parentSessionId?: string
-  readonly origin?: 'subagent'
+  readonly origin?: 'subagent' | 'side'
   readonly archived: boolean
   readonly events: readonly SessionMergeHostEvent[]
   readonly handle: unknown
@@ -66,7 +67,7 @@ export interface SessionMergeHostSource {
   readonly sessionId: string
   readonly cwd?: string
   readonly mention: string
-  readonly origin?: 'subagent'
+  readonly origin?: 'subagent' | 'side'
   readonly archived: boolean
   readonly blank: boolean
 }
@@ -198,11 +199,11 @@ export function createSessionMergeHostModule(
         )
       }
       signal.throwIfAborted()
-      if (target.parentSessionId !== undefined || target.origin === 'subagent'
+      if (target.parentSessionId !== undefined || !isCanvasSessionOrigin(target.origin)
         || target.archived || target.cwd.trim() === '') {
         throw new SessionMergeHostError(
           'invalid-target',
-          'The Merge target must be independent, unarchived, non-Subagent, and have a working directory',
+          'The Merge target must be an independent, unarchived Canvas Session with a working directory',
           'resolving',
         )
       }
@@ -249,7 +250,7 @@ export function createSessionMergeHostModule(
         )
       }
       const invalidSource = sources.find(source =>
-        source.origin === 'subagent' || source.archived || source.blank || !source.cwd?.trim())
+        !isCanvasSessionOrigin(source.origin) || source.archived || source.blank || !source.cwd?.trim())
       if (invalidSource !== undefined) {
         throw new SessionMergeHostError(
           'invalid-source',

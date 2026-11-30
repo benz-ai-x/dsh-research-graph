@@ -8,7 +8,7 @@ const closesMenu = (target: EventTarget): boolean => target instanceof Element
 export function ActionMenu({ label, children, triggerRef, above = false, iconOnly = false }: {
   readonly label: string
   readonly children: ReactNode
-  readonly triggerRef?: RefObject<HTMLButtonElement>
+  readonly triggerRef?: RefObject<HTMLButtonElement | null>
   readonly above?: boolean
   readonly iconOnly?: boolean
 }): ReactElement {

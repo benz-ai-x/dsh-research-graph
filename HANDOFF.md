@@ -1,11 +1,12 @@
 # Research Graph Handoff
 
-Updated: 2026-11-25 (Asia/Shanghai, README 重新叙事：双语 README 按五条初心重排并补回 `enable-discussion-search` 锚点，随分支 `docs/readme-narrative` 合入 main，未发版、未改源码；0.2.3-alpha.2 仍为 `next` 且未部署；真实 Directory、完整原生行操作与 390px 浏览器场景仍待完成)
+Updated: 2026-11-29 (Asia/Shanghai, DSH 0.2.3-alpha.3 适配代码与验证完成，位于 `feat/dsh-0.2.3-alpha.3`，未合并、未发版；真实 Directory 浏览器场景仍待完成)
 
 根 `HANDOFF.md` 是唯一实时交接，不另维护历史快照。需求与进度以 GitHub Issues 为准，领域边界以 [CONTEXT.md](CONTEXT.md) 和 [ADR](docs/adr/) 为准；历史发布证据保留在 `docs/reviews/`。
 
 ## 当前状态
 
+- **DSH 0.2.3-alpha.3 适配（2026-11-29，分支 `feat/dsh-0.2.3-alpha.3`，未合并、未发版）**：官方 Harness `/Users/pc2026/DSH-Space/deepseek-harness` 位于 `dsh-v0.2.3-alpha.3` / `841f76d3c51966375ebed9b25512ebce4ac02079`，已用官方 Node `26.13.1` 和 pnpm `11.28.5` 重建 native/lib/web。插件版本、精确 LLM peer 和全部直接 DSH 依赖钉到 `0.2.3-alpha.3`；React 19、Client Node 测试 alias、`side` Session 边界、vendored 选中行/动画/Renderer DOM 均已适配。独立检查 **32 文件 / 282 项**、四编译面与完整 Harness **29 文件 / 394 项**全绿；候选 `.artifacts/benz-ai-x-dsh-research-graph-0.2.3-alpha.3.tgz` 为 **761271 bytes**、SHA-256 `7bec8e13caf7b99ec2d2f5178f58c99c769a39369a735b81d39c94263668e8cb`、Build ID `local-265def00`，实包通过 19 次固定模型冒烟、重启及安装/移除。真实浏览器完成 Workspace/Topic、390px、原文和侧栏操作；真实 Directory 未验收。完整矩阵见 [dsh-0.2.3-alpha.3-compatibility.md](docs/reviews/dsh-0.2.3-alpha.3-compatibility.md)。
 - **README 重新叙事（2026-11-25，随分支 `docs/readme-narrative` 合入 main；未发版、未改源码）**：按维护者定下的五条初心（找回会话 → 从任意一轮分支 → 汇聚会话 → 「工作区 → 文件夹 → 会话」三层侧栏 → 知识卡片）重排双语 README：首屏品类词由「AI 研究工作台」改为「会话图谱插件」，适用场景改为五条初心各一例（含行程规划按景点留卡），能力图谱按「看清与找回 / 分支与汇聚 / 整理与沉淀」分组，关键能力由 7 行并为按初心排序的 6 行，汇聚会话首次作为可操作能力出现，快速开始的上手路径改为「悬停预览 → 从此处分支 → 汇聚会话」。安装命令、版本表和既有锚点未动。**顺带修复**：应用内「查看启用步骤」链接指向 `README#enable-discussion-search`，该锚点自 `cc81612` 精简 README 后即缺失；本次在双语 README「正文检索 / Discussion search」一行补回锚点并链接使用指南的启用步骤，合并到 main 后无需发版即可生效。**命名结论**：包名、仓库名和「研图」不改——npm 上 `dsh-session-graph`、`dsh-session-tree`、`dsh-session-map` 已被他人占用（2026-11-25 仅核对包描述）。**尚未对齐的载体**：使用指南「研究流程」「使用场景」两节、CONTEXT.md 首段定位句、package.json `description`、GitHub 仓库简介、awesome 目录待提交的 YAML 与展示帖草稿仍是旧叙事。
 - **推广前置整理（2026-11-25，未发版、未改源码）**：npm dist-tag `latest` 由 `0.2.2-rc.3.4` 改指 **`0.2.2-rc.5`**，与 DSH npm `latest`（`0.2.2-rc.5`）对齐；`next` 仍为 `0.2.3-alpha.2`。rc.5 官方字节未变（SHA-1 `b3329cd74f83def55982655d116b29e2d96e76d9`），沿用 [release-0.2.2-rc.5.md](docs/reviews/release-0.2.2-rc.5.md) 记录的 19+1 次冒烟证据，本次未重跑，也未做日常部署验证。旧包 `@benz-ai-x/dsh-client-ui-session-graph` 全部 8 个版本已标记 deprecated 并指向新包；GitHub 仓库 Homepage 由旧包改为新包地址，描述改为任务优先表述。安装文档随分支 `docs/install-channels-and-desktop` 同步：按宿主版本给出两组安装命令，新增 DSH Desktop 安装步骤、同名包消歧与 `incompatible-version` 排错项。**同名提醒**：无作用域 npm 包 `dsh-research-graph` 是另一位作者的金融研究插件（DKKD13/dsh-finance），不是本包。**推广前基线**：npm 近 30 天 3,855 次，无发版日 18–69 次/天；GitHub 10 star、0 fork。**收录现状**：dsh-market 已自动收录（其从 README 解析的安装命令为 `@0.2.3-alpha.1`，每日 06:00 重扫）；awesome-dsh-plugin 目录（13,136 条）尚未收录，待提交。
 - **桌面端现状（2026-11-25 核对）**：维护者在本地构建的 DeepSeek Harness Desktop `0.2.3-alpha.2`（Developer ID 签名、未公证，更新源为占位地址）中使用研图，`$DSH_HOME/profiles/desktop` 安装的 `0.2.3-alpha.2` integrity 与官方包记录一致。桌面端不在本仓库发布验收范围内；上游近期 GitHub Release 没有桌面安装包附件，尚无公开分发。**版本不匹配的实测后果（2026-11-23）**：桌面端重建为 `0.2.3-alpha.2` 后 profile 中仍是 `0.2.3-alpha.1`，宿主启动即退出（`~/Library/Logs/DeepSeek Harness` 的 crash 日志：`skipping profile bundle "@benz-ai-x/dsh-research-graph"` … `is incompatible with dsh 0.2.3-alpha.2: requirements {"@deepseek-ai/dsh-llm":"0.2.3-alpha.1"}`，10:52–10:53 连续 4 次）；11:39 在应用内**插件**页面换装 `0.2.3-alpha.2` 后恢复。精确钉版不匹配时失败的是整个宿主启动，而不是单个插件被停用。本机 `PATH` 上的 `dsh` 是 Homebrew `0.2.1-rc.5`，Desktop 安装的命令在 `/usr/local/bin/dsh`。第三方 Dataelem DSH Desktop（宿主 `0.2.2-rc.5`）的工作台市场要求包注入 `dsh-desktop-workbenches`，接入需先适配并在该客户端实测。
@@ -27,7 +28,7 @@ Updated: 2026-11-25 (Asia/Shanghai, README 重新叙事：双语 README 按五�
 
 ## 当前工作树与证据
 
-- 主工作树：`/Users/pc2026/DSH-Space/DSH-Research-Graph-Space/dsh-research-graph`，当前分支 `main`，已包含适配 PR #110 与发布准备 PR #111；发布合并提交为 `924bf1bbe994450c7bdd2c459552b546259111c8`，annotated tag `v0.2.3-alpha.2` 与该提交一致。
+- 主工作树：`/Users/pc2026/DSH-Space/DSH-Research-Graph-Space/dsh-research-graph`，当前分支 `feat/dsh-0.2.3-alpha.3`；main 的已发布基线仍包含适配 PR #110 与发布准备 PR #111，发布合并提交为 `924bf1bbe994450c7bdd2c459552b546259111c8`，annotated tag `v0.2.3-alpha.2` 与该提交一致。
 - 原型工作树及本地/远端 `prototype/research-workbench` 分支已按用户要求移除；该分支 3 个独有提交已保存为 `.artifacts/prototype-cleanup/prototype-research-workbench.bundle`（`git bundle verify` 通过），原 `.artifacts/prototype-dsh` 资料另存于 `.artifacts/prototype-cleanup/prototype-artifacts/`，均未公开。
 - alpha.2 本地候选为 `.artifacts/benz-ai-x-dsh-research-graph-0.2.3-alpha.2.tgz`，正式 npm 验证证据保留在 `.artifacts/release-0.2.3-alpha.2/official/`，不要混用。alpha.1 本地候选为 `.artifacts/benz-ai-x-dsh-research-graph-0.2.3-alpha.1.tgz`，正式 npm 验证证据保留在 `.artifacts/release-0.2.3-alpha.1/official/`，不要混用。rc.3.4 候选与正式 npm 验证证据分别保留在 `.artifacts/release-0.2.2-rc.3.4/candidate/` 与 `official/`；rc.3.3 证据及预览 profile 保留在 `.artifacts/release-worktree-0.2.2-rc.3.3/`。
 - alpha.2 Release 已上传正式归档和 `SHA256SUMS`，服务端摘要与官方包一致；Release-CDN 下载超时重试后，两个资产均逐字节复核通过。
@@ -42,7 +43,8 @@ Updated: 2026-11-25 (Asia/Shanghai, README 重新叙事：双语 README 按五�
 
 ## 验证基线
 
-- 当前 alpha.2 工作区：`pnpm run check` **32 文件 / 278 项**；匹配 DSH `0.2.3-alpha.2` 四编译面与完整 Harness **29 文件 / 391 项**；候选实包 19 次固定模型调用、重启和安装/移除均通过。隔离浏览器完成退役入口消失与原生 ZIP 下载检查；真实 Directory、完整原生行操作和 390px 仍未验收。
+- 当前 alpha.3 适配分支：`pnpm run check` **32 文件 / 282 项**；匹配 DSH `0.2.3-alpha.3` 四编译面与完整 Harness **29 文件 / 394 项**；候选实包 19 次固定模型调用、重启和安装/移除均通过；真实浏览器完成 Workspace/Topic、390px、原文和侧栏操作，真实 Directory 未验收。
+- 上一版 alpha.2 发布基线：`pnpm run check` **32 文件 / 278 项**；匹配 DSH `0.2.3-alpha.2` 四编译面与完整 Harness **29 文件 / 391 项**；候选实包 19 次固定模型调用、重启和安装/移除均通过。隔离浏览器完成退役入口消失与原生 ZIP 下载检查；真实 Directory、完整原生行操作和 390px 仍未验收。
 - Issue #100 `pnpm run check`：**36 文件 / 302 项**；匹配 DSH `0.2.2-rc.3` 四编译面与完整 Harness：**28 文件 / 386 项**，均通过。上一版发布流水线证据见 rc.3.4 验收记录。
 - 候选与正式 npm 包分别独立通过双 profile：原 profile 19 次固定模型调用；第二 profile 恢复后继续 1 次，安装/移除干净。
 - Workspace/Topic 实际浏览器入口、原文实际勾选、三景点固定草稿编辑及所选 Topic 入库、390px 窄窗口已验收；真实模型逐景点质量未验收。预览已停止，日常 DSH profile 未修改，隔离演示 profile 保留。

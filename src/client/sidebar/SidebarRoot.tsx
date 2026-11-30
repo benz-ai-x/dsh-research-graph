@@ -130,6 +130,7 @@ function PanelMoreMenu({ wide, label, entries, onOpen, onPinnedChange, trackEntr
 export function SidebarRoot({
   collapsed,
   width,
+  animating,
   startSession,
   toggleSidebar,
   selectPanel,
@@ -258,6 +259,7 @@ export function SidebarRoot({
         collapsed && wide && css.fading, !pointerInside && css.quietBars,
       )}
       style={wide ? { width: collapsed ? lastWideWidth.current : width } : undefined}
+      data-sidebar-animating={animating || undefined}
       onPointerEnter={() => {
         cancelLinger()
         setPointerInside(true)

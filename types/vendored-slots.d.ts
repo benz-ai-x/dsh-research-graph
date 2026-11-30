@@ -16,6 +16,8 @@ declare module '@deepseek-ai/dsh-client-ui-slots' {
       owner: {
         readonly collapsed: boolean
         readonly width: number
+        readonly drawer: boolean
+        readonly animating: boolean
         readonly expandSidebar: () => void
         readonly usePanelInfo: <T>(selector: (info: { readonly activePanelId: string | null }) => T) => T
       }

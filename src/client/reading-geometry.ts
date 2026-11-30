@@ -208,7 +208,7 @@ function measureCanvas(surface: HTMLElement | null): CanvasGeometry | undefined 
 }
 
 /** Live commands bypass observer latency; snapshots notify only real surface resizes. */
-export function useCanvasGeometry(surface: RefObject<HTMLElement>, onResize: (previous: Size, next: Size) => void): {
+export function useCanvasGeometry(surface: RefObject<HTMLElement | null>, onResize: (previous: Size, next: Size) => void): {
   readonly room: CanvasGeometry
   readonly read: () => CanvasGeometry | undefined
 } {

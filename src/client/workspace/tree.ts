@@ -11,6 +11,8 @@ import type {
   SessionStatusSnapshot,
 } from '@deepseek-ai/dsh-client-ui-session-status/client'
 import type { SessionId } from '@deepseek-ai/dsh-session/types'
+// Local delta vs upstream: use the package's shared Canvas-origin predicate on Host and Client.
+import { isCanvasSessionOrigin } from '../../session-origin.ts'
 import { assertNever } from '@deepseek-ai/dsh-util-values'
 import { workspaceTitleOf } from '@deepseek-ai/dsh-util-workspace-path'
 // Local delta vs upstream: mirror the pure directory read without pulling the full Controller declarations into the standalone compiler.
@@ -39,9 +41,17 @@ export function owningGroupKey(
 export type SessionPendingInteractionStatus = 'approval' | 'plan-review' | 'question'
 type SessionStatuses = SessionStatusSnapshot
 
-function mainSessionId(list: SessionListState): SessionId | undefined {
-  return Object.values(list.byId)
-    .find(session => (session.retainedBy.mainView ?? 0) > 0)?.id
+/** Resolve the browser row for the viewed Session or its nearest ancestor eligible as a Canvas Session. */
+export function currentRowSessionId(list: SessionListState): SessionId | undefined {
+  let session = Object.values(list.byId).find(row => (row.retainedBy.mainView ?? 0) > 0)
+  const seen = new Set<SessionId>()
+  while (session !== undefined && !isCanvasSessionOrigin(session.origin) && session.parentId !== undefined && !seen.has(session.id)) {
+    seen.add(session.id)
+    const parent: SessionSummary | undefined = list.byId[session.parentId]
+    if (parent === undefined) break
+    session = parent
+  }
+  return session?.id
 }
 
 /** One top-level session row in a group or the flat list. */
@@ -269,7 +279,8 @@ export type ArchivedFilter = 'default' | 'show' | 'only'
 
 /**
  * Ordinary sessions are visible; among blank sessions, only the current one
- * is visible. Subagent children use their parent header catalog; archived
+ * is visible. Subagent children use their parent header catalog, and side
+ * conversations stay in their source Session's right Sidebar; archived
  * sessions follow the archived filter, while their accounting slots remain
  * either way so unarchiving restores position.
  */
@@ -279,7 +290,7 @@ function sessionVisible(
   archived: ReadonlySet<SessionId>,
   archivedFilter: ArchivedFilter,
 ): boolean {
-  if (session.origin === 'subagent') return false
+  if (!isCanvasSessionOrigin(session.origin)) return false
   if (session.blank && session.id !== current) return false
   switch (archivedFilter) {
     case 'default':
@@ -376,7 +387,7 @@ function groupByWorkspace(
   archivedFilter: ArchivedFilter,
   ungroupedOrder: readonly string[] | undefined,
 ): Group[] {
-  const current = mainSessionId(list)
+  const current = currentRowSessionId(list)
   const groups: Group[] = []
   const accounted = new Set<SessionId>()
   for (const workspace of workspaces) {
@@ -493,7 +504,7 @@ export function deriveGroups(
   const pinned = new Set(rowState.pinnedSessionIds)
   const expandedGroups = new Set(view.expandedGroups)
   const expandedFolders = new Set(view.expandedFolders)
-  const current = mainSessionId(list)
+  const current = currentRowSessionId(list)
   const currentGroup = current === undefined
     ? undefined
     : owningGroupKey(workspaces, current)
@@ -579,7 +590,7 @@ export function visibleSessionIds(
   archivedFilter: ArchivedFilter,
 ): SessionId[] {
   const archived = new Set(archivedSessionIds)
-  const current = mainSessionId(list)
+  const current = currentRowSessionId(list)
   return list.ids.filter((id) => {
     const s = list.byId[id]
     return s !== undefined && sessionVisible(s, current, archived, archivedFilter)
@@ -603,7 +614,7 @@ export function deriveFlat(
 ): SessionNode[] {
   const archived = new Set(rowState.archivedSessionIds)
   const pinned = new Set(rowState.pinnedSessionIds)
-  const current = mainSessionId(list)
+  const current = currentRowSessionId(list)
   const members = sessionIds.flatMap((id) => {
     const session = list.byId[id]
     return session !== undefined && sessionVisible(session, current, archived, rowState.archivedFilter)
@@ -641,7 +652,7 @@ export function deriveSearchResults(
   const q = query.trim().toLowerCase()
   if (q === '') return { items: [], hasMore: false }
   const archived = new Set(archivedSessionIds)
-  const current = mainSessionId(list)
+  const current = currentRowSessionId(list)
 
   const workspaceBySession = new Map<SessionId, string>()
   for (const workspace of workspaces) {

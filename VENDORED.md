@@ -44,7 +44,8 @@ Every intentional difference from upstream is marked with a
 - `src/client/workspace/tree.ts` — `GroupNode` gains `folders`
   (`FolderNode`), `deriveGroups` partitions each Workspace's visible members
   between its folders and the unassigned remainder, and `TreeView` gains
-  `expandedFolders` (`folderViewKey`).
+  `expandedFolders` (`folderViewKey`). Origin classification also uses the
+  package-shared `isCanvasSessionOrigin` predicate as a marked local delta.
 - `src/client/workspace/stores.ts` — persisted `folderExpansion` view state
   (optional so pre-folder snapshots hydrate) with `setFolderExpanded`.
 - `src/client/workspace/rows/Rows.tsx` — new `FolderRowItem` (header, count,
@@ -161,6 +162,16 @@ This remains a targeted compatibility port, not a full re-vendor. Workspace Fold
 The `dsh-v0.2.3-alpha.1..dsh-v0.2.3-alpha.2` diff is empty for `ui-sidebar/src`, `ui-workspace/src`, and the vendored `default-workspace.ts`; only their upstream package versions changed. No vendored source port is required.
 
 The local Session Backup row action, Workspace-aware download naming, restore HOC, and their contracts/locales/toasts were removed. Native Session Header and `/export` downloads remain Host-owned. Workspace Folders, same-directory Workspace membership restoration, native row slots, and the New Session HOC used by other plugins remain intact.
+
+### DSH 0.2.3-alpha.3 (2026-11-29): side Sessions and Renderer roots
+
+This is a targeted compatibility port, not a full re-vendor. `currentRowSessionId` maps a viewed subagent or side Session to its nearest ancestor eligible as a Canvas Session, and every Workspace row/search path excludes both origins. The sidebar consumes the layout's `animating` owner prop and its reduced-motion rule. New Session HOC selectors account for the renderer's `[data-slot-children]` outlet, including list/item roots around contributed controls. The Workspace search dismissal uses the mount-independent DOM containment path.
+
+The official package-root TypeScript and browser compatibility commitments remain in use. Harness tests alias the exact `ui-primitives` and `ui-slots` roots to their Client sources because Node's package root now exports only an empty Host `apply`. The vendored `default-workspace.ts` remains unchanged.
+
+Workspace Folders, same-directory membership restoration, native row slots, New Session HOC, and local status labels remain intact. Upstream's shared context-menu opener migration, manual-fork ordering addition, and unrelated fullscreen/style refinements are deferred; the local shell still owns its existing menu implementation. The original extraction provenance above is unchanged.
+
+Validation passed the standalone suite (282 tests), all four compiler faces, the complete Harness suite (394 tests), packed-profile smoke (19 fixed model calls plus restart), and real-browser Workspace/Topic rendering, Original actions, 390px inspection, and sidebar open/close. A real Directory browser scenario was not exercised.
 
 ## Upstream sync checklist (per DSH adaptation round)
 

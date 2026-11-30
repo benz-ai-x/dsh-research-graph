@@ -324,6 +324,17 @@ describe('deriveSessionGraph edges', () => {
     expect(graph.edges.some(edge => edge.to === 'branchOfSub')).toBe(false)
   })
 
+  it('keeps side conversations off the canvas and never treats their source as a Branch', () => {
+    const graph = graphFor({
+      root: session('root', { updatedAt: 500 }),
+      side: session('side', { origin: 'side', parentId: id('root'), updatedAt: 400 }),
+      branchOfSide: session('branchOfSide', { parentId: id('side'), updatedAt: 300 }),
+    })
+    expect(graph.nodes.has('side')).toBe(false)
+    expect(graph.clusters.map(cluster => cluster.rootId)).toEqual(['root', 'branchOfSide'])
+    expect(graph.edges).toEqual([])
+  })
+
   it('excludes sessions outside the graph scope', () => {
     const list = listState({
       inside: session('inside'),

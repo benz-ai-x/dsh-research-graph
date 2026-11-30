@@ -1,4 +1,5 @@
 import type { Context } from '@deepseek-ai/cordis'
+import { isCanvasSessionOrigin } from './session-origin.ts'
 import type { Domain } from '@deepseek-ai/dsh-storage-domain'
 import { Remote, TypertRemoteService } from '@deepseek-ai/dsh-typert-protocol'
 import type { SessionId } from '@deepseek-ai/dsh-session/types'
@@ -45,7 +46,7 @@ export class ResearchTopicsService extends TypertRemoteService {
         sources: topic.references.map(reference => {
           const header = byId.get(reference.sessionId)
           const base = { ...reference, archived: archived.has(reference.sessionId) }
-          if (header === undefined || header.origin === 'subagent') return { ...base, status: 'unavailable' as const }
+          if (header === undefined || !isCanvasSessionOrigin(header.origin)) return { ...base, status: 'unavailable' as const }
           const workspace = owner(header)
           return {
             sessionId: reference.sessionId, title: reference.title,
@@ -106,7 +107,7 @@ export class ResearchTopicsService extends TypertRemoteService {
     const references: ResearchTopicReference[] = []
     for (const id of new Set(ids)) {
       const source = byId.get(id)
-      if (source === undefined || source.origin === 'subagent') throw new Error('Source Session is unavailable')
+      if (source === undefined || !isCanvasSessionOrigin(source.origin)) throw new Error('Source Session is unavailable')
       const owner = ownerOf(source)
       references.push({
         sessionId: id,

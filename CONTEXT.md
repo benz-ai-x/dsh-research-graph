@@ -47,7 +47,7 @@ The scope-bound projection of Canvas Sessions, Branches, direct Merge Relations,
 _Avoid_: Stored graph, global graph, message graph
 
 **Canvas Session**:
-A non-subagent session eligible to appear individually in the Session Graph. Archived sessions and blank sessions other than the Viewed Session are not Canvas Sessions in that graph.
+A Host Session with neither subagent nor side origin that is eligible to appear individually in the Session Graph. Archived sessions and blank sessions other than the Viewed Session are not Canvas Sessions in that graph.
 _Avoid_: Ordinary session, normal session, row
 
 **Blank Session**:
@@ -106,8 +106,12 @@ _Avoid_: Agent node, hidden Branch
 The count and inspectable delegated work, including the running subset, reachable from one Canvas Session through an uninterrupted chain of Subagent Derivations. A Branch boundary starts a separate summary for the branch session.
 _Avoid_: Subagent node, branch count, Agent Team roster
 
+**Side Conversation**:
+A Host Session with side origin, forked from a source Session and presented through the source's native right Sidebar. It is not a Canvas Session, Merge Source, historical Branch source, or new Topic Reference; its Host source parent does not create a Branch. A retained Topic Reference is not deleted when its source is classified as side, but the source reads as unavailable to the Topic's direct-discussion workflow.
+_Avoid_: Branch, Subagent Derivation, ordinary Canvas Session
+
 **Root Session**:
-A Canvas Session with no Canvas Session parent in the current graph. Root status is scope-relative, so a session whose parent is a Subagent Session or is absent from the graph is also a Root Session.
+A Canvas Session with no Canvas Session parent in the current graph. Root status is scope-relative, so a session whose parent is a Subagent Session, Side Conversation, or absent from the graph is also a Root Session.
 _Avoid_: Original session, first session
 
 **Session Cluster**:
@@ -246,7 +250,7 @@ A discussion unit identified by its Session and `turn/start` event sequence, wit
 _Avoid_: Message, model step, text match
 
 **Discussion Search**:
-An explicit, read-only keyword search over completed direct user/assistant discussion on the connected Host. Workspace or directory scope and archive inclusion constrain candidates before ranking and pagination. A result addresses its Session, matching message event, and Discussion Turn start; inspecting it does not select a Canvas Session or change the Viewed Session. Archived and cross-workspace results can be read without becoming eligible for the current graph.
+An explicit, read-only keyword search over completed direct user/assistant discussion on the connected Host. Workspace or directory scope and archive inclusion constrain candidates before ranking and pagination. Subagent and side conversations are not candidates. A result addresses its Session, matching message event, and Discussion Turn start; inspecting it does not select a Canvas Session or change the Viewed Session. Archived and cross-workspace results can be read without becoming eligible for the current graph.
 _Avoid_: Title Filter, semantic search, global graph
 
 **Discussion Source**:

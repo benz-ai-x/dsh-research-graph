@@ -147,6 +147,19 @@ describe('Research Topics public Host interface', () => {
     expect(restarted.ctx.llm.stream).not.toHaveBeenCalled()
   })
 
+  it('rejects side conversations as new Topic references', async () => {
+    const root = await mkdtemp(join(tmpdir(), 'session-graph-topics-'))
+    cleanups.push(() => rm(root, { recursive: true, force: true }))
+    const host = await topicHost(root, cleanups)
+    const source = host.ctx.sessions.create(undefined, { meta: { cwd: '/a' } })
+    const side = host.ctx.sessions.create(undefined, { meta: { cwd: '/a', origin: 'side', parentSession: source.id } })
+    addTurn(side, 1, 'Side discussion.')
+    const topicId = '1bb797e8-16ad-4d78-8f41-c0a5efaf8451'
+    await host.invoke('write', { kind: 'create', topicId, title: 'Ordinary research' })
+    await expect(host.invoke('write', { kind: 'add', topicId, sessionIds: [side.id] })).rejects.toThrow('Source Session is unavailable')
+    expect(await host.invoke('list')).toMatchObject([{ topicId, references: [] }])
+  })
+
   it('rejects retired sidebar commands without changing ordinary Topic persistence', async () => {
     const root = await mkdtemp(join(tmpdir(), 'session-graph-topics-'))
     cleanups.push(() => rm(root, { recursive: true, force: true }))

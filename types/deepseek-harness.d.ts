@@ -1,5 +1,6 @@
 declare module '@deepseek-ai/dsh-session/types' {
-  export interface SessionHeader { readonly id: SessionId; readonly cwd?: string; readonly parentSession?: SessionId; readonly isSeeded?: boolean; readonly delegationDepth?: number }
+  export type SessionOrigin = 'subagent' | 'side'
+  export interface SessionHeader { readonly id: SessionId; readonly cwd?: string; readonly parentSession?: SessionId; readonly isSeeded?: boolean; readonly origin?: SessionOrigin; readonly delegationDepth?: number }
   export interface SessionEvent { readonly type: string; readonly seq: number; readonly time: number; readonly data: unknown }
   const logOffsetBrand: unique symbol
   export type SessionLogOffset = number & { readonly [logOffsetBrand]: true }
@@ -66,7 +67,7 @@ declare module '@deepseek-ai/dsh-agent' {
       readonly header: {
         readonly cwd?: string
         readonly parentSession?: import('@deepseek-ai/dsh-session/types').SessionId
-        readonly origin?: 'subagent'
+        readonly origin?: 'subagent' | 'side'
       }
       snapshotEvents(): readonly { readonly type: string; readonly data: unknown }[]
     }
@@ -201,7 +202,7 @@ declare module '@deepseek-ai/dsh-api-session-controller/client' {
     readonly displayTitle: string
     readonly cwd?: string
     readonly parentId?: import('@deepseek-ai/dsh-session/types').SessionId
-    readonly origin?: 'subagent'
+    readonly origin?: 'subagent' | 'side'
     readonly running: boolean
     readonly retainedBy: Readonly<Partial<Record<string, number>>>
     readonly blank: boolean

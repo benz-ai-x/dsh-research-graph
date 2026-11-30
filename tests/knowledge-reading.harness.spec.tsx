@@ -125,7 +125,9 @@ it.each([false, true])('restores the extraction batch scroll after canceling a s
   fireEvent.click(screen.getByRole('button', { name: '开始提炼' }))
   const dialog = screen.getByRole('dialog', { name: '提炼知识' })
   fireEvent.click(within(dialog).getByRole('button', { name: '预览纳入材料' }))
-  fireEvent.click(await within(dialog).findByRole('button', { name: '生成知识草稿' }))
+  const generate = await within(dialog).findByRole('button', { name: '生成知识草稿' }) as HTMLButtonElement
+  await waitFor(() => { expect(generate.disabled).toBe(false) })
+  fireEvent.click(generate)
   const title = await within(dialog).findByDisplayValue('长提炼结果')
   const sibling = within(within(dialog).getByDisplayValue('待保存草稿').closest('form')!).getByRole('textbox', { name: '结论' }) as HTMLTextAreaElement
   fireEvent.change(sibling, { target: { value: '另一张草稿的人工输入' } })

@@ -4,6 +4,7 @@
  * official ui-sidebar / ui-workspace plugins.
  */
 import type { Context } from '@deepseek-ai/cordis'
+import { isCanvasSessionOrigin } from '../session-origin.ts'
 import type { SessionId } from '@deepseek-ai/dsh-session/types'
 import type { WorkspaceId } from '@deepseek-ai/dsh-workspace/types'
 import type { TypertRemoteContribution } from '@deepseek-ai/dsh-typert-protocol'
@@ -93,7 +94,7 @@ async function registerUi(ctx: Context): Promise<void> {
         title: row.displayTitle,
         cwd: row.cwd ?? '',
         ...(workspace === undefined ? {} : { workspaceId: workspace.workspaceId }),
-        canvas: row.origin !== 'subagent'
+        canvas: isCanvasSessionOrigin(row.origin)
           && row.cwd !== undefined
           && !row.blank
           && !workspaces.archivedSessionIds.includes(row.id),
@@ -293,8 +294,8 @@ async function registerUi(ctx: Context): Promise<void> {
         if (!result.ok) throw new Error(result.error.message)
         return result.value.origins
       },
-      // Canvas Sessions exclude Subagent Sessions by construction, so
-      // navigation is a plain open.
+      // Canvas Sessions exclude Subagent and Side Conversations by construction,
+      // so navigation is a plain open.
       openSession: (id: SessionId) => {
         ctx.uiWorkspace.openSession(id)
       },

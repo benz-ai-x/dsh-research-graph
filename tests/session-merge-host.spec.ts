@@ -267,6 +267,7 @@ describe('Session Merge Host submit', () => {
 
   it.each([
     { label: 'subagent', facts: { origin: 'subagent' as const, archived: false } },
+    { label: 'side', facts: { origin: 'side' as const, archived: false } },
     { label: 'archived', facts: { archived: true } },
   ])('rejects a $label Session as a Merge target', async ({ facts }) => {
     const base = dependencies([])
@@ -316,7 +317,7 @@ describe('Session Merge Host submit', () => {
     expect(enqueued).toBe(false)
   })
 
-  it('rejects a subagent source at the authoritative Host boundary', async () => {
+  it.each(['subagent', 'side'] as const)('rejects a %s source at the authoritative Host boundary', async origin => {
     let enqueued = false
     const merges = createSessionMergeHostModule({
       ...dependencies([]),
@@ -324,7 +325,7 @@ describe('Session Merge Host submit', () => {
         sessionId: sourceId,
         cwd: '/workspace',
         mention: `@[${sourceId}](dsh-session:${sourceId})`,
-        ...(sourceId === 'source-b' ? { origin: 'subagent' as const } : {}),
+        ...(sourceId === 'source-b' ? { origin } : {}),
         archived: false,
         blank: false,
       }),

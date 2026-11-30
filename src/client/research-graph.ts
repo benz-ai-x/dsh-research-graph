@@ -1,4 +1,5 @@
 import type { SessionId } from '@deepseek-ai/dsh-session/types'
+import { isCanvasSessionOrigin } from '../session-origin.ts'
 import type { SessionListState } from '@deepseek-ai/dsh-api-session-controller/client'
 import type { WorkspaceSnapshot } from '@deepseek-ai/dsh-api-workspace-controller/client'
 import type { ResearchRelation } from '../research-relations.ts'
@@ -24,7 +25,7 @@ export function withResearchRelations(graph: SessionGraph, relations: readonly R
         blank: false, viewed: false, displayStatus: undefined, subagentCount: 0, runningSubagents: 0,
         branchFrom: undefined, mergeSources: [], reuseRelations: [relation],
         topicSource: { sessionId: targetId, title: row?.displayTitle || relation.question,
-          status: row === undefined || row.origin === 'subagent' ? 'unavailable' : 'listed', archived: archived.has(targetId),
+          status: row === undefined || !isCanvasSessionOrigin(row.origin) ? 'unavailable' : 'listed', archived: archived.has(targetId),
           cwd: row?.cwd ?? relation.workspace.cwd, workspace: { id: relation.workspace.id, title: relation.workspace.title } },
       })
       clusters.push({ rootId: targetId, label: relation.question, memberIds: [targetId] })

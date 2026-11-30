@@ -38,8 +38,8 @@ export function ResearchTopics({ api, context, add, scopeControl, contextTools, 
   const [arrangements, setArrangements] = useState<Record<string, LayoutState>>({})
   const [busy, setBusy] = useState(false)
   const [failed, setFailed] = useState(false)
-  const createAttempt = useRef<{ readonly topicId: string; readonly title: string; readonly rename: boolean }>()
-  const writeController = useRef<AbortController>()
+  const createAttempt = useRef<{ readonly topicId: string; readonly title: string; readonly rename: boolean }>(undefined)
+  const writeController = useRef<AbortController>(undefined)
   useEffect(() => () => { writeController.current?.abort() }, [])
   useEffect(() => {
     const controller = new AbortController()
