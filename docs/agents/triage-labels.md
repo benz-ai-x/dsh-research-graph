@@ -8,4 +8,6 @@
 | `ready-for-human` | `ready-for-human` | Requires human implementation |
 | `wontfix` | `wontfix` | Will not be actioned |
 
+Labels are created on demand. A missing repository label does not retire its canonical role; create the label before assigning it.
+
 When a skill mentions a canonical triage role, use the corresponding GitHub label from this table.

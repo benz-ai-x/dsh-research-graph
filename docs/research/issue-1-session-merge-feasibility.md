@@ -1,5 +1,7 @@
 # Issue #1：多会话快照汇聚可行性研究
 
+- 当前状态：已实现，Issue #1 已关闭；当前行为以 [ADR 0003](../adr/0003-record-merges-as-independent-session-projections.md)、[ADR 0012](../adr/0012-cross-workspace-research-merges.md) 和[使用指南](../user-guide.zh.md#汇聚会话)为准。下文保留研究时的上游证据与方案边界。
+
 - 研究日期：2026-08-29
 - 本仓库基线：`be71c12508d41e587d10924d5cfe7303bac171b9`
 - DeepSeek Harness 基线：`cd5ef8148158c3a752a658978873241fdf8e2bbc`（`0.1.2-alpha.1`）

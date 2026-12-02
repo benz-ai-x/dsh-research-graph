@@ -19,3 +19,7 @@ When live Workspace updates remove the selected scope option, a layout effect cl
 ADR 0010 supersedes keyword retention when the Viewed Session's graph scope identity itself changes: the new scope restores its own saved conditions or defaults, while the previous conditions remain under their original identity. Keyword retention above still applies when only an explicitly selected search Workspace becomes unavailable and the graph scope identity remains unchanged.
 
 README setup overrides `session-query-sqlite` with both `path` and `openAt: first-search`, since a Cordis patch replaces the whole configuration. The product distinguishes disabled, preparing/searching, failure, and no results. Strict wire codecs and the registered Graph UI use the same public Search contract; actual matching Harness compiler checks exclude standalone adapters. Public Host tests exercise real SQLite and Gateway behavior, and packed-profile acceptance verifies Chinese substrings, punctuation, accents, mixed-language phrases, and original event identity without source mutation or model use.
+
+## DSH 0.2.3-alpha.3 amendment
+
+Candidate eligibility now follows the shared Canvas Session origin predicate: both Subagent Sessions and Side Conversations are excluded from Discussion Search. A Side Conversation's Host source parent does not create a Branch relation. See the [alpha.3 compatibility record](../reviews/dsh-0.2.3-alpha.3-compatibility.md).

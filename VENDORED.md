@@ -184,4 +184,6 @@ Validation passed the standalone suite (282 tests), all four compiler faces, the
 3. Re-run `pnpm run check`, `check:harness`, and `smoke:harness`; the harness
    faces compile this package against the checkout's real declarations, so
    contract drift fails loudly there.
-4. Update the provenance table's tag and commit above.
+4. If the round re-vendors the upstream trees, update the provenance table's tag
+   and commit above. Otherwise retain the original extraction provenance and
+   record the targeted ports or unchanged sources in the version section.

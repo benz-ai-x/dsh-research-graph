@@ -11,7 +11,7 @@ disable-model-invocation: true
 
 ## 0. 前置确认
 
-- 从 HANDOFF.md「当前目录与启动」表读取匹配 Harness checkout 路径（当前为 `/Users/pc2026/DSH-Space/deepseek-harness`）；在该目录确认新版本 tag（`git fetch --tags && git tag -l 'dsh-v*' | tail`）并检出，工作树保持干净，只构建不改源码。
+- 从 HANDOFF.md「当前工作树与本地证据」读取匹配 Harness checkout 路径；在该目录确认新版本 tag（`git fetch --tags && git tag -l 'dsh-v*' | tail`）并检出，工作树保持干净，只构建不改源码。
 - 插件当前兼容目标 = `package.json` 中**精确的** `@deepseek-ai/dsh-llm` peer 依赖，不许从版本号截断猜测。
 - 版本政策：新 DSH 线首次适配，插件取**完整目标版本**（如 `0.1.7-rc.1`）；同一 DSH 预发布的后续修订追加正整数（`0.1.7-rc.1.1`）。所有直接 `@deepseek-ai/dsh-*` 依赖钉到目标版本。
 - 新包发布未满 24 小时时，一切 pnpm 命令带 `pnpm_config_minimum_release_age=0`（pnpm 11.7 的运行前校验不读 `minimumReleaseAgeExclude`；`pnpm install` 会自动把新版本的精确豁免追加到 `pnpm-workspace.yaml`）。
@@ -40,7 +40,7 @@ disable-model-invocation: true
 - 消息来源等持久格式改动必须同时考虑**旧日志兼容**：projection/迁移工具要同时接受新旧信封形态（参考 0.1.7：`dsh-session-graph` / `plugin:dsh-session-graph` / 旧 `plugin` 三种）。
 - 持久化格式变化（Session 格式版本、存储域 schema、投影状态）必须前置回答：**用户现有 profile 的升级路径是什么**？插件工具没有的证据（如 V3→V4 的子会话事实）不能自己编，交给 Host 启动迁移路径，并写清工具产物停在哪个代际。
 - 离线恢复工具 `scripts/migrate-merge-history.mjs` 保持自包含、可在 Host 首次启动前运行；V2→V3 分类器只认 `plugin` 信封，写入形态不能随意改。
-- 不改写未跟踪的研究资料（`docs/research/`、`docs/reports/`、`architecture.svg` 不入库）。
+- 不改写未跟踪的私有研究资料；`docs/research/` 中已跟踪的研究记录按正常文档流程维护，私有资料继续留在忽略目录。
 
 ## 3. 验证阶梯（逐级通过，缺级不算完成）
 
@@ -52,7 +52,7 @@ disable-model-invocation: true
 ## 4. PR 与合并
 
 - 分支 `feat/dsh-<目标版本>`（或 `fix/...`），Conventional Commit；PR 正文写清用户可见影响、上游破坏性变化清单、验证证据。排除未跟踪研究资料。
-- 盯 CI 四项（Node 22.19/24/26 + Matching DSH release）；失败先拉日志定位，修好再推。**Matching DSH release 的实包冒烟是最后一道网**——本地全绿不代表 CI 绿（0.1.7 首轮就因 smoke fixture 按旧信封断言而失败），把它当流程内事件而非意外。
+- 盯 CI 三项（Node 24、Node 26 + Matching DSH release）；失败先拉日志定位，修好再推。**Matching DSH release 的实包冒烟是最后一道网**——本地全绿不代表 CI 绿（0.1.7 首轮就因 smoke fixture 按旧信封断言而失败），把它当流程内事件而非意外。
 - **合并必须等用户明确指令**；合并用普通 merge，合并后核对合并树与已验收 head 的 tree 一致，根 main 快进同步，看合并后 main CI。
 
 ## 5. 发布（仅在用户明确说 release 后）

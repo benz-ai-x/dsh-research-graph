@@ -133,7 +133,7 @@ Install a release that matches your DSH Host with `dsh plugin --profile web add 
 | Plugin release | Required DSH | Notes |
 | --- | --- | --- |
 | `0.2.3-alpha.3` | `0.2.3-alpha.3` | Current release — adapts to React 19 and Side Conversation boundaries; requires Node.js `^24.22.3 \|\| >=26.13.1`; npm `next` |
-| `0.2.3-alpha.1` | `0.2.3-alpha.1` | Previous release — new Host Session status service, current-directory projection, and factual unread/failed presentation; requires Node.js `>=24.9.0` |
+| `0.2.3-alpha.2` | `0.2.3-alpha.2` | Previous release — retires plugin-owned Session Backup/Restore; requires Node.js `^24.22.3 \|\| >=26.13.1` |
 | `0.2.2-rc.5` | `0.2.2-rc.5` | DSH rc.5 adaptation with provider-refusal regression coverage; requires Node.js `>=24.9.0`; npm `latest` |
 | `0.2.2-rc.3.5` | `0.2.2-rc.3` | Host-linked extraction model selection plus richer Knowledge Card filtering, badges, and grouped source reading; requires Node.js `>=24.9.0` |
 | `0.2.2-rc.3.4` | `0.2.2-rc.3` | Reviewed Selected Session extraction with exact sources; requires Node.js `>=24.9.0` |

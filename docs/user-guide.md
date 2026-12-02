@@ -39,26 +39,31 @@ Plugin **0.2.3-alpha.3** for DSH `0.2.3-alpha.3` is available through npm `next`
 
 ## Research workflow
 
+Find the discussion you need by title, hover preview, digest, or body search. Use **Branch from here** on a completed turn to explore another direction without changing the source, then **Merge sessions** to bring 2–3 discussions into a new conclusion. Keep Sessions tidy with Workspace folders, collect related work across Workspaces in a Research Topic, and retain reviewed findings as Knowledge Cards.
+
 ```mermaid
 flowchart LR
-  A[DSH discussions] -->|Collect references| B[Research Topic]
-  B -->|Select and review| C[Knowledge Cards]
-  C -->|Reuse chosen revision| D[New discussion]
-  D -->|Add to topic| B
-  C -->|Export saved content| E[Markdown report]
+  A[Find a DSH discussion] -->|Branch from a completed turn| B[Parallel directions]
+  B -->|Merge 2–3 Sessions| C[Converged discussion]
+  A -->|Collect references| D[Research Topic]
+  C -->|Collect references| D
+  D -->|Select and review| E[Knowledge Cards]
+  E -->|Reuse chosen revision| F[New discussion]
+  F -->|Add to topic| D
+  E -->|Export saved content| G[Markdown report]
 ```
 
-For example, compare three product approaches in separate DSH discussions, then collect them in one Research Topic. Use **Merge** when a new discussion needs several source contexts. To retain inspectable conclusions, select original turns and write or generate Knowledge Cards, review them, and save. **Continue discussion** carries the chosen revision; later card edits do not rewrite materials used by earlier research.
-
-Use [historical-turn branching](#explore-from-a-historical-turn) to explore a point in an existing discussion. Use [Compare and synthesize](#compare-and-synthesize) to turn selected materials' agreements, disagreements, and open questions into a new Knowledge Card. These serve different purposes from merging Sessions.
+For a trip itinerary, you might branch into lodging, transport, and attractions, merge the chosen approaches, and save one reviewed card per attraction. **Continue discussion** carries the chosen revision; later card edits do not rewrite materials used by earlier research. Use [Compare and synthesize](#compare-and-synthesize) to retain agreements, disagreements, and open questions from selected materials; this serves a different purpose from merging Sessions.
 
 ## Use cases
 
-| Research task | How to use the workbench |
+| Task | How to use Research Graph |
 | --- | --- |
-| Product and market research | Collect discussions about products, business models, or user needs; compare conclusions while retaining sources and unresolved questions |
-| Technical research and design comparison | Branch from a completed turn, compare approaches, and retain the discussion and knowledge revision used for each decision |
-| Knowledge management and ongoing research | Organize scattered AI conversations into topics and cards, search across workspaces, reuse materials, and export results |
+| Find a past discussion | Filter by title, preview cards on hover, generate a digest, or search discussion text when you remember what was said but not where |
+| Explore directions in parallel | Branch from a completed turn to try another approach while the source Session stays intact |
+| Converge on a conclusion | Merge 2–3 Sessions with an explicit question, destination Workspace, and optional model while retaining the Merge relation |
+| Organize Sessions and research | Drag Sessions into Workspace folders, and collect related Sessions from several Workspaces in a Research Topic without moving them |
+| Retain and reuse findings | Save source-linked Knowledge Cards, compare selected materials, reuse frozen revisions in a new discussion, or export Markdown |
 
 Source discovery and tool execution come from your selected DSH environment. Research Graph organizes those discussions and their research outputs.
 
@@ -100,7 +105,7 @@ Published prereleases use npm `next`; npm `latest` currently resolves to `0.2.2-
 
 ### Is Research Graph a standalone AI application?
 
-It is a DeepSeek Harness Web plugin using the chosen DSH profile's Session and model services. Install a compatible version, then open the Research Graph tab in a non-blank Session. A standalone mode is not currently provided.
+It is a DSH plugin running inside a compatible Web or Desktop Host and using the chosen DSH profile's Session and model services. Install a compatible version, then open the Research Graph tab in a non-blank Session. A standalone mode is not currently provided.
 
 ### Can it act as an Agent preset or launch an Agent Team?
 
@@ -454,7 +459,7 @@ The output cap leaves room for reasoning and the structured digest; providers ma
 | Digest generation reports no model route | Use a Session with a logged route or configure the `provider` and `model` fallback pair |
 | Digest generation reaches its output limit | Increase `maxOutputTokens` in the `ui-session-graph` override in the active profile’s `cordis.patch.yml`, then retry |
 | An upgrade still shows the old arrangement | Choose **Relayout** to apply automatic placement, then **Fit** if needed. Relayout has an Undo action; a Topic still needs **Save arrangement** to synchronize |
-| After a cold Host restart, a Branch briefly shows a directory title or lacks inherited sources | Open that Session through native DSH, then return to the graph. This restored the retained title and source summary in acceptance; the Host's internal cause remains unlocated. See the [release boundary](reviews/release-0.2.1-alpha.2.md#acceptance-boundary) |
+| A native DSH list briefly shows a directory title or omits inherited-source facts for an unopened Branch after a cold Host restart | Research Graph's non-activating projection reads recover the retained title and facts inside the graph. If a native Host list still lacks them, open that Session through native DSH to refresh its native presentation; the Host's internal cause remains unlocated. See [ADR 0017](adr/0017-session-projection-facts.md) |
 | A delegated task cannot be opened | Retry from the inspector so it refreshes the direct parent's native task catalog. A task absent from the refreshed catalog cannot be opened from that entry |
 | The Web URL rejects access | Open the complete authenticated URL printed by `dsh web`; do not reuse or share a stripped token |
 
@@ -470,7 +475,7 @@ If the problem persists, include the package version shown in the Research Graph
 - A Branch created from a Subagent Session has no Canvas Session parent edge and appears as a Root Session.
 - One Merge accepts two or three sources across Workspaces on the same Host; cross-Host merging is not supported.
 - Merge captures immutable source snapshots; later source messages do not automatically refresh an existing Merge Session.
-- Cold Host startup can temporarily omit an unopened Branch's native title or inherited-source summary; see Troubleshooting. This release preserves the observation rather than claiming its Host cause is fixed.
+- The Host's cold-list identity mismatch can temporarily affect an unopened Branch's title and inherited-source facts in native lists. Research Graph's non-activating projection reads recover them inside the graph; the Host cause remains unlocated.
 - Arbitrarily dense graphs or physically overlapping cards may still have crossings or obstructed terminals. The [release acceptance](reviews/release-0.2.1-alpha.2.md) describes the verified geometry scenarios.
 - Structured exploration-direction and hypothesis fields remain deferred in [Issue #32, P5](https://github.com/benz-ai-x/dsh-research-graph/issues/32); editable question prompts and frozen-material reuse are available.
 - Touch uses pointer-event fallbacks and has no dedicated controls.

@@ -1,5 +1,7 @@
 # Session Backup / Restore acceptance
 
+> **Retired:** plugin-owned Session Backup/Restore was removed in `0.2.3-alpha.2`. This file preserves the historical PR #94 acceptance and does not describe current functionality. See [ADR 0021](../adr/0021-restore-native-session-backups-without-overwriting.md) and the [alpha.2 retirement record](dsh-0.2.3-alpha.2-compatibility.md).
+
 PR: [#94](https://github.com/benz-ai-x/dsh-research-graph/pull/94) · DSH `0.2.2-rc.3` · local feature validation, not a release or deployment.
 
 ## Scope

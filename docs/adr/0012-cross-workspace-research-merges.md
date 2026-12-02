@@ -9,3 +9,7 @@ This extends ADR 0003's same-directory requirement only for requests carrying a 
 The confirmation preview identifies sources, source Workspaces, instruction, and destination. Native snapshots are captured when the person confirms, not when this selection preview opens; long histories remain subject to Harness's reference budget. Source project files, tools, and runtime environments are not combined. The result can be placed in A, B, or another available research Workspace; source Sessions remain owned by their original Workspaces.
 
 The workbench keeps the selection and an already-created retry target while its selection dialog is closed. After successful capture, it adds both sources and the target to the selected Research Topic so the many-to-one relationship remains visible. If topic association fails, retry reuses the captured target. This does not introduce cross-Host research or change permissions.
+
+## DSH 0.2.3-alpha.3 amendment
+
+Source eligibility now requires Canvas Session origin, so Side Conversations as well as Subagent Sessions are ineligible as Merge sources. Existing Topic References are retained when a source is reclassified as side, but that source is unavailable to the direct-discussion workflow. See the [alpha.3 compatibility record](../reviews/dsh-0.2.3-alpha.3-compatibility.md).

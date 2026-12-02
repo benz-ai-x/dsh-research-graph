@@ -24,13 +24,13 @@ For alpha.3→alpha.5 itself no source adaptation was needed: ui-conversation's 
 - `DSH_HARNESS_ROOT` `pnpm check:harness` against `dsh-v0.2.1-alpha.5`: all four compiler faces and **350 tests / 23 files** passed — first-round green with no fixture change (the count is 2 below the 0.2.1-alpha.2.1 round because the two structurally-impossible mismatch tests were removed).
 - Real-browser isolated preview on the official `dsh-v0.2.1-alpha.5` Host: badge `Research Graph v0.2.1-alpha.5 · local-95aa7c78`; the workspace graph renders retained demo data, and the cross-workspace topic graph with a knowledge card reading panel renders for the README hero.
 - The candidate archive passed the isolated packed-profile acceptance: install, offline recovery before Host boot, historical Branch continuation, reviewed synthesis/extraction, acknowledged reuse, frozen export, read-only insights, native title rename, and removal, with **19 deterministic fixture model calls** (`durableMerge: true` among the checks).
-- Candidate archive: **515887 bytes**, SHA-256 `0c57e2b0…`, version `0.2.1-alpha.5` on DSH `0.2.1-alpha.5`.
+- Candidate archive: **515887 bytes**, SHA-256 `0c57e2b02418f953186733470051da5d0e1999dbb8db80fbc519d7a245586d11`, version `0.2.1-alpha.5` on DSH `0.2.1-alpha.5`.
 
 ## Published artifact
 
 - [Release](https://github.com/benz-ai-x/dsh-research-graph/releases/tag/v0.2.1-alpha.5) on the merged tag (main `5150bc0`, tree identical to the accepted head `6171da9`); the merge-commit main CI passed and the OIDC [Publish](https://github.com/benz-ai-x/dsh-research-graph/actions/runs/38923191416) succeeded (2026-10-16 23:21 Asia/Shanghai).
 - npm dist-tags after publish: `next` = `0.2.1-alpha.5`, `latest` stays `0.1.5-rc.1`. Registry (queried against `registry.npmjs.org`) shasum `5cc2af36f2ee6d0383e6825852ed03f6121deab1`, integrity `sha512-8v1WfWxq+0o7z1RTIz9+l1rvgbahc6WjIRsPsjFeZC9cENwDtA8I3rElyC+zw8yx2DbQ4aOrQ+zor7Na2kZ+DA==`.
-- The official archive (**515284 bytes**, SHA-256 `ba1bf49e…`, packed by CI so its bytes differ from the local candidate as in every previous release) passed the same isolated packed-profile acceptance independently — all durable/research checks with **19 fixture model calls**, version `0.2.1-alpha.5` on DSH `0.2.1-alpha.5`.
+- The official archive (**515284 bytes**, SHA-256 `ba1bf49e156513c03980feb112c3b580fc14e1c46c7fc36ddd69e43936d84f84`, packed by CI so its bytes differ from the local candidate as in every previous release) passed the same isolated packed-profile acceptance independently — all durable/research checks with **19 fixture model calls**, version `0.2.1-alpha.5` on DSH `0.2.1-alpha.5`.
 - SLSA provenance verified from the registry attestations: repository `benz-ai-x/dsh-research-graph`, workflow `.github/workflows/publish.yml`, ref `refs/tags/v0.2.1-alpha.5`, invocation run `38923191416`, subject digest matching the official archive's SHA-512.
 - Release attachments (official archive + `SHA256SUMS`) were uploaded, re-downloaded, checksum-verified, and byte-compared against the registry archive; archived locally under `.artifacts/release-0.2.1-alpha.5/official/`.
 

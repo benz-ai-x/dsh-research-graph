@@ -1,6 +1,6 @@
 # DSH Research Graph · 研图
 
-Research Graph is a visual research workbench for turning human–AI discussions into traceable, reusable knowledge. DeepSeek Harness owns Agent presets, execution, Sessions, Workspaces, Session Lineage, and activity; the plugin owns research collections, knowledge revisions, and retained provenance on that Host, together with their presentation.
+Research Graph is an independently maintained session graph plugin for DSH Web and Desktop. It helps people find past discussions, branch from any completed turn, merge two or three Sessions into one conclusion, organize Sessions with Workspace folders and Research Topics, and retain source-linked Knowledge Cards. DeepSeek Harness owns Agent presets, execution, Sessions, Workspaces, Session Lineage, and activity; the plugin owns research collections, knowledge revisions, Workspace folders, and retained provenance on that Host, together with their presentation.
 
 ## Language
 
