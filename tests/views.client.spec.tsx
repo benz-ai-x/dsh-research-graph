@@ -2139,6 +2139,32 @@ describe('graph tab rendering and interaction', () => {
     )
   })
 
+  it('exposes safe project, feedback, star, and release links in the header menu', async () => {
+    const b = await bench(FIXTURE)
+    mount(b.slots, b.sessionsStore, 'root')
+    switchTab('Research Graph')
+    const more = screen.getByRole('button', { name: '更多' })
+    fireEvent.click(more)
+
+    const project = screen.getByRole('group', { name: '研图项目' })
+    const expected = [
+      ['GitHub 项目主页', 'https://github.com/benz-ai-x/dsh-research-graph'],
+      ['反馈问题', 'https://github.com/benz-ai-x/dsh-research-graph/issues/new'],
+      ['在 GitHub 上 Star', 'https://github.com/benz-ai-x/dsh-research-graph'],
+      ['关注版本发布', 'https://github.com/benz-ai-x/dsh-research-graph/subscription'],
+    ]
+    for (const [name, href] of expected) {
+      const link = within(project).getByRole('link', { name })
+      expect(link.getAttribute('href')).toBe(href)
+      expect(link.getAttribute('target')).toBe('_blank')
+      expect(link.getAttribute('rel')).toBe('noopener noreferrer')
+    }
+
+    fireEvent.click(within(project).getByRole('link', { name: 'GitHub 项目主页' }))
+    expect(screen.queryByRole('group', { name: '研图项目' })).toBeNull()
+    expect(document.activeElement).toBe(more)
+  })
+
   it('renders the scope-bound forest with Viewed Session highlight, one Branch edge, and folded summaries', async () => {
     const b = await bench(FIXTURE)
     mount(b.slots, b.sessionsStore, 'root')

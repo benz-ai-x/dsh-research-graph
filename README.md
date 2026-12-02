@@ -53,6 +53,8 @@ flowchart LR
 
 Version 0.2.2-rc.3.5 with demo data. Click the image for the full-resolution screenshot.
 
+If Research Graph helps you find or converge discussions, [star the project](https://github.com/benz-ai-x/dsh-research-graph) or [follow new releases](https://github.com/benz-ai-x/dsh-research-graph/subscription) on GitHub.
+
 <a id="features"></a>
 <a id="what-it-adds"></a>
 

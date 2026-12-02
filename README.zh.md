@@ -53,6 +53,8 @@ flowchart LR
 
 0.2.2-rc.3.5 的真实界面（演示数据），点击图片查看高清原图。
 
+如果研图帮你找回或汇聚了讨论，欢迎在 [GitHub 上 Star](https://github.com/benz-ai-x/dsh-research-graph) 或[关注版本发布](https://github.com/benz-ai-x/dsh-research-graph/subscription)。
+
 <a id="核心能力"></a>
 
 ## 关键能力
