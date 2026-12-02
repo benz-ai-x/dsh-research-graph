@@ -46,12 +46,14 @@ flowchart LR
 ## Screenshot
 
 <p align="center">
-  <a href="docs/assets/readme/research-workbench.png">
-    <img src="docs/assets/readme/research-workbench.png" alt="DSH Research Graph session graph showing a Workspace's Sessions as cards with Branch and Merge relations, and a minimap" width="100%" />
+  <a href="docs/assets/promotion/graph-overview.png">
+    <img src="docs/assets/promotion/graph-overview.png" alt="DSH Research Graph session graph showing a Workspace's Sessions as cards with Branch and Merge relations, and a minimap" width="100%" />
   </a>
 </p>
 
-Version 0.2.2-rc.3.5 with demo data. Click the image for the full-resolution screenshot.
+DSH `0.2.3-alpha.3` with fixed demo data. Click the image for the full-resolution screenshot, or watch the [50-second workflow demo](docs/assets/promotion/research-graph-demo-en.mp4).
+
+If Research Graph helps you find or converge discussions, [star the project](https://github.com/benz-ai-x/dsh-research-graph) or [follow new releases](https://github.com/benz-ai-x/dsh-research-graph/subscription) on GitHub.
 
 <a id="features"></a>
 <a id="what-it-adds"></a>

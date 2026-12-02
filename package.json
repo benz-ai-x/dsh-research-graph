@@ -1,6 +1,6 @@
 {
   "name": "@benz-ai-x/dsh-research-graph",
-  "description": "DeepSeek Harness plugin for organizing AI discussions into research topics, traceable knowledge cards, and reusable research materials on an interactive graph",
+  "description": "DeepSeek Harness session graph plugin to find, branch, and merge Sessions, organize Workspace folders and Research Topics, and reuse source-linked Knowledge Cards",
   "keywords": [
     "deepseek-harness",
     "deepseek",

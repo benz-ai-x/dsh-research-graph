@@ -5,6 +5,9 @@ declare const __SESSION_GRAPH_BUILD_ID__: string
 /** Published package identity shown in the Graph header tooltip. */
 export const SESSION_GRAPH_PACKAGE_NAME = '@benz-ai-x/dsh-research-graph'
 
+/** Repository for project, feedback, and release links in the client. */
+export const SESSION_GRAPH_REPOSITORY_URL = 'https://github.com/benz-ai-x/dsh-research-graph'
+
 /** Package version from package.json at build time. */
 export const SESSION_GRAPH_VERSION = __SESSION_GRAPH_VERSION__
 

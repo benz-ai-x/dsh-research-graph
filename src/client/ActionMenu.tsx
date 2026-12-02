@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, useState, type ReactElement, type ReactNode, 
 import styles from './GraphView.module.css'
 
 const closesMenu = (target: EventTarget): boolean => target instanceof Element
-  && target.closest('button') !== null && target.closest('[data-menu-keep-open]') === null
+  && target.closest('button, a') !== null && target.closest('[data-menu-keep-open]') === null
 
 /** Secondary actions stay next to their subject without occupying a toolbar row. */
 export function ActionMenu({ label, children, triggerRef, above = false, iconOnly = false }: {

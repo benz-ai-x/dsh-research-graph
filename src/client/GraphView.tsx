@@ -17,7 +17,7 @@ import type { SessionMergeModelSelection } from '../session-merge.ts'
 import type { DiscussionSearchRequest, DiscussionSearchResult } from '../session-search.ts'
 import type { ResearchTopic, ResearchTopicSnapshot, ResearchTopicWrite } from '../research-topic.ts'
 import { readBranchOriginMap, type ReadBranchOrigins } from './branch-links-remote.ts'
-import { SESSION_GRAPH_BUILD_LABEL, SESSION_GRAPH_BUILD_TITLE } from './build-info.ts'
+import { SESSION_GRAPH_BUILD_LABEL, SESSION_GRAPH_BUILD_TITLE, SESSION_GRAPH_REPOSITORY_URL } from './build-info.ts'
 import { GraphCanvas } from './GraphCanvas.tsx'
 import { ActionMenu } from './ActionMenu.tsx'
 import { DiscussionSearch } from './DiscussionSearch.tsx'
@@ -288,6 +288,13 @@ function GraphViewBody(props: GraphViewProps): ReactElement {
               <button className={styles.searchEntry} type="button" onClick={event => { searchTrigger.current = event.currentTarget; setKnowledgeEntryKey(searchKey); setSearchOpen(true) }}>{t('knowledge.title')}</button>
               <ResearchReuseEntry t={t} />
               <span className={styles.buildInfo} title={SESSION_GRAPH_BUILD_TITLE}>{SESSION_GRAPH_BUILD_LABEL}</span>
+              <div className={styles.projectLinks} role="group" aria-label={t('reading.project')}>
+                <p>{t('reading.projectHint')}</p>
+                <a href={SESSION_GRAPH_REPOSITORY_URL} target="_blank" rel="noopener noreferrer">{t('reading.repository')}</a>
+                <a href={`${SESSION_GRAPH_REPOSITORY_URL}/issues/new`} target="_blank" rel="noopener noreferrer">{t('reading.feedback')}</a>
+                <a href={SESSION_GRAPH_REPOSITORY_URL} target="_blank" rel="noopener noreferrer">{t('reading.star')}</a>
+                <a href={`${SESSION_GRAPH_REPOSITORY_URL}/subscription`} target="_blank" rel="noopener noreferrer" title={t('reading.watchHint')}>{t('reading.watchReleases')}</a>
+              </div>
               <p>{t('knowledge.localLayout')}</p>
             </ActionMenu>
           </div>
