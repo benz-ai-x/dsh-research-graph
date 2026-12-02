@@ -1,0 +1,83 @@
+name: Research Graph user feedback
+description: Share an installation result or a completed research workflow
+title: "[Feedback]: "
+labels: ["needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Tell us what you tried with DSH Research Graph. Success reports and concrete failure reports are both useful. Do not include login URLs, tokens, private Session text, or unpublished research data.
+  - type: dropdown
+    id: channel
+    attributes:
+      label: Installation channel
+      options:
+        - DSH latest / plugin latest
+        - DSH alpha / plugin next
+        - Local archive or source build
+        - Other or unsure
+    validations:
+      required: true
+  - type: input
+    id: host_version
+    attributes:
+      label: DSH Host version
+      description: Run `dsh --version` or copy the Desktop application version.
+      placeholder: 0.2.3-alpha.3
+    validations:
+      required: true
+  - type: input
+    id: plugin_version
+    attributes:
+      label: Research Graph version
+      description: Copy the version from the Research Graph header badge.
+      placeholder: 0.2.3-alpha.3
+    validations:
+      required: true
+  - type: dropdown
+    id: task
+    attributes:
+      label: Task
+      options:
+        - Install or upgrade
+        - Find a past discussion
+        - Branch from a completed turn
+        - Merge Sessions
+        - Save or reuse knowledge
+        - Workspace folders or Research Topics
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: What happened?
+      description: What did you expect, what actually happened, and could you complete the task?
+      placeholder: I installed the matching package, opened a non-blank Session, and...
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Reproduction or first-success steps
+      description: List the shortest steps another person can follow. Include the exact error code when available.
+      placeholder: |
+        1. Install the exact package version for my Host.
+        2. Restart and open a non-blank Session.
+        3. Choose Research Graph and...
+    validations:
+      required: false
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Optional sanitized evidence
+      description: Add a screenshot or short excerpt only after removing credentials and private content.
+    validations:
+      required: false
+  - type: checkboxes
+    id: sanitized
+    attributes:
+      label: Privacy check
+      options:
+        - label: I removed credentials, authenticated URLs, and private research content from this report.
+          required: true

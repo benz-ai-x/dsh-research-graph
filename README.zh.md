@@ -46,12 +46,12 @@ flowchart LR
 ## 功能截图
 
 <p align="center">
-  <a href="docs/assets/readme/research-workbench.png">
-    <img src="docs/assets/readme/research-workbench.png" alt="DSH Research Graph 研图会话图谱：工作区会话卡片、分支与汇聚关系及迷你地图" width="100%" />
+  <a href="docs/assets/promotion/graph-overview.png">
+    <img src="docs/assets/promotion/graph-overview.png" alt="DSH Research Graph 研图会话图谱：工作区会话卡片、分支与汇聚关系及迷你地图" width="100%" />
   </a>
 </p>
 
-0.2.2-rc.3.5 的真实界面（演示数据），点击图片查看高清原图。
+DSH `0.2.3-alpha.3` 的真实界面（固定演示数据）。点击图片查看高清原图，或观看[50 秒工作流演示](docs/assets/promotion/research-graph-demo-zh.mp4)。
 
 如果研图帮你找回或汇聚了讨论，欢迎在 [GitHub 上 Star](https://github.com/benz-ai-x/dsh-research-graph) 或[关注版本发布](https://github.com/benz-ai-x/dsh-research-graph/subscription)。
 
