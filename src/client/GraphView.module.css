@@ -1989,7 +1989,11 @@
   border: 1px solid var(--dsw-alias-border-l2); border-radius: 12px; background: var(--dsw-alias-bg-layer-1); box-shadow: var(--dsw-shadow-lv1);
 }
 .workbenchMore p { margin: 0; line-height: 1.6; color: var(--dsw-alias-label-secondary); }
-.workbenchMore .buildInfo { white-space: normal; line-height: 1.5; }
+.workbenchMore .buildInfo, .workbenchActions .buildInfo { white-space: normal; line-height: 1.5; overflow-wrap: anywhere; }
+.workbenchActions .actionMenuBody {
+  left: auto; right: 0; max-height: min(520px, calc(100dvh - 140px));
+  overflow-y: auto; overscroll-behavior: contain;
+}
 .projectLinks { display: grid; gap: 2px; border-top: 1px solid var(--dsw-alias-border-l2); padding-top: 6px; }
 .projectLinks p { margin: 0 8px 4px; }
 .projectLinks a {
