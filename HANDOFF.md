@@ -31,7 +31,7 @@ Updated: 2026-12-06 (Asia/Shanghai, 当前插件发布为 `0.2.3-alpha.4`，适�
 - 固定模型冒烟验证工作流，不代表真实供应商的提炼、综合、标题或摘要质量。
 - **CI 发布期豁免待移除**：`ci.yml` / `publish.yml` 中的 `pnpm_config_minimum_release_age: 0` 在 `2026-12-06T15:00Z` 后应移除（官方 npm 核对：锁文件内最新的包为 `@deepseek-ai/dsh-client-store@0.2.3-alpha.4`，发布于 `2026-12-05T14:19:33Z`）。
 - **「归档所有会话」菜单待定**：官方 alpha.4 新增的工作区级一键归档菜单尚未移植到 vendored 侧栏，本插件安装期间该菜单不可用（使用指南「当前限制」已写明）；是否移植待维护者决定，延期项见 [VENDORED.md](VENDORED.md)。
-- **`engines.dsh` 待定**：`package.json` 未声明 `engines.dsh`。宿主因此按精确 DSH peer 判定兼容，这一路径有效；但市场索引读不到 engines 信息（根索引中本插件的 `engines` 为空）。补它属于清单变更，会改变 Build ID，需另发版本并重走验证。
+- **`engines.dsh` 无需补发版本**：`package.json` 未声明 `engines.dsh`，宿主和官方索引生成器都从精确 DSH peer 推导兼容范围。2026-12-06 用官方 `dsh-plugin-market-generator` 对本包实跑，列出 40 个版本，`0.2.3-alpha.4` 的推导结果正是 `0.2.3-alpha.4`（见[推广调研的补充取证](docs/research/promotion-growth-2026-12-02.md)）。alpha 预发布不进 dshmarket/Discover 的原因在 awesome 索引的转换：7739 个条目全部只保留一个版本。为此单独发版没有效果；是否向 awesome 提多版本收录的请求待维护者决定。
 - vendored 侧栏仍是针对性兼容移植，不是完整上游重同步；延期项和每轮记录见 [VENDORED.md](VENDORED.md)。
 - alpha.4 发布验收针对 DSH Web；Desktop 安装方式已记录，但不能把本机桌面端使用当作本轮发布验收。
 - 任意密集图、真实多设备并发和大规模性能仍不在固定验收保证内。

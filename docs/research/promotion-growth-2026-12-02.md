@@ -198,6 +198,12 @@
 - **awesome 的 format-1 转换为何只保留单版本、`engines` 为何为空，本轮未审完其生成器源码。** 已确认产物事实，原因仍是未知；应通过官方生成器对照和聚焦 Issue 取证，而不是猜测维护者意图。
 - **目录更新 SLA 未实测。** dsh-market README 的“usually within a day”是项目自己的说明，不是本次对发布时间的独立测量。
 
+**2026-12-06 补充取证（官方生成器对照已完成）**
+
+- 用 DSH `dsh-v0.2.3-alpha.4` 自带的 `@deepseek-ai/dsh-plugin-market-generator` 对 `@benz-ai-x/dsh-research-graph` 实跑一次，输入只有本包，输出 1 个插件、0 个失败来源。生成器列出 **40 个版本**，含当天发布的 `0.2.3-alpha.4`；每个版本的 `engines.dsh` 都由精确 DSH peer 推导，例如 `0.2.3-alpha.4` → `0.2.3-alpha.4`、`0.2.2-rc.3.5` → `0.2.2-rc.3`。
+- 因此“没有 `engines.dsh` 声明”不会让官方工具把本包当成不支持任何版本，也不需要为它单独发版；上一条缺口里“`engines` 为何为空”只适用于 awesome 的转换产物。
+- 同日复核两份 format-1 产物：awesome 根索引（`dshmarket.com/index.json`，与 npm `dsh-plugin-catalog` 同一份）7739 个条目、dshopen.org 1590 个条目，**每个条目都恰好一个版本**；本包条目仍是 `0.2.2-rc.5`、`engines` 为空。单版本是这两处转换对所有包的一致行为，不是本包特有。原因仍未审其源码；是否向 awesome 提聚焦 Issue，待维护者决定。
+
 ## 七、本产品真实基线与增长缺口
 
 以下数据由主代理在 2026-12-02 独立查询。GitHub Traffic 只覆盖最近 14 天；npm 下载不是独立用户或安装成功数。本产品的固定历史下载区间来自 [npm range API](https://api.npmjs.org/downloads/range/2026-10-03:2026-12-01/@benz-ai-x/dsh-research-graph)，发布时间来自 [registry metadata](https://registry.npmjs.org/@benz-ai-x%2Fdsh-research-graph)。
