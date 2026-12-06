@@ -11,6 +11,8 @@ declare module '@deepseek-ai/cordis' {
   interface Events {
     'agent/error'(payload: { readonly agent: import('@deepseek-ai/dsh-agent').Agent; readonly error: unknown }): void
     'connection/reset'(): void
+    /** Sessions one Workspace archive action archived, in Workspace order (DSH 0.2.3-alpha.4 `workspace/sessions-archived`). */
+    'workspace/sessions-archived'(sessionIds: readonly import('@deepseek-ai/dsh-session/types').SessionId[]): void
   }
   interface Context {
     readonly storageDomain: {

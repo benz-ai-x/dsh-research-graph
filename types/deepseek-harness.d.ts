@@ -525,11 +525,18 @@ declare module '@deepseek-ai/dsh-api-workspace-controller/client' {
   export type WorkspaceId = string
   export interface SessionActivityItem { readonly id: string; readonly label?: string }
   export interface SessionActivity { readonly kind: string; readonly items?: readonly SessionActivityItem[] }
-  interface WorkspaceRpcError {
-    readonly code: string
+  /** Code-discriminated like the real `RemoteFailure`: a `code` branch narrows `details` without a cast. */
+  interface WorkspaceSessionActiveFailure {
+    readonly code: 'workspace/session-active'
     readonly message: string
-    readonly details: { readonly activity?: readonly SessionActivity[] }
+    readonly details: { readonly activity: readonly SessionActivity[] }
   }
+  interface WorkspaceSessionsActiveFailure {
+    readonly code: 'workspace/sessions-active'
+    readonly message: string
+    readonly details: { readonly sessions: readonly { readonly sessionId: SessionId }[] }
+  }
+  export type WorkspaceRpcError = WorkspaceSessionActiveFailure | WorkspaceSessionsActiveFailure
   export class WorkspaceArchiveError extends Error { readonly rpcError: WorkspaceRpcError }
   export interface IWorkspaces {
     readonly list: ObservableSnapshot<WorkspaceSnapshot>
@@ -541,6 +548,7 @@ declare module '@deepseek-ai/dsh-api-workspace-controller/client' {
     unpinSession(sessionId: SessionId): Promise<void>
     archiveSession(sessionId: SessionId, options?: { readonly stopActivity?: boolean }): Promise<void>
     unarchiveSession(sessionId: SessionId): Promise<void>
+    archiveAllSessions(workspaceId: WorkspaceId): Promise<readonly SessionId[]>
     initializeDefault(signal?: AbortSignal): Promise<WorkspaceView | undefined>
   }
 }

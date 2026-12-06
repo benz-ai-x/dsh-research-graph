@@ -51,7 +51,8 @@ Every intentional difference from upstream is marked with a
 - `src/client/workspace/rows/Rows.tsx` — new `FolderRowItem` (header, count,
   rename/delete menu, Session-drag drop target) and `UngroupedLabelRow`
   (loose-section heading and drag-out target); `ProjectRowItem`'s menu gains
-  a `createFolder` action.
+  a `createFolder` action and, since the alpha.4 revision below, the
+  Workspace-wide `archiveAllSessions` row.
 - `src/client/workspace/rows/WorkspaceBrowser.tsx` — folder rows render inside
   each Workspace group, folder create/rename/delete dialogs, folder reveal on
   search navigation, and Session-drag assignment (drop on a folder header
@@ -179,13 +180,29 @@ No vendored source changed in this round. The `dsh-v0.2.3-alpha.3..dsh-v0.2.3-al
 
 Deferred upstream drift from alpha.3 to alpha.4:
 
-- Workspace "archive all sessions" (`81f3269159` and its follow-ups): a `workspace.archiveAllSessions` context-menu action, `uiWorkspace.archiveAllSessions`, three archive notice kinds, and a `workspace/sessions-archived` Client event that the experimental Forge plugin uses for per-Session follow-up. The vendored shell exposes none of it, so this menu action is unavailable while this package is installed.
+- Workspace "archive all sessions" (`81f3269159` and its follow-ups): a `workspace.archiveAllSessions` context-menu action, `uiWorkspace.archiveAllSessions`, three archive notice kinds, and a `workspace/sessions-archived` Client event that the experimental Forge plugin uses for per-Session follow-up. Not ported in this round, so the menu action was unavailable while this package was installed at `0.2.3-alpha.4`; ported in revision `0.2.3-alpha.4.1` below.
 - Handler refactors (`02422c0133`, `a371904790`): render-created event handlers are wrapped in `useCallback` under the new Oxlint `react-perf` function-prop rule.
 - Rename-guard wording (`locales.ts`) and the archive-notice typing that belongs to the feature above (`contract/toast.ts`, `toast/register.ts`).
 
 Workspace Folders, same-directory membership restoration, native row slots, New Session HOC, local status labels, and all marked local deltas remain intact. The original extraction provenance above is unchanged.
 
 Validation on the alpha.4 checkout passed the standalone suite (282 tests), all four compiler faces, the complete Harness suite (395 tests), packed-profile smoke (19 fixed model calls plus restart), and real-browser Workspace/Topic rendering and the Merge model selector. A real Directory browser scenario was not exercised.
+
+### DSH 0.2.3-alpha.4, revision `0.2.3-alpha.4.1` (2026-12-06): ported Workspace "archive all sessions"
+
+This is a targeted port of upstream `81f3269159` and its follow-ups at `dsh-v0.2.3-alpha.4`, not a full re-vendor. The Workspace row menu gains **Archive all sessions** between Rename and Delete, in upstream's order. It archives every unarchived Session the Workspace accounts regardless of the list filter, is disabled once all of them are archived (a Workspace without Sessions counts), and is absent when the calling Peer's remote-access grant does not cover `workspace/archiveAllSessions`. While any of those Sessions runs work the Host refuses and archives none; each archived Session is restored individually from the archived filter.
+
+Ported as upstream wrote it: `uiWorkspace.archiveAllSessions` in `navigation.ts` (clears the current selection only when the archive includes it); the browser action's outcome notices and the `workspace/sessions-archived` Client event in `index.ts`; the `workspaceSessionsArchived`, `workspaceSessionsActive`, and `workspaceSessionsArchiveFailed` notice kinds and the archive mapping shared by all three success notices in `contract/slots.ts`, `contract/toast.ts`, `toast/register.ts`, and `toast/Toast.tsx`; and the zh/en copy in `locales.ts`. The Host endpoint and its Remote-access resource come from the official Workspace Controller; no Host code changed.
+
+Local wiring differences, each marked `Local delta vs upstream`:
+
+- `rows/Rows.tsx` — `ProjectRowItem`'s own menu renders the row. Upstream registers a `workspace.archiveAllSessions` context-menu action instead, because this older shell still owns its row menu.
+- `rows/WorkspaceBrowser.tsx` — `ArchiveAllProjectRow` reads the calling Peer's grant through the standard `useWorkspaceAccess` hook and derives the disabled state from the Workspace's full membership (`allSessionsArchived`). Upstream rechecks `ctx.remoteAccess.source(...)` and the snapshot when its menu opens.
+- `types/deepseek-harness.d.ts`, `types/context.d.ts` — the standalone declarations cover `IWorkspaces.archiveAllSessions`, a code-discriminated archive failure whose `workspace/sessions-active` details name the running Sessions, and the new Client event.
+
+Archived Sessions keep their folder membership, so an unarchived Session returns to its folder. Still deferred from alpha.3 and alpha.4: the handler `useCallback` refactors, the shared context-menu opener migration, manual read/unread menus, and the unrelated style refinements. Workspace Folders, same-directory membership restoration, native row slots, New Session HOC, local status labels, and all marked local deltas remain intact. The original extraction provenance above is unchanged.
+
+Validation on the alpha.4 checkout passed the standalone suite (286 tests), all four compiler faces, the complete Harness suite (401 tests), and packed-profile smoke (19 fixed model calls plus restart). A real-browser check of the isolated preview exercised the menu at 1280×800 and in the 390px sidebar drawer: archiving a Workspace's three Sessions showed “已归档 3 个会话” with the archived-filter action and removed them from the list; the entry was disabled once all were archived; archiving while one Session ran was refused with “有 1 个会话正在执行任务，请先停止后重试” and archived nothing; archiving the Workspace of the viewed Session cleared the main view; every Session was then restored individually from the archived filter. The single-owner preview has no scenario for a missing endpoint grant; that path is covered by the Harness browser spec.
 
 ## Upstream sync checklist (per DSH adaptation round)
 

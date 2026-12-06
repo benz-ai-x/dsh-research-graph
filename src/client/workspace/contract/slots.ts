@@ -294,6 +294,12 @@ export type WorkspaceBrowserInjected = {
   /** Remove a Session from the registry-global archived set (the search results' restore button). */
   unarchiveSession: (sessionId: SessionId) => Promise<void>
   /**
+   * Archive every unarchived Session of one Workspace, regardless of the current
+   * list filter, and report the outcome through the Workspace notice. The Host
+   * refuses while any of them runs work, archiving none.
+   */
+  archiveAllSessions: (workspaceId: WorkspaceId) => void
+  /**
    * Apply one Workspace-folder write (create / rename / delete folder, or move
    * a Session into / out of a folder) and return the updated record. Folder
    * membership never alters Session ownership or history.
@@ -322,6 +328,12 @@ export type SessionRowActionProps<Injected extends object = object> =
 export type RowToast =
   | { kind: 'archived'; sessionId: SessionId }
   | { kind: 'stoppedAndArchived'; sessionId: SessionId }
+  /** A Workspace's Sessions were archived together; `count` is how many this action archived. */
+  | { kind: 'workspaceSessionsArchived'; count: number }
+  /** Archiving a Workspace's Sessions was refused because `count` of them still run work. */
+  | { kind: 'workspaceSessionsActive'; count: number }
+  /** Archiving a Workspace's Sessions failed for any other reason. */
+  | { kind: 'workspaceSessionsArchiveFailed' }
   | { kind: 'sessionIdCopied' }
   | { kind: 'sessionIdCopyFailed' }
   | { kind: 'pinFailed' }

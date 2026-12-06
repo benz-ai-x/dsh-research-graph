@@ -14,7 +14,7 @@
  * are slot entries with their own behavior, so this component threads no
  * action callbacks and hosts no action surface.
  */
-import { type CSSProperties, type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
+import { type ComponentProps, type CSSProperties, type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
 import clsx from 'clsx'
 import {
   Button, HoverCardGroup, IconArchiveCheckOutlineRegular, IconArchiveOffOutlineRegular, IconArchiveOutlineRegular,
@@ -257,7 +257,7 @@ function workspaceGroupHalf(e: { clientY: number; currentTarget: HTMLElement }):
 // Local delta vs upstream: SessionTree receives folder records, expansion, dialogs, and writes.
 type SessionTreeProps = Pick<
   WorkspaceBrowserProps,
-  'useSessionStatus' | 'startSession' | 'open' | 'writeFolder'
+  'useSessionStatus' | 'startSession' | 'open' | 'writeFolder' | 'archiveAllSessions'
   | 'insertWorkspaceBefore' | 't' | 'usePanelInfo'
 > & PropsRenderSlots<
   | 'sidebar.workspaces.session.menu.item'
@@ -266,6 +266,8 @@ type SessionTreeProps = Pick<
   | 'sidebar.session.row.hover'
 > & {
   shortcuts: readonly import('@deepseek-ai/dsh-client-shortcuts/client').ShortcutCatalogEntry[]
+  /** Whether the current Peer may call one Workspace resource action; the rows read their archive grant through it. */
+  useWorkspaceAccess: WorkspaceBrowserProps['useWorkspaceAccess']
   /** Always-mounted Session list snapshot. */
   list: SessionListState
   /** Host account home for POSIX hover-path abbreviation. */
@@ -328,10 +330,60 @@ function EmptySessions({ rowState, onLeaveArchivedOnly, t }: Pick<SessionTreePro
   )
 }
 
+/**
+ * Local delta vs upstream: whether every Session one Workspace accounts is
+ * already archived, the disabled state of the Workspace-wide archive entry. The
+ * answer ignores the list filter, and a Workspace without Sessions counts as
+ * archived.
+ * @param workspaces - Workspaces in Host group order.
+ * @param archived - registry-global archived Session identities.
+ * @param workspaceId - Workspace whose members are checked.
+ * @returns true when no member is unarchived.
+ */
+function allSessionsArchived(
+  workspaces: readonly WorkspaceView[], archived: ReadonlySet<SessionId>, workspaceId: WorkspaceId,
+): boolean {
+  const members = workspaces.find(workspace => workspace.workspaceId === workspaceId)?.sessionIds ?? []
+  return members.every(id => archived.has(id))
+}
+
+/**
+ * Local delta vs upstream: one real Workspace row of the tree, bound to the
+ * Workspace-wide archive (DSH 0.2.3-alpha.4 "archive all sessions"). Upstream
+ * registers `workspace.archiveAllSessions` as a context-menu action and
+ * rechecks access when its menu opens; this older shell builds the row menu
+ * itself, so the row reads the calling Peer's grant for the endpoint through
+ * the standard Workspace access hook and passes the action between Rename and
+ * Delete, in upstream's order. Without the grant the entry is absent.
+ */
+function ArchiveAllProjectRow({
+  workspaceId, allArchived, archiveAllSessions, useWorkspaceAccess, actions, ...rest
+}: Omit<ComponentProps<typeof ProjectRowItem>, 'actions'> & {
+  readonly workspaceId: WorkspaceId
+  /** Every Session the Workspace accounts is archived. */
+  readonly allArchived: boolean
+  readonly archiveAllSessions: SessionTreeProps['archiveAllSessions']
+  readonly useWorkspaceAccess: SessionTreeProps['useWorkspaceAccess']
+  readonly actions: Omit<NonNullable<ComponentProps<typeof ProjectRowItem>['actions']>, 'archiveAllSessions'>
+}) {
+  const allowed = useWorkspaceAccess(workspaceId, 'workspace/archiveAllSessions')
+  return (
+    <ProjectRowItem
+      {...rest}
+      actions={{
+        ...actions,
+        archiveAllSessions: allowed
+          ? { disabled: allArchived, run: () => { archiveAllSessions(workspaceId) } }
+          : undefined,
+      }}
+    />
+  )
+}
+
 /** The scrolling session tree; unmounting drops the sessions subscription and the session watermarks. */
 function SessionTree({
   list, useSessionStatus, startSession, open, writeFolder, workspaces, ungroupedSessionIds,
-  rowState, onLeaveArchivedOnly,
+  rowState, onLeaveArchivedOnly, archiveAllSessions, useWorkspaceAccess,
   workspaceReady, animationResetKey, usePanelInfo,
   onRenameRequest, onDeleteRequest, onSessionRenameRequest,
   onFolderCreateRequest, onFolderRenameRequest, onFolderDeleteRequest,
@@ -344,6 +396,9 @@ function SessionTree({
 }: SessionTreeProps) {
   const panelActive = usePanelInfo(info => info.activePanelId !== null)
   const statuses = useSessionStatus(s => s)
+  // Local delta vs upstream: the Workspace-wide archive is disabled once every
+  // member is archived, whatever the list filter hides.
+  const archivedMembers = useMemo(() => new Set<SessionId>(rowState.archivedSessionIds), [rowState.archivedSessionIds])
   const current = panelActive
     ? undefined
     : currentRowSessionId(list)
@@ -577,6 +632,24 @@ function SessionTree({
         console.warn('folder move rejected:', reason)
       })
     }
+    const projectRow = {
+      newShortcut: shortcuts.find(row => row.id === 'session.new'),
+      group,
+      containsCurrentDescendant: currentAncestors.has(group.key),
+      home,
+      t,
+      onToggle: () => {
+        if (group.expanded) dropWatermarks(key => withinGroup(key, group.key))
+        setGroupExpanded(group.key, !group.expanded)
+      },
+      onCreate: () => {
+        if (workspaceId !== undefined) {
+          setGroupExpanded(group.key, true)
+          startSession(workspaceId)
+        }
+      },
+      drag: workspaceDragProps,
+    } satisfies Omit<ComponentProps<typeof ProjectRowItem>, 'actions'>
     return (
     // Group section: header, descendant Workspaces, and own Session rows. The
     // inter-group breathing room is the section's own margin
@@ -617,42 +690,26 @@ function SessionTree({
             }
           }}
       >
-        <ProjectRowItem
-          newShortcut={shortcuts.find(row => row.id === 'session.new')}
-          group={group}
-          containsCurrentDescendant={currentAncestors.has(group.key)}
-          home={home}
-          t={t}
-          onToggle={() => {
-            if (group.expanded) dropWatermarks(key => withinGroup(key, group.key))
-            setGroupExpanded(group.key, !group.expanded)
-          }}
-          onCreate={() => {
-            if (group.workspaceId !== undefined) {
-              setGroupExpanded(group.key, true)
-              startSession(group.workspaceId)
-            }
-          }}
-          drag={workspaceDragProps}
-          actions={group.workspaceId === undefined
-            ? undefined
-            : {
-              rename: () => {
-                /* v8 ignore next -- narrowing guard: the actions object exists only for real-workspace groups. */
-                if (group.workspaceId !== undefined) onRenameRequest(group.workspaceId, group.label)
-              },
-              delete: () => {
-                /* v8 ignore next -- narrowing guard: the actions object exists only for real-workspace groups. */
-                if (group.workspaceId !== undefined) onDeleteRequest(group.workspaceId, group.label)
-              },
-              // Local delta vs upstream: folders are created from the Workspace
-              // row menu.
-              createFolder: () => {
-                /* v8 ignore next -- narrowing guard: the actions object exists only for real-workspace groups. */
-                if (group.workspaceId !== undefined) onFolderCreateRequest(group.workspaceId)
-              },
-            }}
-        />
+        {workspaceId === undefined
+          ? <ProjectRowItem {...projectRow} actions={undefined} />
+          : (
+            // Local delta vs upstream: real Workspace rows also carry the
+            // Workspace-wide archive.
+            <ArchiveAllProjectRow
+              {...projectRow}
+              workspaceId={workspaceId}
+              allArchived={allSessionsArchived(workspaces, archivedMembers, workspaceId)}
+              archiveAllSessions={archiveAllSessions}
+              useWorkspaceAccess={useWorkspaceAccess}
+              actions={{
+                rename: () => { onRenameRequest(workspaceId, group.label) },
+                delete: () => { onDeleteRequest(workspaceId, group.label) },
+                // Local delta vs upstream: folders are created from the Workspace
+                // row menu.
+                createFolder: () => { onFolderCreateRequest(workspaceId) },
+              }}
+            />
+          )}
         {childRows.length > 0 && (
           <div role="group">
             {childRows}
@@ -1051,6 +1108,7 @@ export function WorkspaceBrowser({
   deleteWorkspace,
   insertWorkspaceBefore,
   unarchiveSession,
+  archiveAllSessions,
   writeFolder,
   createWorkspace,
   searchSessions,
@@ -1060,6 +1118,7 @@ export function WorkspaceBrowser({
   useShortcuts,
   useWorkspaceShortcuts,
   useFolders,
+  useWorkspaceAccess,
   requestSearch,
   requestAddWorkspace,
   closeAddWorkspace,
@@ -1677,6 +1736,8 @@ export function WorkspaceBrowser({
                 setSessionOrder={saveSessionOrder}
                 rowState={rowState}
                 onLeaveArchivedOnly={leaveArchivedOnly}
+                archiveAllSessions={archiveAllSessions}
+                useWorkspaceAccess={useWorkspaceAccess}
                 startSession={startSession}
                 open={guardedOpen}
                 writeFolder={writeFolder}
