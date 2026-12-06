@@ -3,7 +3,9 @@
  * all data and callbacks arrive via props. Hover swaps (folder->chevron,
  * time->ellipsis, action buttons) are CSS-only, and a session row's clipped
  * title marquees programmatically while the row is hovered. Workspace row
- * menus are visual-only except Rename/Delete. A Session row's "..." menu and
+ * menus are visual-only except New folder, Rename, Archive all sessions, and
+ * Delete (Local delta vs upstream: the first and third are package additions).
+ * A Session row's "..." menu and
  * its hover buttons are the `sidebar.workspaces.session.menu.item` and
  * `sidebar.workspaces.session.row.action` lists, rendered through the
  * browser's `renderSlot` with the menu's open state as the occurrence's hook
@@ -224,8 +226,16 @@ export function ProjectRowItem({ group, containsCurrentDescendant = false, onTog
   onToggle: () => void
   onCreate: () => void
   /** Real-Workspace actions; absent for the ungrouped bucket (no menu shown).
-   * Local delta vs upstream: createFolder adds the Workspace-folder action. */
-  actions?: { rename: () => void; delete: () => void; createFolder?: (() => void) | undefined } | undefined
+   * Local delta vs upstream: createFolder adds the Workspace-folder action, and
+   * archiveAllSessions is the Workspace-wide archive that upstream registers as
+   * a context-menu action (absent without the endpoint grant; `disabled` once
+   * every Session the Workspace accounts is archived). */
+  actions?: {
+    rename: () => void
+    delete: () => void
+    createFolder?: (() => void) | undefined
+    archiveAllSessions?: { readonly disabled: boolean; readonly run: () => void } | undefined
+  } | undefined
   /** Present only for real Workspace rows in the grouped view. */
   drag?: WorkspaceRowDragProps | undefined
   /** Host account home; POSIX home-rooted hover paths display as `~`. */
@@ -243,6 +253,9 @@ export function ProjectRowItem({ group, containsCurrentDescendant = false, onTog
       { id: 'new-folder', label: t('folder.new'), icon: <IconFolderCloseRegular /> },
     ]),
     { id: 'rename', label: t('rename'), icon: <IconEditOutlineRegular /> },
+    ...(actions?.archiveAllSessions === undefined ? [] : [
+      { id: 'archive-all-sessions', label: t('menu.archiveAllSessions'), icon: <IconArchiveOutlineRegular />, disabled: actions.archiveAllSessions.disabled },
+    ]),
     { id: 'delete', label: t('delete.workspace'), icon: <IconTrashOutlineRegular />, danger: true },
   ]
   const ownRow = (
@@ -283,6 +296,8 @@ export function ProjectRowItem({ group, containsCurrentDescendant = false, onTog
               // not inherit the destructive branch as an else fallback.
               // Local delta vs upstream: dispatch the Workspace-folder action.
               if (id === 'new-folder') { actions?.createFolder?.(); return }
+              // Local delta vs upstream: the Workspace-wide archive reports its own outcome.
+              if (id === 'archive-all-sessions') { actions?.archiveAllSessions?.run(); return }
               /* v8 ignore next -- Menu can emit only the supplied rows. */
               if (id !== 'rename' && id !== 'delete') return
               if (id === 'rename') actions.rename()

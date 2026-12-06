@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import React from 'react'
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { WorkspaceFolderRecord, WorkspaceFolderWrite } from '../src/workspace-folder.ts'
 import { WorkspaceBrowser } from '../src/client/workspace/rows/WorkspaceBrowser.tsx'
@@ -11,7 +11,7 @@ vi.mock('@deepseek-ai/dsh-client-ui-primitives', () => {
   const entries = (items, onSelect) => items.map(item => {
     if (item.type === 'separator') return <hr key={item.id} />
     return <div key={item.id}>
-      <button type="button" onClick={() => { onSelect(item.id) }}>{item.label}</button>
+      <button type="button" disabled={item.disabled} onClick={() => { onSelect(item.id) }}>{item.label}</button>
       {item.submenu === undefined ? null : entries(item.submenu, onSelect)}
     </div>
   })
@@ -80,11 +80,20 @@ const session = (id: string) => ({
 
 interface Fixture {
   readonly writes: WorkspaceFolderWrite[]
+  readonly archiveCalls: string[]
   readonly rerender: (records: readonly WorkspaceFolderRecord[]) => void
 }
 
-function mountBrowser(initialRecords: readonly WorkspaceFolderRecord[]): Fixture {
+interface MountOptions {
+  /** Sessions the registry already archived. */
+  readonly archivedSessionIds?: readonly string[]
+  /** Whether the calling Peer may call `workspace/archiveAllSessions`. */
+  readonly archiveAllowed?: boolean
+}
+
+function mountBrowser(initialRecords: readonly WorkspaceFolderRecord[], options: MountOptions = {}): Fixture {
   const writes: WorkspaceFolderWrite[] = []
+  const archiveCalls: string[] = []
   let records = [...initialRecords]
   const initialList = {
     ids: ['s1', 's2'],
@@ -102,7 +111,7 @@ function mountBrowser(initialRecords: readonly WorkspaceFolderRecord[]): Fixture
       createdAt: '2026-01-01T00:00:00Z',
       updatedAt: '2026-01-01T00:00:00Z',
     }],
-    archivedSessionIds: [],
+    archivedSessionIds: [...options.archivedSessionIds ?? []],
     pinnedSessionIds: [],
     state: 'idle',
     phase: 'ready',
@@ -118,6 +127,7 @@ function mountBrowser(initialRecords: readonly WorkspaceFolderRecord[]): Fixture
   }
   const fixture: Fixture = {
     writes,
+    archiveCalls,
     rerender: next => { records = [...next]; rerenderFn() },
   }
   let rerenderFn: () => void = () => {}
@@ -172,6 +182,8 @@ function mountBrowser(initialRecords: readonly WorkspaceFolderRecord[]): Fixture
         deleteWorkspace={() => Promise.resolve()}
         insertWorkspaceBefore={() => Promise.resolve()}
         unarchiveSession={() => Promise.resolve()}
+        archiveAllSessions={(workspaceId) => { archiveCalls.push(workspaceId) }}
+        useWorkspaceAccess={() => options.archiveAllowed ?? true}
         writeFolder={writeFolder}
         createWorkspace={() => Promise.resolve(workspaceSnapshot.items[0])}
         searchSessions={() => Promise.resolve({ items: [], hasMore: false })}
@@ -267,5 +279,37 @@ describe('Workspace browser folders', () => {
     fireEvent.click(screen.getAllByRole('button', { name: '删除文件夹' }).at(-1))
     await waitFor(() => expect(fixture.writes).toEqual([{ kind: 'delete', workspaceId: 'w1', folderId: F1 }]))
     await waitFor(() => expect(screen.queryByText('研究')).toBeNull())
+  })
+})
+
+describe('Workspace browser archive all sessions', () => {
+  const openWorkspaceMenu = (): HTMLElement[] => {
+    fireEvent.click(screen.getByRole('button', { name: '工作区“Workspace w1”的操作' }))
+    return within(screen.getByRole('menu')).getAllByRole('button')
+  }
+
+  it('offers the action between Rename and Delete and archives the Workspace', () => {
+    const fixture = mountBrowser([])
+    expect(openWorkspaceMenu().map(button => button.textContent)).toEqual(['新建文件夹', '重命名', '归档所有会话', '删除工作区'])
+    fireEvent.click(screen.getByRole('button', { name: '归档所有会话' }))
+    expect(fixture.archiveCalls).toEqual(['w1'])
+    // The menu closes after the pick, like its other actions.
+    expect(screen.queryByRole('menu')).toBeNull()
+  })
+
+  it('keeps the action enabled while any Session is unarchived, and disables it once all are', () => {
+    const partial = mountBrowser([], { archivedSessionIds: ['s1'] })
+    expect(openWorkspaceMenu()[2]?.disabled).toBe(false)
+    cleanup()
+    const complete = mountBrowser([], { archivedSessionIds: ['s1', 's2'] })
+    const disabled = openWorkspaceMenu()[2]
+    expect(disabled?.disabled).toBe(true)
+    fireEvent.click(disabled as HTMLElement)
+    expect(complete.archiveCalls).toEqual([])
+  })
+
+  it('hides the action when the Peer lacks the endpoint grant', () => {
+    mountBrowser([], { archiveAllowed: false })
+    expect(openWorkspaceMenu().map(button => button.textContent)).toEqual(['新建文件夹', '重命名', '删除工作区'])
   })
 })
