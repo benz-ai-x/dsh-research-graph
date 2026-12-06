@@ -75,11 +75,11 @@ DSH `0.2.3-alpha.3` 的真实界面（固定演示数据）。点击图片查看
 
 | 项目 | 说明 |
 | --- | --- |
-| 当前插件 | 适配 DSH `0.2.3-alpha.3` 的 [0.2.3-alpha.3.1](https://github.com/benz-ai-x/dsh-research-graph/releases/tag/v0.2.3-alpha.3.1)（npm `next`）· 适配 DSH `0.2.2-rc.5` 的 [0.2.2-rc.5](https://github.com/benz-ai-x/dsh-research-graph/releases/tag/v0.2.2-rc.5)（npm `latest`） |
-| 适配宿主 | **所用插件版本对应的 DSH 版本**：`0.2.3-alpha.3` 搭配 Node.js `^24.22.3 \|\| >=26.13.1`，或 `0.2.2-rc.5` 搭配 Node.js `>=24.9.0` · Web 与 Desktop |
+| 当前插件 | 适配 DSH `0.2.3-alpha.4` 的 [0.2.3-alpha.4](https://github.com/benz-ai-x/dsh-research-graph/releases/tag/v0.2.3-alpha.4)（npm `next`）· 适配 DSH `0.2.2-rc.5` 的 [0.2.2-rc.5](https://github.com/benz-ai-x/dsh-research-graph/releases/tag/v0.2.2-rc.5)（npm `latest`） |
+| 适配宿主 | **所用插件版本对应的 DSH 版本**：`0.2.3-alpha.4` 搭配 Node.js `^24.22.3 \|\| >=26.13.1`，或 `0.2.2-rc.5` 搭配 Node.js `>=24.9.0` · Web 与 Desktop |
 | 数据保存 | 研究数据与工作区文件夹保存在 DSH Host；视图偏好和工作位置保存在浏览器，主题排列需显式保存 |
 | 模型调用 | 浏览、手工留卡与导出不调用模型；AI 生成与新讨论按需调用 |
-| <a id="enable-discussion-search"></a>正文检索 | 依赖 DSH 全文索引，而 DSH `0.2.3-alpha.3` 默认关闭该索引；搜索提示索引未启用时，按[启用讨论搜索](docs/user-guide.zh.md#enable-discussion-search)操作 |
+| <a id="enable-discussion-search"></a>正文检索 | 依赖 DSH 全文索引，而 DSH `0.2.3-alpha.3` 与 `0.2.3-alpha.4` 默认关闭该索引；搜索提示索引未启用时，按[启用讨论搜索](docs/user-guide.zh.md#enable-discussion-search)操作 |
 | Agent 能力 | 模型、工具、预设与 Agent 执行由 DSH 提供；插件不内置预设或 Agent Team 启动器。[详细说明](docs/user-guide.zh.md#dsh-与-agent-预设) |
 | 技术与许可 | TypeScript · React · [MIT](LICENSE) |
 
@@ -114,8 +114,8 @@ dsh web
 ```
 
 ```sh
-# DSH 0.2.3-alpha.3（npm `next`）
-dsh plugin --profile web add @benz-ai-x/dsh-research-graph@0.2.3-alpha.3.1
+# DSH 0.2.3-alpha.4（npm `next`）
+dsh plugin --profile web add @benz-ai-x/dsh-research-graph@0.2.3-alpha.4
 dsh web
 ```
 
@@ -133,8 +133,9 @@ dsh web
 
 | 插件版本 | 要求的 DSH | 备注 |
 | --- | --- | --- |
-| `0.2.3-alpha.3.1` | `0.2.3-alpha.3` | 当前版本——新增项目、反馈与版本发布入口及真实界面演示，要求 Node.js `^24.22.3 \|\| >=26.13.1`；npm `next` |
-| `0.2.3-alpha.3` | `0.2.3-alpha.3` | 上一版本——适配 React 19 与侧会话边界，要求 Node.js `^24.22.3 \|\| >=26.13.1` |
+| `0.2.3-alpha.4` | `0.2.3-alpha.4` | 当前版本——适配 DSH 的 Session 数据层与 `models` 模型目录，行为不变，要求 Node.js `^24.22.3 \|\| >=26.13.1`；npm `next` |
+| `0.2.3-alpha.3.1` | `0.2.3-alpha.3` | 上一版本——新增项目、反馈与版本发布入口及真实界面演示，要求 Node.js `^24.22.3 \|\| >=26.13.1` |
+| `0.2.3-alpha.3` | `0.2.3-alpha.3` | 适配 React 19 与侧会话边界，要求 Node.js `^24.22.3 \|\| >=26.13.1` |
 | `0.2.3-alpha.2` | `0.2.3-alpha.2` | 退役插件自有会话备份/恢复，要求 Node.js `^24.22.3 \|\| >=26.13.1` |
 | `0.2.2-rc.5` | `0.2.2-rc.5` | 适配 DSH rc.5 并覆盖提供方拒答回归，要求 Node.js `>=24.9.0`；npm `latest` |
 | `0.2.2-rc.3.5` | `0.2.2-rc.3` | Host 目录联动的提炼模型选择，以及更丰富的知识卡片筛选、徽章和分组来源阅读，要求 Node.js `>=24.9.0` |
@@ -151,4 +152,4 @@ dsh web
 
 ## 文档与支持
 
-[使用指南](docs/user-guide.zh.md) · [故障排查](docs/user-guide.zh.md#故障排查) · [开发与发布](docs/development.zh.md) · [发布验收](docs/reviews/release-0.2.3-alpha.3.1.md) · [问题反馈](https://github.com/benz-ai-x/dsh-research-graph/issues)
+[使用指南](docs/user-guide.zh.md) · [故障排查](docs/user-guide.zh.md#故障排查) · [开发与发布](docs/development.zh.md) · [发布验收](docs/reviews/release-0.2.3-alpha.4.md) · [问题反馈](https://github.com/benz-ai-x/dsh-research-graph/issues)
