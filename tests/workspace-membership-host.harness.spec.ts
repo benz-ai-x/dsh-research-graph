@@ -1,5 +1,5 @@
 import { Context } from '@deepseek-ai/cordis'
-import SessionStore, { SessionId } from '@deepseek-ai/dsh-session'
+import { SessionId } from '@deepseek-ai/dsh-session'
 import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
 import * as JsonlSessionPersistence from '@deepseek-ai/dsh-session-persistence-jsonl'
 import SqliteSessionQueryEngine from '@deepseek-ai/dsh-session-query-sqlite'
@@ -17,6 +17,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { WorkspaceMembershipService } from '../src/workspace-membership-host.ts'
 import { ownerPeer } from './fixtures/owner-peer.ts'
 import { inspectSession, writeColdHistory } from './fixtures/sessions.ts'
+import { createSession, mountSessionStore, prepareSession } from './fixtures/session-store.ts'
 
 const cleanups: (() => Promise<void>)[] = []
 afterEach(async () => {
@@ -29,7 +30,7 @@ async function workspaceHost(root: string) {
   await ctx.plugin(Storage)
   await ctx.plugin(StorageJson, { root: join(root, 'data') })
   await ctx.plugin(StorageDomain, { backend: 'json' })
-  await ctx.plugin(SessionStore)
+  await mountSessionStore(ctx)
   await ctx.plugin(SessionProjectionRegistry)
   await ctx.plugin(JsonlSessionPersistence, { root: join(root, 'sessions'), compression: 'none' })
   await ctx.plugin(TypertRegistry)
@@ -45,7 +46,7 @@ async function workspaceHost(root: string) {
 }
 
 async function durableSession(ctx: Context, id: SessionId, cwd: string, createdAt: number) {
-  const session = ctx.sessions.prepare(id, { meta: { cwd, createdAt } })
+  const session = await prepareSession(ctx, id, { meta: { cwd, createdAt } })
   await writeColdHistory(ctx, session, () => {
     session.append('turn/start', { turn: 1 })
     session.append('turn/end', { turn: 1, reason: { kind: 'completed' } })
@@ -104,11 +105,11 @@ describe('Workspace Membership public Host interface', () => {
     const alias = join(root, 'project-alias')
     await symlink(directory, alias, 'dir')
     const host = await workspaceHost(root)
-    const matching = host.ctx.sessions.create(SessionId('session-matching'), { meta: { cwd: alias, createdAt: 1 } })
-    const loose = host.ctx.sessions.create(SessionId('session-loose'), { meta: { cwd: otherDirectory, createdAt: 2 } })
-    const owned = host.ctx.sessions.create(SessionId('session-owned'), { meta: { cwd: otherDirectory, createdAt: 3 } })
-    host.ctx.sessions.create(SessionId('session-missing'), { meta: { cwd: join(root, 'missing'), createdAt: 4 } })
-    host.ctx.sessions.create(SessionId('session-no-cwd'), { meta: { createdAt: 5 } })
+    const matching = await createSession(host.ctx, SessionId('session-matching'), { meta: { cwd: alias, createdAt: 1 } })
+    const loose = await createSession(host.ctx, SessionId('session-loose'), { meta: { cwd: otherDirectory, createdAt: 2 } })
+    const owned = await createSession(host.ctx, SessionId('session-owned'), { meta: { cwd: otherDirectory, createdAt: 3 } })
+    await createSession(host.ctx, SessionId('session-missing'), { meta: { cwd: join(root, 'missing'), createdAt: 4 } })
+    await createSession(host.ctx, SessionId('session-no-cwd'), { meta: { createdAt: 5 } })
     const other = await host.ctx.workspaceRegistry.create(otherDirectory)
     await other.attachSession(owned.id)
     const workspace = await host.ctx.workspaceRegistry.create(directory)
@@ -130,9 +131,9 @@ describe('Workspace Membership public Host interface', () => {
     const directory = join(root, 'project')
     await mkdir(directory)
     const host = await workspaceHost(root)
-    const first = host.ctx.sessions.create(SessionId('session-first'), { meta: { cwd: directory, createdAt: 1 } })
-    const second = host.ctx.sessions.create(SessionId('session-second'), { meta: { cwd: directory, createdAt: 2 } })
-    const third = host.ctx.sessions.create(SessionId('session-third'), { meta: { cwd: directory, createdAt: 3 } })
+    const first = await createSession(host.ctx, SessionId('session-first'), { meta: { cwd: directory, createdAt: 1 } })
+    const second = await createSession(host.ctx, SessionId('session-second'), { meta: { cwd: directory, createdAt: 2 } })
+    const third = await createSession(host.ctx, SessionId('session-third'), { meta: { cwd: directory, createdAt: 3 } })
     const workspace = await host.ctx.workspaceRegistry.create(directory)
     const attach = workspace.attachSession.bind(workspace)
     let failed = false

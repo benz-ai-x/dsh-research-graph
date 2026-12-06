@@ -6,6 +6,7 @@ import { createUserMessage } from '@deepseek-ai/dsh-llm'
 import { topicHost } from './fixtures/research-topics-host.ts'
 import { ownerPeer } from './fixtures/owner-peer.ts'
 import { inspectSession } from './fixtures/sessions.ts'
+import { createSession, prepareSession } from './fixtures/session-store.ts'
 
 const cleanups: (() => Promise<void>)[] = []
 afterEach(async () => { for (const dispose of cleanups.splice(0).reverse()) await dispose() })
@@ -15,7 +16,7 @@ describe('Knowledge export through the public Host Gateway', () => {
     const root = await mkdtemp(join(tmpdir(), 'session-graph-export-'))
     cleanups.push(() => rm(root, { recursive: true, force: true }))
     const host = await topicHost(root, cleanups)
-    const source = host.ctx.sessions.prepare(undefined, { meta: { cwd: '/a' } })
+    const source = await prepareSession(host.ctx, undefined, { meta: { cwd: '/a' } })
     let detach = (): void => {}
     host.ctx.effect(() => { detach = host.ctx.sessions.enter(source); return detach })
     host.ctx.sessions.announce(source)
@@ -60,7 +61,7 @@ describe('Knowledge export through the public Host Gateway', () => {
     expect((await inspectSession(host.ctx, source.id)).events).toEqual(events)
     // Present a valid but incomplete history prefix through the real Session store.
     detach()
-    const partial = host.ctx.sessions.create(source.id, { seed: events.slice(0, -1), meta: { cwd: '/a' } })
+    const partial = await createSession(host.ctx, source.id, { seed: events.slice(0, -1), meta: { cwd: '/a' } })
     const incomplete = await invoke('prepareExport', { cardIds: [first.cardId] })
     expect(incomplete.markdown).toContain('Original range incomplete / 原文范围不完整')
     expect(incomplete.markdown).toContain('const 答案 = 42')

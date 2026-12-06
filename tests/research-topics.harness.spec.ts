@@ -6,6 +6,7 @@ import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { topicHost } from './fixtures/research-topics-host.ts'
 import { inspectSession } from './fixtures/sessions.ts'
+import { createSession } from './fixtures/session-store.ts'
 
 const cleanups: (() => Promise<void>)[] = []
 afterEach(async () => {
@@ -33,7 +34,7 @@ describe('Research Topics public Host interface', () => {
     const root = await mkdtemp(join(tmpdir(), 'session-graph-topics-'))
     cleanups.push(() => rm(root, { recursive: true, force: true }))
     const host = await topicHost(root, cleanups)
-    const source = host.ctx.sessions.create(undefined, { meta: { cwd: '/b' } })
+    const source = await createSession(host.ctx, undefined, { meta: { cwd: '/b' } })
     addTurn(source, 1, 'Original discussion.')
     const topicId = '1bb797e8-16ad-4d78-8f41-c0a5efaf8451'
     await host.invoke('write', { kind: 'create', topicId, title: '持续研究' })
@@ -72,7 +73,7 @@ describe('Research Topics public Host interface', () => {
     const root = await mkdtemp(join(tmpdir(), 'session-graph-topics-'))
     cleanups.push(() => rm(root, { recursive: true, force: true }))
     const host = await topicHost(root, cleanups)
-    const source = host.ctx.sessions.create(undefined, { meta: { cwd: '/a' } })
+    const source = await createSession(host.ctx, undefined, { meta: { cwd: '/a' } })
     addTurn(source, 1, 'Original discussion.')
     const a = '1bb797e8-16ad-4d78-8f41-c0a5efaf8451'
     const b = '2bb797e8-16ad-4d78-8f41-c0a5efaf8451'
@@ -98,7 +99,7 @@ describe('Research Topics public Host interface', () => {
     const root = await mkdtemp(join(tmpdir(), 'session-graph-topics-'))
     cleanups.push(() => rm(root, { recursive: true, force: true }))
     const host = await topicHost(root, cleanups)
-    const source = host.ctx.sessions.create(undefined, { meta: { cwd: '/a' } })
+    const source = await createSession(host.ctx, undefined, { meta: { cwd: '/a' } })
     addTurn(source, 1, 'Original discussion.')
     const request = { kind: 'create', topicId: '1bb797e8-16ad-4d78-8f41-c0a5efaf8451', title: '最初的标题' }
     await host.invoke('write', request)
@@ -125,7 +126,7 @@ describe('Research Topics public Host interface', () => {
     const root = await mkdtemp(join(tmpdir(), 'session-graph-topics-'))
     cleanups.push(() => rm(root, { recursive: true, force: true }))
     const host = await topicHost(root, cleanups)
-    const sources = ['/a', '/b'].map(cwd => host.ctx.sessions.create(undefined, { meta: { cwd } }))
+    const sources = await Promise.all(['/a', '/b'].map(async cwd => await createSession(host.ctx, undefined, { meta: { cwd } })))
     for (const source of sources) addTurn(source, 1, 'Original discussion.')
     const before = await Promise.all(sources.map(source => inspectSession(host.ctx, source.id)))
     const a = '1bb797e8-16ad-4d78-8f41-c0a5efaf8451'
@@ -151,8 +152,8 @@ describe('Research Topics public Host interface', () => {
     const root = await mkdtemp(join(tmpdir(), 'session-graph-topics-'))
     cleanups.push(() => rm(root, { recursive: true, force: true }))
     const host = await topicHost(root, cleanups)
-    const source = host.ctx.sessions.create(undefined, { meta: { cwd: '/a' } })
-    const side = host.ctx.sessions.create(undefined, { meta: { cwd: '/a', origin: 'side', parentSession: source.id } })
+    const source = await createSession(host.ctx, undefined, { meta: { cwd: '/a' } })
+    const side = await createSession(host.ctx, undefined, { meta: { cwd: '/a', origin: 'side', parentSession: source.id } })
     addTurn(side, 1, 'Side discussion.')
     const topicId = '1bb797e8-16ad-4d78-8f41-c0a5efaf8451'
     await host.invoke('write', { kind: 'create', topicId, title: 'Ordinary research' })

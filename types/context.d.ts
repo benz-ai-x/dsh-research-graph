@@ -39,12 +39,8 @@ declare module '@deepseek-ai/cordis' {
       subscribe: (name: string, listener: () => void) => () => void
     }
     readonly sessions: {
-      prepare: (id: import('@deepseek-ai/dsh-session/types').SessionId, options: {
-        readonly seed: readonly { readonly type: string; readonly seq: number; readonly time: number; readonly data: unknown }[]
-        readonly inheritedEventCount: import('@deepseek-ai/dsh-session/types').SessionLogOffset
-        readonly meta: {
-          readonly cwd?: string; readonly parentSession: import('@deepseek-ai/dsh-session/types').SessionId; readonly isSeeded: true; readonly agentPreset?: string }
-      }) => {
+      /** Store-owned, unentered Session over caller-owned data (DSH 0.2.3-alpha.4 Session data layer). */
+      prepare: (data: import('@deepseek-ai/dsh-session-data').SessionData, options: { readonly mode: 'create' | 'restore' }) => {
         readonly header: { readonly id: import('@deepseek-ai/dsh-session/types').SessionId; readonly cwd?: string; readonly parentSession?: import('@deepseek-ai/dsh-session/types').SessionId; readonly isSeeded?: boolean }
         snapshotEvents(): readonly { readonly type: string; readonly seq: number; readonly time: number; readonly data: unknown }[]
       }
@@ -100,6 +96,7 @@ declare module '@deepseek-ai/cordis' {
         contribution: import('@deepseek-ai/dsh-typert-protocol').TypertRemoteContribution,
       ) => Promise<() => Promise<void>>
       session: import('@deepseek-ai/dsh-typert-protocol').TypertRemoteNamespaceMap['session']
+      models: import('@deepseek-ai/dsh-typert-protocol').TypertRemoteNamespaceMap['models']
       sessionGraphDigest: import('@deepseek-ai/dsh-typert-protocol').TypertRemoteNamespaceMap['sessionGraphDigest']
       sessionGraphTitle: import('@deepseek-ai/dsh-typert-protocol').TypertRemoteNamespaceMap['sessionGraphTitle']
       sessionGraphMerge: import('@deepseek-ai/dsh-typert-protocol').TypertRemoteNamespaceMap['sessionGraphMerge']

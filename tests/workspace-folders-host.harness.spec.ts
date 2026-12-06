@@ -6,6 +6,7 @@ import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import { topicHost } from './fixtures/research-topics-host.ts'
 import { inspectSession } from './fixtures/sessions.ts'
+import { createSession } from './fixtures/session-store.ts'
 
 const cleanups: (() => Promise<void>)[] = []
 afterEach(async () => {
@@ -34,7 +35,7 @@ function addTurn(session: Session): void {
 
 async function fixture(root: string) {
   const host = await topicHost(root, cleanups)
-  const source = host.ctx.sessions.create(undefined, { meta: { cwd: '/a' } })
+  const source = await createSession(host.ctx, undefined, { meta: { cwd: '/a' } })
   addTurn(source)
   await host.workspaces[0]!.attachSession(source.id)
   return { host, source }
@@ -66,7 +67,7 @@ describe('Workspace Folders public Host interface', () => {
     const root = await mkdtemp(join(tmpdir(), 'workspace-folders-'))
     cleanups.push(() => rm(root, { recursive: true, force: true }))
     const { host, source } = await fixture(root)
-    const foreign = host.ctx.sessions.create(undefined, { meta: { cwd: '/b' } })
+    const foreign = await createSession(host.ctx, undefined, { meta: { cwd: '/b' } })
     addTurn(foreign)
     await host.workspaces[1]!.attachSession(foreign.id)
     await host.invokeFolders('write', {

@@ -1,5 +1,5 @@
 import { Context } from '@deepseek-ai/cordis'
-import SessionStore, { type Session } from '@deepseek-ai/dsh-session'
+import type { Session } from '@deepseek-ai/dsh-session'
 import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
 import * as JsonlSessionPersistence from '@deepseek-ai/dsh-session-persistence-jsonl'
 import SqliteSessionQueryEngine from '@deepseek-ai/dsh-session-query-sqlite'
@@ -14,6 +14,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { apply, inject } from '../src/index.ts'
 import { ownerPeer } from './fixtures/owner-peer.ts'
 import { inspectSession, observationOf, writeColdHistory } from './fixtures/sessions.ts'
+import { createSession, mountSessionStore, prepareSession } from './fixtures/session-store.ts'
 
 declare module '@deepseek-ai/dsh-llm' {
   interface MessageSourceMap {
@@ -33,7 +34,7 @@ async function searchHost(openAt: 'first-search' | 'never' = 'first-search') {
     await ctx.fiber.dispose()
     await rm(root, { recursive: true, force: true })
   })
-  await ctx.plugin(SessionStore)
+  await mountSessionStore(ctx)
   await ctx.plugin(SessionProjectionRegistry)
   await ctx.plugin(JsonlSessionPersistence, { root, compression: 'none' })
   await ctx.plugin(TypertRegistry)
@@ -82,7 +83,7 @@ describe('Discussion Search public Host interface', () => {
     ['知识 卡片', '知识-卡片 整理。'],
   ])('preserves the Harness phrase match for %s and addresses its original event', async (query, text) => {
     const { ctx } = await searchHost()
-    const source = ctx.sessions.create(undefined, { meta: { cwd: '/a' } })
+    const source = await createSession(ctx, undefined, { meta: { cwd: '/a' } })
     addTurn(source, 1, text)
     const before = await inspectSession(ctx, source.id)
     const indexed = await ctx.sessionQuery.searchSessions({
@@ -105,7 +106,7 @@ describe('Discussion Search public Host interface', () => {
   it('provides readable fallback labels for empty Harness session and Workspace titles', async () => {
     const { ctx, workspaces } = await searchHost()
     workspaces[0]!.title = ''
-    const source = ctx.sessions.create(undefined, { meta: { cwd: '/a' } })
+    const source = await createSession(ctx, undefined, { meta: { cwd: '/a' } })
     addTurn(source, 1, 'An indexed needle.')
     source.append('session/title', { title: '', messageSeqs: [], source: { kind: 'user' } })
     const result = await ctx.typertGateway.invoke({ peer: ownerPeer(ctx),
@@ -116,7 +117,7 @@ describe('Discussion Search public Host interface', () => {
 
   it('finds the latest completed direct phrase and excludes indexed tool and injected text', async () => {
     const { ctx } = await searchHost()
-    const source = ctx.sessions.create(undefined, { meta: { cwd: '/a' } })
+    const source = await createSession(ctx, undefined, { meta: { cwd: '/a' } })
     addTurn(source, 1, 'An earlier cafe reference.')
     source.append('turn/start', { turn: 2 })
     source.append('step/start', { turn: 2, step: 1 })
@@ -159,7 +160,7 @@ describe('Discussion Search public Host interface', () => {
     const { ctx, archivedSessionIds } = await searchHost()
     const ids = []
     for (let index = 0; index < 3; index++) {
-      const source = ctx.sessions.create(undefined, { meta: { cwd: '/a' } })
+      const source = await createSession(ctx, undefined, { meta: { cwd: '/a' } })
       addTurn(source, 1, '通过知识卡片整理研究资料。')
       ids.push(source.id)
     }
@@ -189,7 +190,7 @@ describe('Discussion Search public Host interface', () => {
 
   it.each(['caller', 'Host disposal'])('abandons a late source read on %s and joins accepted work', async action => {
     const { ctx } = await searchHost()
-    const source = ctx.sessions.create(undefined, { meta: { cwd: '/a' } })
+    const source = await createSession(ctx, undefined, { meta: { cwd: '/a' } })
     addTurn(source, 1, 'A needle to find.')
     const snapshot = await inspectSession(ctx, source.id)
     let started!: () => void
@@ -220,7 +221,7 @@ describe('Discussion Search public Host interface', () => {
 
   it('keeps a bounded snippet around the matched words in long discussion text', async () => {
     const { ctx } = await searchHost()
-    const source = ctx.sessions.create(undefined, { meta: { cwd: '/a' } })
+    const source = await createSession(ctx, undefined, { meta: { cwd: '/a' } })
     addTurn(source, 1, `${'前文'.repeat(200)} 知识卡片 ${'后文'.repeat(200)}`)
     const result = await ctx.get('sessionGraphSearch').search({ ...request, query: '知识卡片' }, new AbortController().signal)
     expect(result.hits[0].snippet).toContain('知识卡片')
@@ -229,8 +230,8 @@ describe('Discussion Search public Host interface', () => {
 
   it('reads archived cross-workspace matches only when included and preserves their archive state', async () => {
     const { ctx, archivedSessionIds } = await searchHost()
-    const first = ctx.sessions.create(undefined, { meta: { cwd: '/a' } })
-    const archived = ctx.sessions.create(undefined, { meta: { cwd: '/b' } })
+    const first = await createSession(ctx, undefined, { meta: { cwd: '/a' } })
+    const archived = await createSession(ctx, undefined, { meta: { cwd: '/b' } })
     for (const source of [first, archived]) addTurn(source, 1, 'Original needle.')
     archivedSessionIds.push(archived.id)
     const before = await inspectSession(ctx, archived.id)
@@ -248,8 +249,8 @@ describe('Discussion Search public Host interface', () => {
 
   it('excludes side conversations from direct Discussion Search', async () => {
     const { ctx } = await searchHost()
-    const source = ctx.sessions.create(undefined, { meta: { cwd: '/a' } })
-    const side = ctx.sessions.create(undefined, { meta: { cwd: '/a', origin: 'side', parentSession: source.id } })
+    const source = await createSession(ctx, undefined, { meta: { cwd: '/a' } })
+    const side = await createSession(ctx, undefined, { meta: { cwd: '/a', origin: 'side', parentSession: source.id } })
     addTurn(source, 1, 'Ordinary needle.')
     addTurn(side, 1, 'Side-only needle.')
     const result = await ctx.get('sessionGraphSearch').search({
@@ -261,7 +262,7 @@ describe('Discussion Search public Host interface', () => {
   it('invalidates continuation when the query, scope, or archive membership changes', async () => {
     const { ctx, archivedSessionIds } = await searchHost()
     for (let index = 0; index < 3; index++) {
-      const source = ctx.sessions.create(undefined, { meta: { cwd: '/a' } })
+      const source = await createSession(ctx, undefined, { meta: { cwd: '/a' } })
       addTurn(source, 1, 'A needle in original discussion.')
     }
     const service = ctx.get('sessionGraphSearch')
@@ -301,7 +302,7 @@ describe('Discussion Search public Host interface', () => {
     const { ctx } = await searchHost()
     const expected: string[] = []
     for (let index = 0; index < 53; index++) {
-      const source = ctx.sessions.create(undefined, { meta: { cwd: index < 3 ? '/a' : '/b' } })
+      const source = await createSession(ctx, undefined, { meta: { cwd: index < 3 ? '/a' : '/b' } })
       addTurn(source, 1, `保存知识卡片供后续使用 needle ${index}`)
       if (index < 3) expected.push(source.id)
     }
@@ -319,7 +320,7 @@ describe('Discussion Search public Host interface', () => {
 
   it('finds a Chinese substring in cold original discussion without activating or changing its source', async () => {
     const { ctx } = await searchHost()
-    const source = ctx.sessions.prepare(undefined, { meta: { cwd: '/a' } })
+    const source = await prepareSession(ctx, undefined, { meta: { cwd: '/a' } })
     await writeColdHistory(ctx, source, source => addTurn(source, 1, '通过知识卡片整理研究资料。'))
     const writer = await ctx.sessionPersistence.create(source.header)
     await writer.append(source.snapshotEvents())
@@ -339,7 +340,7 @@ describe('Discussion Search public Host interface', () => {
 
   it('finds indexed discussion through the real Gateway and addresses its exact original turn', async () => {
     const { ctx, workspaces } = await searchHost()
-    const source = ctx.sessions.create(undefined, { meta: { cwd: '/a' } })
+    const source = await createSession(ctx, undefined, { meta: { cwd: '/a' } })
     addTurn(source, 1, 'Earlier discussion.')
     addTurn(source, 2, 'Find this needle in the discussion.')
     source.append('session/title', { title: 'Architecture', messageSeqs: [], source: { kind: 'user' } })

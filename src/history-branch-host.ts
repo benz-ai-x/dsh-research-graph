@@ -1,5 +1,8 @@
 import { createHash, randomUUID } from 'node:crypto'
 import type { Context } from '@deepseek-ai/cordis'
+import { buildSessionHeader, checkSessionLog } from '@deepseek-ai/dsh-session'
+import { ArraySessionData } from '@deepseek-ai/dsh-session-data'
+import type {} from '@deepseek-ai/dsh-session-data'
 import { isCanvasSessionOrigin } from './session-origin.ts'
 import type { Domain } from '@deepseek-ai/dsh-storage-domain'
 import type { SessionHeader, SessionEvent, SessionId, SessionLogOffset } from '@deepseek-ai/dsh-session/types'
@@ -159,11 +162,14 @@ export class HistoryBranchService extends TypertRemoteService {
         if (stored.seed === undefined) {
           const selected = await this.source(stored.record, combined)
           if (hash(selected.events) !== stored.sourceHash) throw new Error('The inherited history changed; prepare a new preview')
-          const child = this.ctx.sessions.prepare(stored.record.targetSessionId as SessionId, {
-            seed: selected.events, inheritedEventCount: selected.cut,
-            meta: { cwd: selected.cwd, parentSession: selected.source.meta.id, isSeeded: true,
-              ...(selected.source.meta.agentPreset === undefined ? {} : { agentPreset: selected.source.meta.agentPreset }) },
-          })
+          // Build the target over in-memory data: nothing reaches storage before the frozen
+          // seed is journaled below and written through this service's own persistence path.
+          const targetSessionId = stored.record.targetSessionId as SessionId
+          const data = new ArraySessionData(checkSessionLog(targetSessionId, buildSessionHeader(targetSessionId, {
+            cwd: selected.cwd, parentSession: selected.source.meta.id, isSeeded: true,
+            ...(selected.source.meta.agentPreset === undefined ? {} : { agentPreset: selected.source.meta.agentPreset }),
+          }), selected.events, selected.cut, 'snapshot'))
+          const child = this.ctx.sessions.prepare(data, { mode: 'create' })
           // The prepared log already closes its inherited cut with the native end-seed marker.
           const prepared = child.snapshotEvents()
           stored = { ...stored, seed: { header: child.header,

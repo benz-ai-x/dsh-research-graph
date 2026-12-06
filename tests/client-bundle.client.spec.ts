@@ -314,6 +314,8 @@ describe('tsdown client artifact', () => {
     expect(injectedServices).toEqual([[
       'slots', 'sessions', 'workspaces', 'uiWorkspace', 'locale',
       'remote.session',
+      // DSH 0.2.3-alpha.4: the deployment model catalog moved to the `models` namespace.
+      'remote.models',
       'remote.sessionGraphDigest', 'remote.sessionGraphTitle', 'remote.sessionGraphMerge', 'remote.sessionGraphHistory',
       'remote.sessionGraphSearch', 'remote.sessionGraphTopics', 'remote.sessionGraphFolders', 'remote.sessionGraphWorkspaces',
       'remote.sessionGraphKnowledge', 'remote.sessionGraphReuse', 'remote.sessionGraphBranch',

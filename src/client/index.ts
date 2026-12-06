@@ -12,7 +12,9 @@ import type { TypertRemoteContribution } from '@deepseek-ai/dsh-typert-protocol'
 import type {} from '@deepseek-ai/dsh-api-session-controller/client'
 // Type-only: pulls the Workspace Controller's Context merge (ctx.workspaces).
 import type {} from '@deepseek-ai/dsh-api-workspace-controller/client'
-// Type-only: pulls the generated Remote gateway Context merge (ctx.remote).
+// Type-only: pulls the generated Remote gateway Context merge (ctx.remote),
+// including the `models` namespace that serves the deployment model catalog
+// since DSH 0.2.3-alpha.4.
 import type {} from '@deepseek-ai/dsh-api-remotes/client'
 // Type-only: pulls the locale plugin's Context merge (ctx.locale).
 import type {} from '@deepseek-ai/dsh-client-locale/client'
@@ -364,7 +366,7 @@ async function registerUi(ctx: Context): Promise<void> {
         ) as SessionId,
       models: {
         catalog: async () => {
-          const result = await ctx.remote.session.modelCatalog()
+          const result = await ctx.remote.models.catalog()
           if (!result.ok) throw new Error(`${result.error.code}: ${result.error.message}`)
           const value = result.value
           return {
@@ -409,6 +411,7 @@ export async function apply(ctx: Context): Promise<() => Promise<void>> {
       'uiWorkspace',
       'locale',
       'remote.session',
+      'remote.models',
       'remote.sessionGraphDigest',
       'remote.sessionGraphTitle',
       'remote.sessionGraphMerge',

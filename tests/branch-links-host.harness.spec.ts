@@ -1,8 +1,10 @@
 import type { Context } from '@deepseek-ai/cordis'
-import type { CreateAgentOptions } from '@deepseek-ai/dsh-agent'
+import type { CreateAgentFromDataOptions } from '@deepseek-ai/dsh-agent'
 import { createUserMessage } from '@deepseek-ai/dsh-llm'
 import type { Session } from '@deepseek-ai/dsh-session'
 import { SessionSeq, type SessionId } from '@deepseek-ai/dsh-session/types'
+import type { SessionData } from '@deepseek-ai/dsh-session-data'
+import type {} from '@deepseek-ai/dsh-session-data'
 import type {} from '@deepseek-ai/dsh-session-log-deepseek/types'
 import type { JsonStorageBackend } from '@deepseek-ai/dsh-storage-json'
 import { mkdtemp, rm } from 'node:fs/promises'
@@ -12,6 +14,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { ownerPeer } from './fixtures/owner-peer.ts'
 import { inspectSession } from './fixtures/sessions.ts'
 import { topicHost } from './fixtures/research-topics-host.ts'
+import { createSession, forkSession } from './fixtures/session-store.ts'
 
 const cleanups: (() => Promise<void>)[] = []
 afterEach(async () => {
@@ -26,8 +29,8 @@ async function fixture(beforeApply?: Parameters<typeof topicHost>[2]): Promise<{
   return { root, host: await topicHost(root, cleanups, beforeApply) }
 }
 
-function sourceWithTurn(ctx: Context): Session {
-  const source = ctx.sessions.create(undefined, { meta: { cwd: '/a' } })
+async function sourceWithTurn(ctx: Context): Promise<Session> {
+  const source = await createSession(ctx, undefined, { meta: { cwd: '/a' } })
   source.append('turn/start', { turn: 1 })
   source.append('user/message', createUserMessage({
     source: { kind: 'user' }, content: [{ type: 'text', text: 'Original discussion.' }],
@@ -49,15 +52,17 @@ async function persist(ctx: Context, session: Session): Promise<void> {
 }
 
 async function nativeControllerFork(host: Host, source: Session): Promise<Session> {
+  // DSH 0.2.3-alpha.4 forks over Session data: the controller hands the forked
+  // child data to the Agent factory, which publishes it like a live Agent.
   Object.assign(host.ctx.agents, {
     presetForObservation: () => undefined,
     composeAgent: async () => ({}),
-    create: async (options: CreateAgentOptions) => {
-      host.ctx.sessions.create(options.sessionId, {
-        ...(options.seed === undefined ? {} : { seed: [...options.seed] }),
-        ...(options.meta === undefined ? {} : { meta: options.meta }),
-        ...(options.inheritedEventCount === undefined ? {} : { inheritedEventCount: options.inheritedEventCount }),
-      })
+    createFromData: async (data: SessionData, options: CreateAgentFromDataOptions) => {
+      const session = host.ctx.sessions.prepare(data, { mode: options.mode })
+      host.ctx.effect(function* () {
+        yield host.ctx.sessions.enter(session)
+        host.ctx.sessions.announce(session)
+      }, 'test: publish the forked child')
     },
   })
   const result = await host.ctx.sessionController.fork({ sessionId: source.id })
@@ -81,8 +86,8 @@ async function invoke(
 describe('Branch Origin public Host interface', () => {
   it('persists an exact fork origin across restart without adding Host parentage', async () => {
     const { root, host } = await fixture()
-    const source = sourceWithTurn(host.ctx)
-    const child = host.ctx.sessions.fork(source.id)
+    const source = await sourceWithTurn(host.ctx)
+    const child = await forkSession(host.ctx, source)
     await persist(host.ctx, source)
     await persist(host.ctx, child)
     const before = await inspectSession(host.ctx, child.id)
@@ -105,7 +110,7 @@ describe('Branch Origin public Host interface', () => {
 
   it('infers a native Controller fork from its inherited delivery marker and caches it', async () => {
     const { root, host } = await fixture()
-    const source = sourceWithTurn(host.ctx)
+    const source = await sourceWithTurn(host.ctx)
     source.append('session-log-deepseek/delivery-accepted', {
       sessionId: source.id, sessionFormatVersion: 4, throughSeq: SessionSeq(2),
     })
@@ -129,11 +134,11 @@ describe('Branch Origin public Host interface', () => {
 
   it('keeps shared inference available when another caller cancels its graph read', async () => {
     const { host } = await fixture()
-    const source = sourceWithTurn(host.ctx)
+    const source = await sourceWithTurn(host.ctx)
     source.append('session-log-deepseek/delivery-accepted', {
       sessionId: source.id, sessionFormatVersion: 4, throughSeq: SessionSeq(2),
     })
-    const child = host.ctx.sessions.fork(source.id)
+    const child = await forkSession(host.ctx, source)
     await persist(host.ctx, source)
     await persist(host.ctx, child)
     const readStarted = Promise.withResolvers<void>()
@@ -172,11 +177,11 @@ describe('Branch Origin public Host interface', () => {
 
   it('drains detached shared inference before closing its storage', async () => {
     const { host } = await fixture()
-    const source = sourceWithTurn(host.ctx)
+    const source = await sourceWithTurn(host.ctx)
     source.append('session-log-deepseek/delivery-accepted', {
       sessionId: source.id, sessionFormatVersion: 4, throughSeq: SessionSeq(2),
     })
-    const child = host.ctx.sessions.fork(source.id)
+    const child = await forkSession(host.ctx, source)
     await persist(host.ctx, source)
     await persist(host.ctx, child)
     const readStarted = Promise.withResolvers<void>()
@@ -236,12 +241,12 @@ describe('Branch Origin public Host interface', () => {
         return unit
       })
     })
-    const source = sourceWithTurn(host.ctx)
+    const source = await sourceWithTurn(host.ctx)
     source.append('session-log-deepseek/delivery-accepted', {
       sessionId: source.id, sessionFormatVersion: 4, throughSeq: SessionSeq(2),
     })
-    const exactParent = sourceWithTurn(host.ctx)
-    const child = host.ctx.sessions.fork(source.id)
+    const exactParent = await sourceWithTurn(host.ctx)
+    const child = await forkSession(host.ctx, source)
     await persist(host.ctx, source)
     await persist(host.ctx, exactParent)
     await persist(host.ctx, child)
@@ -272,12 +277,12 @@ describe('Branch Origin public Host interface', () => {
 
   it('does not cache an ancestor as the direct parent of a nested fork without its own marker', async () => {
     const { host } = await fixture()
-    const source = sourceWithTurn(host.ctx)
+    const source = await sourceWithTurn(host.ctx)
     source.append('session-log-deepseek/delivery-accepted', {
       sessionId: source.id, sessionFormatVersion: 4, throughSeq: SessionSeq(2),
     })
-    const parent = host.ctx.sessions.fork(source.id)
-    const child = host.ctx.sessions.fork(parent.id)
+    const parent = await forkSession(host.ctx, source)
+    const child = await forkSession(host.ctx, parent)
     await persist(host.ctx, source)
     await persist(host.ctx, parent)
     await persist(host.ctx, child)
@@ -287,8 +292,8 @@ describe('Branch Origin public Host interface', () => {
 
   it('leaves a seeded Session without a verifiable source marker unparented', async () => {
     const { host } = await fixture()
-    const source = sourceWithTurn(host.ctx)
-    const child = host.ctx.sessions.fork(source.id)
+    const source = await sourceWithTurn(host.ctx)
+    const child = await forkSession(host.ctx, source)
     await persist(host.ctx, source)
     await persist(host.ctx, child)
 

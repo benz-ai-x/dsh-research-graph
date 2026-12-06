@@ -9,6 +9,7 @@ import type { SessionId } from '@deepseek-ai/dsh-session/types'
 import { topicHost } from './fixtures/research-topics-host.ts'
 import { ownerPeer } from './fixtures/owner-peer.ts'
 import { inspectSession } from './fixtures/sessions.ts'
+import { createSession, prepareSession } from './fixtures/session-store.ts'
 
 const cleanups: (() => Promise<void>)[] = []
 afterEach(async () => { for (const dispose of cleanups.splice(0).reverse()) await dispose() })
@@ -29,7 +30,7 @@ describe('Research material reuse public Host workflow', () => {
     // Use real Session persistence at the external creation boundary; only
     // the independent reuse journal is made unwritable.
     vi.spyOn(host.ctx.sessionController, 'create').mockImplementation(async request => {
-      const session = host.ctx.sessions.prepare(request.sessionId, { meta: { cwd: '/b' } })
+      const session = await prepareSession(host.ctx, request.sessionId, { meta: { cwd: '/b' } })
       const handle = await host.ctx.sessionPersistence.create(session.header)
       await handle.flush()
       await handle.close()
@@ -126,7 +127,7 @@ describe('Research material reuse public Host workflow', () => {
     const card = { cardId: randomUUID(), revisionId: randomUUID(), content: { title: '方法 V1', question: '', conclusion: '原版本条件',
       rationale: '', openQuestions: '', kind: 'method', status: 'confirmed' }, sources: [] }
     await knowledge(card)
-    const session = host.ctx.sessions.create(undefined, { meta: { cwd: '/a' } })
+    const session = await createSession(host.ctx, undefined, { meta: { cwd: '/a' } })
     session.append('turn/start', { turn: 1 })
     session.append('user/message', createUserMessage({ source: { kind: 'user' }, content: [{ type: 'text', text: '只选这个完整轮次' }] }), { surfaceOp: 'append' })
     session.append('turn/end', { turn: 1, reason: { kind: 'completed' } })

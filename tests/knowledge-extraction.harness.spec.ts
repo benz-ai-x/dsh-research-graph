@@ -6,6 +6,7 @@ import { createUserMessage } from '@deepseek-ai/dsh-llm'
 import { topicHost } from './fixtures/research-topics-host.ts'
 import { ownerPeer } from './fixtures/owner-peer.ts'
 import { inspectSession } from './fixtures/sessions.ts'
+import { createSession } from './fixtures/session-store.ts'
 
 const cleanups: (() => Promise<void>)[] = []
 afterEach(async () => { for (const dispose of cleanups.splice(0).reverse()) await dispose() })
@@ -15,7 +16,7 @@ describe('Knowledge extraction public Host workflow', () => {
     const root = await mkdtemp(join(tmpdir(), 'session-graph-extraction-'))
     cleanups.push(() => rm(root, { recursive: true, force: true }))
     let host = await topicHost(root, cleanups)
-    const session = host.ctx.sessions.create(undefined, { meta: { cwd: '/a' } })
+    const session = await createSession(host.ctx, undefined, { meta: { cwd: '/a' } })
     for (let turn = 1; turn <= 3; turn += 1) {
       session.append('turn/start', { turn })
       session.append('user/message', createUserMessage({ source: { kind: 'user' },
@@ -99,7 +100,7 @@ describe('Knowledge extraction public Host workflow', () => {
     const root = await mkdtemp(join(tmpdir(), 'session-graph-itinerary-extraction-'))
     cleanups.push(() => rm(root, { recursive: true, force: true }))
     const host = await topicHost(root, cleanups)
-    const session = host.ctx.sessions.create(undefined, { meta: { cwd: '/a' } })
+    const session = await createSession(host.ctx, undefined, { meta: { cwd: '/a' } })
     session.append('turn/start', { turn: 1 })
     session.append('user/message', createUserMessage({ source: { kind: 'user' },
       content: [{ type: 'text', text: '大同行程：华严寺、云冈石窟、大同古城墙。' }] }), { surfaceOp: 'append' })

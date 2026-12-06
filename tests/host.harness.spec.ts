@@ -2,7 +2,6 @@ import { Context } from '@deepseek-ai/cordis'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import SessionStore from '@deepseek-ai/dsh-session'
 import TypertRegistry from '@deepseek-ai/dsh-typert-registry'
 import TypertGatewayService from '@deepseek-ai/dsh-api-gateway'
 import RemoteAccessService from '@deepseek-ai/dsh-api-remote-access'
@@ -29,6 +28,7 @@ import { sessionMergeDependenciesFromHarness } from '../src/session-merge-harnes
 import { sessionMergeMarkerOfEvent } from '../src/session-merge-projection.ts'
 import { ownerPeer } from './fixtures/owner-peer.ts'
 import { observing } from './fixtures/sessions.ts'
+import { createSession, mountSessionStore } from './fixtures/session-store.ts'
 
 const id = (value: string): SessionId => value as SessionId
 
@@ -67,7 +67,7 @@ describe('Session Graph Host integration', () => {
       apply: storageDomainApply,
       Config: storageDomainConfig,
     }, { backend: 'json' })
-    await ctx.plugin(SessionStore)
+    await mountSessionStore(ctx)
     await ctx.plugin(SessionProjectionRegistry)
     ctx.provide('llm', { async *stream() {} })
     await apply(ctx)
@@ -360,13 +360,13 @@ describe('Session Graph Host integration', () => {
   it('registers the durable Session Merge projection with the Harness registry', async () => {
     const ctx = new Context()
     contexts.push(ctx)
-    await ctx.plugin(SessionStore)
+    await mountSessionStore(ctx)
     await ctx.plugin(SessionProjectionRegistry)
     ctx.provide('llm', { async *stream() {} })
 
     await apply(ctx)
     await Promise.resolve()
-    const session = ctx.sessions.create()
+    const session = await createSession(ctx)
     session.append('step/start', { turn: 1, step: 1 })
     session.append('user/message', {
       id: 'marker',
@@ -405,7 +405,7 @@ describe('Session Graph Host integration', () => {
     roots.push(root)
     const first = await durableContext(root)
     const targetId = id('merge-target')
-    const target = first.sessions.create(targetId, {
+    const target = await createSession(first, targetId, {
       meta: { cwd: '/workspace', createdAt: 1_000 },
     })
     target.append('step/start', { turn: 1, step: 1 })
