@@ -202,7 +202,8 @@
 
 - 用 DSH `dsh-v0.2.3-alpha.4` 自带的 `@deepseek-ai/dsh-plugin-market-generator` 对 `@benz-ai-x/dsh-research-graph` 实跑一次，输入只有本包，输出 1 个插件、0 个失败来源。生成器列出 **40 个版本**，含当天发布的 `0.2.3-alpha.4`；每个版本的 `engines.dsh` 都由精确 DSH peer 推导，例如 `0.2.3-alpha.4` → `0.2.3-alpha.4`、`0.2.2-rc.3.5` → `0.2.2-rc.3`。
 - 因此“没有 `engines.dsh` 声明”不会让官方工具把本包当成不支持任何版本，也不需要为它单独发版；上一条缺口里“`engines` 为何为空”只适用于 awesome 的转换产物。
-- 同日复核两份 format-1 产物：awesome 根索引（`dshmarket.com/index.json`，与 npm `dsh-plugin-catalog` 同一份）7739 个条目、dshopen.org 1590 个条目，**每个条目都恰好一个版本**；本包条目仍是 `0.2.2-rc.5`、`engines` 为空。单版本是这两处转换对所有包的一致行为，不是本包特有。原因仍未审其源码；是否向 awesome 提聚焦 Issue，待维护者决定。
+- 同日复核两份 format-1 产物：awesome 根索引（`dshmarket.com/index.json`，与 npm `dsh-plugin-catalog` 同一份）7739 个条目、dshopen.org 1590 个条目，**每个条目都恰好一个版本**；本包条目仍是 `0.2.2-rc.5`、`engines` 为空。单版本是这两处转换对所有包的一致行为，不是本包特有。原因见下一条追加。
+- **2026-12-06 追加（awesome 侧根因与请求状态）**：单版本的原因在 awesome 仓库自己的脚本——`scripts/probe-npm.mjs` 只把 `dist-tags.latest` 记进 `data/npm-map.json`，`scripts/lib/market-index.mjs` 再据此为每个条目写出一个单元素的 `versions` 数组；format 1 本身支持多版本。聚焦请求并非待定：2026-12-02 已提交 awesome-dsh-plugin [#20656](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/issues/20656)（多版本模型）与 [PR #20655](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/pull/20655)（缺 `engines.dsh` 时从 DSH peer 推导 Host 范围）。维护者 `fkysly` 当日确认定位，并说明这涉及探测配额、缓存体积与索引产物形态，要等仓库所有者拍板；PR 已初审并挂 `held: maintainer`。2026-12-06 复测根索引为 7751 个条目、仍全部只有一个版本（6.34 MB，平均每个版本条目约 103 字节），本包 `next` 已前移而索引仍是 `0.2.2-rc.5`、`engines` 为空；这些数据已作为所有者决策的体量参考补在 #20656 下。
 
 ## 七、本产品真实基线与增长缺口
 
