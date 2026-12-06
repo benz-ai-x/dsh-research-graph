@@ -25,7 +25,7 @@ dsh web
 
 ```sh
 # DSH 0.2.3-alpha.4（npm `next`），Node.js `^24.22.3 || >=26.13.1`
-dsh plugin --profile web add @benz-ai-x/dsh-research-graph@0.2.3-alpha.4
+dsh plugin --profile web add @benz-ai-x/dsh-research-graph@0.2.3-alpha.4.1
 dsh web
 ```
 
@@ -35,7 +35,7 @@ dsh web
 2. 选择一个节点并阅读**原文**，从已完成轮次点击**保存为知识**。
 3. 在**知识库**打开卡片，核对来源后选择**继续讨论**，预览要带入的材料。
 
-适配 DSH `0.2.3-alpha.4` 的插件 **0.2.3-alpha.4** 使用 npm `next` 标签；npm `latest` 解析为 **0.2.2-rc.5**，即适配 DSH `0.2.2-rc.5` 的版本。固定版本可避免装入为其他 DSH 版本构建的插件。[安装与升级说明](#安装)包含本地归档、桌面端安装和旧包迁移步骤。
+适配 DSH `0.2.3-alpha.4` 的插件 **0.2.3-alpha.4.1** 使用 npm `next` 标签；npm `latest` 解析为 **0.2.2-rc.5**，即适配 DSH `0.2.2-rc.5` 的版本。固定版本可避免装入为其他 DSH 版本构建的插件。[安装与升级说明](#安装)包含本地归档、桌面端安装和旧包迁移步骤。
 
 ## 研究流程
 
@@ -71,8 +71,9 @@ flowchart LR
 
 | 插件发布 | DeepSeek Harness | Node.js | 验证方式 |
 |---|---|---|---|
-| `@benz-ai-x/dsh-research-graph@0.2.3-alpha.4` | `0.2.3-alpha.4` | `^24.22.3 \|\| >=26.13.1` | 当前版本：Session 数据层与 `models` 模型目录契约、完整 Harness、打包 profile，以及 Workspace/Topic/汇聚模型浏览器验收 |
-| `@benz-ai-x/dsh-research-graph@0.2.3-alpha.3.1` | `0.2.3-alpha.3` | `^24.22.3 \|\| >=26.13.1` | 上一版本：项目、反馈与版本发布入口，真实界面演示，完整 Harness 与打包 profile 验收 |
+| `@benz-ai-x/dsh-research-graph@0.2.3-alpha.4.1` | `0.2.3-alpha.4` | `^24.22.3 \|\| >=26.13.1` | 当前版本：工作区「归档所有会话」移植及其 Harness 与真实浏览器验收、完整 Harness、打包 profile |
+| `@benz-ai-x/dsh-research-graph@0.2.3-alpha.4` | `0.2.3-alpha.4` | `^24.22.3 \|\| >=26.13.1` | 上一版本：Session 数据层与 `models` 模型目录契约、完整 Harness、打包 profile，以及 Workspace/Topic/汇聚模型浏览器验收 |
+| `@benz-ai-x/dsh-research-graph@0.2.3-alpha.3.1` | `0.2.3-alpha.3` | `^24.22.3 \|\| >=26.13.1` | 项目、反馈与版本发布入口，真实界面演示，完整 Harness 与打包 profile 验收 |
 | `@benz-ai-x/dsh-research-graph@0.2.3-alpha.3` | `0.2.3-alpha.3` | `^24.22.3 \|\| >=26.13.1` | React 19 与侧会话契约、完整 Harness、打包 profile，以及 Workspace/Topic/390px 浏览器验收 |
 | `@benz-ai-x/dsh-research-graph@0.2.3-alpha.2` | `0.2.3-alpha.2` | `^24.22.3 \|\| >=26.13.1` | 退役插件自有会话备份/恢复、完整 Harness、打包 profile 与限定范围真实浏览器验收 |
 | `@benz-ai-x/dsh-research-graph@0.2.2-rc.5` | `0.2.2-rc.5` | `>=24.9.0` | 真实 Host/Client 类型检查、完整 Harness、双 profile 会话备份恢复、打包 profile 与真实浏览器验收 |
@@ -80,7 +81,7 @@ flowchart LR
 | `@benz-ai-x/dsh-research-graph@0.2.2-rc.3.2` | `0.2.2-rc.3` | `>=24.9.0` | 真实 Host/Client 类型检查、集成测试及打包 profile 验收 |
 | `@benz-ai-x/dsh-research-graph@0.2.1-rc.5.2` | `0.2.1-rc.5` | `^22.19.0 \|\| >=24.0.0` | 真实 Host/Client 类型检查、集成测试及打包 profile 验收 |
 
-当前预发布 **0.2.3-alpha.4** 适配 **DSH 0.2.3-alpha.4**。本次适配跟随宿主把 `dsh-session` 拆为库、`dsh-session-store` 插件与 `dsh-session-data` 数据层，并改从宿主的 `models` Remote 命名空间读取模型目录；研究行为不变。本版沿用宿主的 React 19 运行时与侧会话语义：侧会话不进入 Canvas Session，也不能作为 Merge 来源、历史分支来源、正文检索候选或新的主题引用；既有主题引用仍保留。Workspace Folder、成员恢复、研究成果导出、研究记录与离线 Merge 恢复保持既有边界，无需数据迁移。全部直接 `@deepseek-ai/dsh-*` 依赖与精确 LLM peer 钉到 DSH `0.2.3-alpha.4`；Zod 保持 `4.6.6`，Node.js 维持 `^24.22.3 || >=26.13.1`，Schemastery 与 Cordis 调整为 `~3.20.0-alpha.3`、`~4.2.0-alpha.3`。详见[契约分析](reviews/dsh-0.2.3-alpha.4-compatibility.md)与[发布验收](reviews/release-0.2.3-alpha.4.md)。
+当前预发布 **0.2.3-alpha.4.1** 适配 **DSH 0.2.3-alpha.4**。本版只把官方 `0.2.3-alpha.4` 侧栏的工作区级**归档所有会话**操作移植进自带侧栏，其余不变。它沿用 alpha.4 适配：跟随宿主把 `dsh-session` 拆为库、`dsh-session-store` 插件与 `dsh-session-data` 数据层，并改从宿主的 `models` Remote 命名空间读取模型目录；研究行为不变。本版沿用宿主的 React 19 运行时与侧会话语义：侧会话不进入 Canvas Session，也不能作为 Merge 来源、历史分支来源、正文检索候选或新的主题引用；既有主题引用仍保留。Workspace Folder、成员恢复、研究成果导出、研究记录与离线 Merge 恢复保持既有边界，无需数据迁移。全部直接 `@deepseek-ai/dsh-*` 依赖与精确 LLM peer 钉到 DSH `0.2.3-alpha.4`；Zod 保持 `4.6.6`，Node.js 维持 `^24.22.3 || >=26.13.1`，Schemastery 与 Cordis 保持 `~3.20.0-alpha.3`、`~4.2.0-alpha.3`。详见[契约分析](reviews/dsh-0.2.3-alpha.4-compatibility.md)、[alpha.4 发布验收](reviews/release-0.2.3-alpha.4.md)与[本版发布验收](reviews/release-0.2.3-alpha.4.1.md)。
 
 在与 DSH 对齐的发布线上，首次适配使用目标 DSH 的完整版本；针对同一 DSH 预发布版的后续插件发布追加一个正整数修订号。例如插件 `0.1.5-rc.2.1` 适配 DSH `0.1.5-rc.2`，下一次插件修订为 `0.1.5-rc.2.2`。直接 DSH 依赖继续固定为目标 DSH 版本。旧包为 `@benz-ai-x/dsh-client-ui-session-graph`，其历史标签与归档保留原名。
 
@@ -237,7 +238,7 @@ DSH 持有原始会话；研图将研究主题、工作区文件夹、卡片修�
 从 npm 安装已发布的包，并将其加入 `web` profile：
 
 ```sh
-dsh plugin --profile web add @benz-ai-x/dsh-research-graph@0.2.3-alpha.4
+dsh plugin --profile web add @benz-ai-x/dsh-research-graph@0.2.3-alpha.4.1
 ```
 
 确认解析后的 profile 已包含该组合包：
@@ -264,7 +265,7 @@ DSH Desktop 运行同一套 Web 应用，因此只要插件的适配 DSH 版本�
 
 ```sh
 dsh plugin --profile web remove @benz-ai-x/dsh-client-ui-session-graph
-dsh plugin --profile web add @benz-ai-x/dsh-research-graph@0.2.3-alpha.4
+dsh plugin --profile web add @benz-ai-x/dsh-research-graph@0.2.3-alpha.4.1
 dsh web
 ```
 
@@ -282,7 +283,7 @@ dsh plugin --profile web remove @benz-ai-x/dsh-research-graph
 
 安装或移除后请重启目标 `web` profile。运行中的进程不会监视 profile 依赖列表。
 
-Session、LLM 和浏览器运行时服务仍由所选 dsh profile 持有。插件显式声明 Typert 协议依赖，LLM 使用与 DSH 同版本的 peer dependency；离线恢复命令会打包所需格式目录与库，宿主尚未启动时也可使用；直接引用的所有 `@deepseek-ai/dsh-*` 包均锁定到目标 DSH 版本（插件 `0.2.3-alpha.4` 对应 DSH `0.2.3-alpha.4`）。
+Session、LLM 和浏览器运行时服务仍由所选 dsh profile 持有。插件显式声明 Typert 协议依赖，LLM 使用与 DSH 同版本的 peer dependency；离线恢复命令会打包所需格式目录与库，宿主尚未启动时也可使用；直接引用的所有 `@deepseek-ai/dsh-*` 包均锁定到目标 DSH 版本（插件 `0.2.3-alpha.4.1` 对应 DSH `0.2.3-alpha.4`）。
 
 ## 使用图谱
 
@@ -342,6 +343,8 @@ Session、LLM 和浏览器运行时服务仍由所选 dsh profile 持有。插�
 移除工作区只移除其注册信息，不删除目录或会话。通过本包侧栏重新添加同一目录时，Host 会把该规范化目录下、当前不属于任何工作区的历史会话重新纳入新工作区；恢复失败可重试，不改变会话内容、归档状态或其他工作区归属。重建得到的是新的工作区身份，原工作区的浏览器排列、手动成员顺序和文件夹结构不会自动恢复。
 
 在每个工作区的行菜单（**⋯** → **新建文件夹**）可以创建**文件夹**。文件夹是虚拟的、只有一级（**工作区 → 文件夹 → 会话**）、始终启用：没有文件夹的工作区按原生侧栏直接平铺会话；建了文件夹后，树中先显示文件夹行（带计数），其后是收纳未归组会话的**未分组**区段。把会话拖到文件夹行上即移入，拖到“未分组”标签上即移出；未分组区段内保持原生拖拽排序。文件夹自己的 **⋯** 菜单支持重命名与删除——删除仅把成员移回未分组，不会删除会话。
+
+自 `0.2.3-alpha.4.1` 起，工作区行菜单（**⋯**）还提供**归档所有会话**，即官方 DSH `0.2.3-alpha.4` 侧栏新增的同名操作：一次归档该工作区内全部未归档的会话（不受当前列表筛选影响），并提示归档数量。工作区内全部会话都已归档时该项置灰；有会话仍在执行任务时整体拒绝、一个都不归档——先停止再重试。已归档会话保留文件夹归属，可在**视图选项 → 全部对话（显示已归档）**下逐个取消归档。
 
 文件夹归组不改变会话归属、历史、工作区统计或研究主题。成员关系与文件夹名由 Host 持久化，并通过定时刷新和窗口聚焦刷新在各客户端间同步；文件夹折叠状态保存在浏览器本地，包含当前会话的文件夹会像原生工作区组一样自动展开。搜索保持原生行为：按会话标题与内容在全 Host 范围平铺匹配，不受文件夹折叠影响。
 
@@ -483,7 +486,6 @@ node scripts/migrate-merge-history.mjs --input /path/session.v2.jsonl.zstd --out
 - 任意密集图或手动重叠的卡片仍可能产生交叉或受阻端口；[发布验收](reviews/release-0.2.1-alpha.2.md) 列出了实际通过的几何场景。
 - 结构化探索方向与假设字段仍按 [Issue #32 的 P5](https://github.com/benz-ai-x/dsh-research-graph/issues/32) 暂缓；可编辑问题提示与冻结材料沿用已可使用。
 - 触屏只使用指针事件回退，没有专用控件。
-- 在 DSH `0.2.3-alpha.4` 上，自带侧栏尚未包含官方「一键归档工作区内全部会话」的工作区菜单项；请逐个归档会话，或卸载插件以恢复官方侧栏。
 
 ## 许可证
 
