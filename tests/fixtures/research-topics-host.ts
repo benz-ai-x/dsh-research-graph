@@ -1,5 +1,4 @@
 import { Context } from '@deepseek-ai/cordis'
-import SessionStore from '@deepseek-ai/dsh-session'
 import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
 import * as JsonlSessionPersistence from '@deepseek-ai/dsh-session-persistence-jsonl'
 import SqliteSessionQueryEngine from '@deepseek-ai/dsh-session-query-sqlite'
@@ -13,6 +12,7 @@ import { join } from 'node:path'
 import { expect, vi } from 'vitest'
 import { apply, inject } from '../../src/index.ts'
 import { ownerPeer } from './owner-peer.ts'
+import { mountSessionStore } from './session-store.ts'
 
 interface TopicHostWorkspace {
   id: string
@@ -35,7 +35,7 @@ export async function topicHost(
   await ctx.plugin(StorageJson, { root: join(root, 'data') })
   await ctx.plugin(StorageDomain, { backend: 'json' })
   expect(ctx.get('storageDomain'), 'storage domain fixture is available').toBeDefined()
-  await ctx.plugin(SessionStore)
+  await mountSessionStore(ctx)
   await ctx.plugin(SessionProjectionRegistry)
   await ctx.plugin(JsonlSessionPersistence, { root: join(root, 'sessions'), compression: 'none' })
   await ctx.plugin(TypertRegistry)

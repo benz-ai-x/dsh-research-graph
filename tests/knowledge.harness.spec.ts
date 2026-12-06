@@ -7,6 +7,7 @@ import { createAssistantMessage, createUserMessage } from '@deepseek-ai/dsh-llm'
 import { topicHost } from './fixtures/research-topics-host.ts'
 import { ownerPeer } from './fixtures/owner-peer.ts'
 import { inspectSession } from './fixtures/sessions.ts'
+import { createSession } from './fixtures/session-store.ts'
 
 const cleanups: (() => Promise<void>)[] = []
 afterEach(async () => {
@@ -94,7 +95,7 @@ describe('Knowledge Cards public Host workflow', () => {
     const root = await mkdtemp(join(tmpdir(), 'session-graph-knowledge-'))
     cleanups.push(() => rm(root, { recursive: true, force: true }))
     const host = await topicHost(root, cleanups)
-    const session = host.ctx.sessions.create(undefined, { meta: { cwd: '/a' } })
+    const session = await createSession(host.ctx, undefined, { meta: { cwd: '/a' } })
     session.append('turn/start', { turn: 1 })
     session.append('user/message', createUserMessage({
       source: { kind: 'user' }, content: [{ type: 'text', text: '如何保留证据？' }],

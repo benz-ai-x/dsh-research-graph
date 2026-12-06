@@ -51,6 +51,7 @@ import { createUserMessage } from '@deepseek-ai/dsh-llm'
 import type { ExtractionPreparation } from '../src/knowledge-extraction.ts'
 import type { ResearchReuseRecord } from '../src/research-reuse.ts'
 import type { BranchOrigin } from '../src/branch-links.ts'
+import { prepareSession } from './fixtures/session-store.ts'
 
 const id = (value: string): SessionId => value as SessionId
 
@@ -506,7 +507,7 @@ describe('Working position in the registered Graph', () => {
     const disposals: (() => Promise<void>)[] = [() => rm(root, { recursive: true, force: true })]
     try {
       const host = await topicHost(root, disposals)
-      const discussion = host.ctx.sessions.prepare(undefined, { meta: { cwd: '/w' } })
+      const discussion = await prepareSession(host.ctx, undefined, { meta: { cwd: '/w' } })
       const leave = host.ctx.sessions.enter(discussion)
       host.ctx.effect(() => leave)
       host.ctx.sessions.announce(discussion)
@@ -1696,7 +1697,9 @@ async function bench(byId: Record<string, SessionSummary>, hostId = 'test-host')
   // mounted namespace; mirror that boundary instead of hanging it off the
   // root Remote stub.
   ctx.provide('remote.sessionGraphDigest', { generate: generateDigest } as never)
-  ctx.provide('remote.session', { selectModel, modelCatalog, rename: renameSession } as never)
+  ctx.provide('remote.session', { selectModel, rename: renameSession } as never)
+  // DSH 0.2.3-alpha.4 serves the deployment model catalog from the `models` namespace.
+  ctx.provide('remote.models', { catalog: modelCatalog } as never)
   ctx.provide('remote.sessionGraphTitle', { generate: generateTitle } as never)
   ctx.provide('remote.sessionGraphMerge', { submit: submitMerge } as never)
   ctx.provide('remote.sessionGraphHistory', { read: readHistory } as never)

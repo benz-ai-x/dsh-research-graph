@@ -4,11 +4,17 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createUserMessage } from '@deepseek-ai/dsh-llm'
-import { Session } from '@deepseek-ai/dsh-session'
+import { checkSessionLog } from '@deepseek-ai/dsh-session'
 import type { SessionId } from '@deepseek-ai/dsh-session/types'
+import { ArraySessionData } from '@deepseek-ai/dsh-session-data'
+// The Session class moved to the Store package in DSH 0.2.3-alpha.4 and is
+// constructed over Session data (`fromData`); `Session` stays an interface in
+// `@deepseek-ai/dsh-session`.
+import { Session } from '@deepseek-ai/dsh-session-store'
 import { topicHost } from './fixtures/research-topics-host.ts'
 import { discussionTurns } from '../src/session-discussion.ts'
 import { inspectSession, observationOf, writeColdHistory } from './fixtures/sessions.ts'
+import { createSession, prepareSession } from './fixtures/session-store.ts'
 
 const cleanups: (() => Promise<void>)[] = []
 const signal = (): AbortSignal => new AbortController().signal
@@ -18,7 +24,7 @@ async function fixture({ queued = false } = {}) {
   const root = await mkdtemp(join(tmpdir(), 'research-history-branch-'))
   cleanups.push(() => rm(root, { recursive: true, force: true }))
   const host = await topicHost(root, cleanups)
-  const source = host.ctx.sessions.prepare(undefined, { meta: { cwd: '/a' } })
+  const source = await prepareSession(host.ctx, undefined, { meta: { cwd: '/a' } })
   await writeColdHistory(host.ctx, source, source => {
     for (let turn = 1; turn <= 5; turn += 1) {
       source.append('turn/start', { turn })
@@ -70,8 +76,10 @@ describe('Historical branch public Host workflow', () => {
     const inherited = await inspectSession(host.ctx, preview.targetSessionId as SessionId)
     const writer = await host.ctx.sessionPersistence.open(preview.targetSessionId as SessionId, 'write')
     try {
-      const continuation = Session.fromRestore(preview.targetSessionId as SessionId, structuredClone(inherited.events),
-        structuredClone(writer.header), writer.inheritedEventCount, 'detached')
+      const continuation = Session.fromData(new ArraySessionData(checkSessionLog(
+        preview.targetSessionId as SessionId, structuredClone(writer.header),
+        structuredClone(inherited.events), writer.inheritedEventCount, 'detached',
+      )), { mode: 'restore' })
       continuation.append('turn/start', { turn: 3 })
       continuation.append('user/message', createUserMessage({ source: { kind: 'user' }, content: [{ type: 'text', text: 'Continue the retained child' }] }), { surfaceOp: 'append' })
       continuation.append('turn/end', { turn: 3, reason: { kind: 'completed' } })
@@ -154,7 +162,7 @@ describe('Historical branch public Host workflow', () => {
 
   it('rejects a side conversation before preparing a historical Branch', async () => {
     const host = await fixture()
-    const side = host.ctx.sessions.create(undefined, {
+    const side = await createSession(host.ctx, undefined, {
       meta: { cwd: '/a', origin: 'side', parentSession: host.source.id },
     })
     side.append('turn/start', { turn: 1 })

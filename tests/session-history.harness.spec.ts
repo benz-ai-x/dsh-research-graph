@@ -1,5 +1,5 @@
 import { Context } from '@deepseek-ai/cordis'
-import SessionStore, { type Session } from '@deepseek-ai/dsh-session'
+import type { Session } from '@deepseek-ai/dsh-session'
 import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
 import * as JsonlSessionPersistence from '@deepseek-ai/dsh-session-persistence-jsonl'
 import TypertRegistry from '@deepseek-ai/dsh-typert-registry'
@@ -16,6 +16,7 @@ import { ownerPeer } from './fixtures/owner-peer.ts'
 import { readSessionExtractionSelection } from '../src/client/session-extraction-source.ts'
 import type { SessionHistoryRequest } from '../src/session-history.ts'
 import { inspectSession, observing, writeColdHistory } from './fixtures/sessions.ts'
+import { createSession, mountSessionStore, prepareSession } from './fixtures/session-store.ts'
 
 declare module '@deepseek-ai/dsh-llm' {
   interface MessageSourceMap {
@@ -35,7 +36,7 @@ async function historyHost(): Promise<Context> {
     await ctx.fiber.dispose()
     await rm(root, { recursive: true, force: true })
   })
-  await ctx.plugin(SessionStore)
+  await mountSessionStore(ctx)
   await ctx.plugin(SessionProjectionRegistry)
   await ctx.plugin(JsonlSessionPersistence, { root, compression: 'none' })
   await ctx.plugin(TypertRegistry)
@@ -73,7 +74,7 @@ describe('Session History public Host interface', () => {
   it('collects every completed turn backwards through real Host pagination', async () => {
     const ctx = await historyHost()
     await ctx.plugin(TypertGatewayService)
-    const session = ctx.sessions.create(undefined, { meta: { cwd: '/test' } })
+    const session = await createSession(ctx, undefined, { meta: { cwd: '/test' } })
     for (let turn = 1; turn <= 13; turn++) addTurn(session, turn, `Question ${turn}`, `Answer ${turn}`)
     const events = (await inspectSession(ctx, session.id)).events
     const starts = events.filter(event => event.type === 'turn/start').map(event => event.seq)
@@ -92,7 +93,7 @@ describe('Session History public Host interface', () => {
   it('restores exact range boundaries without an excerpt or the normal page limit', async () => {
     const ctx = await historyHost()
     await ctx.plugin(TypertGatewayService)
-    const session = ctx.sessions.create(undefined, { meta: { cwd: '/test' } })
+    const session = await createSession(ctx, undefined, { meta: { cwd: '/test' } })
     for (let turn = 1; turn <= 13; turn++) addTurn(session, turn, `Question ${turn}`, `Answer ${turn}`)
     const before = await inspectSession(ctx, session.id)
     const invoke = (request: unknown) => ctx.typertGateway.invoke({ peer: ownerPeer(ctx), namespace: 'sessionGraphHistory', method: 'read',
@@ -116,7 +117,7 @@ describe('Session History public Host interface', () => {
   it('reads original discussion through the real browser Gateway with carrier cancellation', async () => {
     const ctx = await historyHost()
     await ctx.plugin(TypertGatewayService)
-    const session = ctx.sessions.create(undefined, { meta: { cwd: '/test' } })
+    const session = await createSession(ctx, undefined, { meta: { cwd: '/test' } })
     addTurn(session, 1, 'Read through the browser endpoint.', 'Keep the original discussion accessible.')
     const before = await inspectSession(ctx, session.id)
 
@@ -140,7 +141,7 @@ describe('Session History public Host interface', () => {
 
   it('preserves discussion text and roles while excluding injected context, attachments, reasoning, and tool output', async () => {
     const ctx = await historyHost()
-    const session = ctx.sessions.create(undefined, { meta: { cwd: '/test' } })
+    const session = await createSession(ctx, undefined, { meta: { cwd: '/test' } })
     const image = {
       attachmentId: AttachmentId('fixture-image'), mediaType: 'image/png' as const,
       bytes: 1, width: 1, height: 1, name: 'private-image.png',
@@ -211,7 +212,7 @@ describe('Session History public Host interface', () => {
 
   it('exposes unfinished turn status without presenting its changing text as completed discussion', async () => {
     const ctx = await historyHost()
-    const session = ctx.sessions.create(undefined, { meta: { cwd: '/test' } })
+    const session = await createSession(ctx, undefined, { meta: { cwd: '/test' } })
     addTurn(session, 1, 'Complete question', 'Complete answer')
     session.append('turn/start', { turn: 2 })
     session.append('step/start', { turn: 2, step: 1 })
@@ -259,7 +260,7 @@ describe('Session History public Host interface', () => {
 
   it('reopens exactly a selected completed range from the original even after newer turns arrive', async () => {
     const ctx = await historyHost()
-    const session = ctx.sessions.create(undefined, { meta: { cwd: '/test' } })
+    const session = await createSession(ctx, undefined, { meta: { cwd: '/test' } })
     addTurn(session, 1, 'Earlier question', 'Earlier answer')
     addTurn(session, 2, 'Selected question', 'Selected answer')
     addTurn(session, 3, 'Later question', 'Later answer')
@@ -297,7 +298,7 @@ describe('Session History public Host interface', () => {
 
   it('locates and pages repeated discussion text by Session and event boundary', async () => {
     const ctx = await historyHost()
-    const sources = [ctx.sessions.create(undefined, { meta: { cwd: '/test' } }), ctx.sessions.create(undefined, { meta: { cwd: '/test' } })]
+    const sources = await Promise.all([0, 1].map(async () => await createSession(ctx, undefined, { meta: { cwd: '/test' } })))
     for (const session of sources) {
       for (const turn of [1, 2, 3]) addTurn(session, turn, 'Repeated question', 'Repeated answer')
       session.append('session/title', { title: 'Same title' })
@@ -318,7 +319,7 @@ describe('Session History public Host interface', () => {
 
   it('reads a complete cold discussion without activating an Agent, generating text, or changing the source', async () => {
     const ctx = await historyHost()
-    const session = ctx.sessions.prepare(undefined, { meta: { cwd: '/test' } })
+    const session = await prepareSession(ctx, undefined, { meta: { cwd: '/test' } })
     await writeColdHistory(ctx, session, session => addTurn(session, 1, 'Why keep the discussion?', 'To preserve its reasoning.\nAnd its original context.'))
     const writer = await ctx.sessionPersistence.create(session.header)
     try {

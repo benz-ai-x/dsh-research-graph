@@ -14,7 +14,9 @@
     "target": "ES2024",
     "types": ["node"],
     "paths": {
-      "@deepseek-ai/dsh-agent-default-model": ["./types/agent-default-model.d.ts"]
+      "@deepseek-ai/dsh-agent-default-model": ["./types/agent-default-model.d.ts"],
+      "@deepseek-ai/dsh-session": ["./types/session-construction.d.ts"],
+      "@deepseek-ai/dsh-session-data": ["./types/session-data.d.ts"]
     }
   },
   "include": ["src", "types"]

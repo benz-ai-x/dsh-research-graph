@@ -9,6 +9,7 @@ import type { SynthesisClaim, SynthesisRequest } from '../src/knowledge-synthesi
 import { discussionTurns } from '../src/session-discussion.ts'
 import { topicHost } from './fixtures/research-topics-host.ts'
 import { inspectSession } from './fixtures/sessions.ts'
+import { createSession } from './fixtures/session-store.ts'
 
 const cleanups: (() => Promise<void>)[] = []
 const signal = (): AbortSignal => new AbortController().signal
@@ -23,7 +24,7 @@ async function fixture() {
   const host = await topicHost(root, cleanups)
   const topicId = randomUUID()
   await host.ctx.sessionGraphTopics.write({ kind: 'create', topicId, title: '冲突策略研究' }, signal())
-  const source = host.ctx.sessions.create(undefined, { meta: { cwd: '/a' } })
+  const source = await createSession(host.ctx, undefined, { meta: { cwd: '/a' } })
   for (let turn = 1; turn <= 3; turn += 1) {
     source.append('turn/start', { turn })
     source.append('user/message', createUserMessage({ source: { kind: 'user' },

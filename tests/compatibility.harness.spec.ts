@@ -2,7 +2,6 @@ import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { Context } from '@deepseek-ai/cordis'
-import SessionStore from '@deepseek-ai/dsh-session'
 import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
 import * as JsonlSessionPersistence from '@deepseek-ai/dsh-session-persistence-jsonl'
 import { createUserMessage } from '@deepseek-ai/dsh-llm'
@@ -13,16 +12,17 @@ import { apply, inject } from '../src/index.ts'
 import { sessionMergeDependenciesFromHarness } from '../src/session-merge-harness.ts'
 import { sessionMergeMarkerOfEvent } from '../src/session-merge-projection.ts'
 import { writeColdHistory } from './fixtures/sessions.ts'
+import { createSession, mountSessionStore, prepareSession } from './fixtures/session-store.ts'
 
 describe('current Harness public APIs', () => {
   it('digests cold JSONL and newer attached state through the real Session Controller', async () => {
     const root = await mkdtemp(join(tmpdir(), 'session-graph-digest-'))
     const ctx = new Context()
     try {
-      await ctx.plugin(SessionStore)
+      await mountSessionStore(ctx)
       await ctx.plugin(SessionProjectionRegistry)
       await ctx.plugin(JsonlSessionPersistence, { root, compression: 'none' })
-      const session = ctx.sessions.prepare(undefined, { meta: { cwd: '/test' } })
+      const session = await prepareSession(ctx, undefined, { meta: { cwd: '/test' } })
       await writeColdHistory(ctx, session, session => {
         session.append('turn/start', { turn: 1 })
         session.append('step/start', { turn: 1, step: 1 })
@@ -81,8 +81,8 @@ describe('current Harness public APIs', () => {
   it('resolves a real current Session as an immutable Merge target', async () => {
     const ctx = new Context()
     try {
-      await ctx.plugin(SessionStore)
-      const session = ctx.sessions.create(undefined, { meta: { cwd: '/test' } })
+      await mountSessionStore(ctx)
+      const session = await createSession(ctx, undefined, { meta: { cwd: '/test' } })
       ctx.provide('sessionController', { resolveAgent: async () => ({ agent: { id: session.id, session } }) })
       ctx.provide('workspaceRegistry', { archivedSessionIds: [], list: () => [] })
       const target = await sessionMergeDependenciesFromHarness(ctx)

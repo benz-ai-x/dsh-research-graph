@@ -173,6 +173,20 @@ Workspace Folders, same-directory membership restoration, native row slots, New 
 
 Validation passed the standalone suite (282 tests), all four compiler faces, the complete Harness suite (394 tests), packed-profile smoke (19 fixed model calls plus restart), and real-browser Workspace/Topic rendering, Original actions, 390px inspection, and sidebar open/close. A real Directory browser scenario was not exercised.
 
+### DSH 0.2.3-alpha.4 (2026-12-06): unchanged vendored sources
+
+No vendored source changed in this round. The `dsh-v0.2.3-alpha.3..dsh-v0.2.3-alpha.4` diff is empty for the vendored `default-workspace.ts`; `ui-sidebar/src` changes one file (`SidebarRoot.tsx`, +11/−9) and `ui-workspace/src` changes 13 files (+303/−116). None of it is required for alpha.4 compatibility: all four compiler faces compile the vendored halves against the alpha.4 declarations unchanged, and the round's two production changes sit outside the vendored trees (Session data construction on the Host and the `models` Remote namespace in the Graph UI).
+
+Deferred upstream drift from alpha.3 to alpha.4:
+
+- Workspace "archive all sessions" (`81f3269159` and its follow-ups): a `workspace.archiveAllSessions` context-menu action, `uiWorkspace.archiveAllSessions`, three archive notice kinds, and a `workspace/sessions-archived` Client event that the experimental Forge plugin uses for per-Session follow-up. The vendored shell exposes none of it, so this menu action is unavailable while this package is installed.
+- Handler refactors (`02422c0133`, `a371904790`): render-created event handlers are wrapped in `useCallback` under the new Oxlint `react-perf` function-prop rule.
+- Rename-guard wording (`locales.ts`) and the archive-notice typing that belongs to the feature above (`contract/toast.ts`, `toast/register.ts`).
+
+Workspace Folders, same-directory membership restoration, native row slots, New Session HOC, local status labels, and all marked local deltas remain intact. The original extraction provenance above is unchanged.
+
+Validation on the alpha.4 checkout passed the standalone suite (282 tests), all four compiler faces, the complete Harness suite (395 tests), packed-profile smoke (19 fixed model calls plus restart), and real-browser Workspace/Topic rendering and the Merge model selector. A real Directory browser scenario was not exercised.
+
 ## Upstream sync checklist (per DSH adaptation round)
 
 
