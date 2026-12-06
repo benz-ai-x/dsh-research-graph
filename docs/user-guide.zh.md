@@ -24,8 +24,8 @@ dsh web
 ```
 
 ```sh
-# DSH 0.2.3-alpha.3（npm `next`），Node.js `^24.22.3 || >=26.13.1`
-dsh plugin --profile web add @benz-ai-x/dsh-research-graph@0.2.3-alpha.3.1
+# DSH 0.2.3-alpha.4（npm `next`），Node.js `^24.22.3 || >=26.13.1`
+dsh plugin --profile web add @benz-ai-x/dsh-research-graph@0.2.3-alpha.4
 dsh web
 ```
 
@@ -35,7 +35,7 @@ dsh web
 2. 选择一个节点并阅读**原文**，从已完成轮次点击**保存为知识**。
 3. 在**知识库**打开卡片，核对来源后选择**继续讨论**，预览要带入的材料。
 
-适配 DSH `0.2.3-alpha.3` 的插件 **0.2.3-alpha.3.1** 使用 npm `next` 标签；npm `latest` 解析为 **0.2.2-rc.5**，即适配 DSH `0.2.2-rc.5` 的版本。固定版本可避免装入为其他 DSH 版本构建的插件。[安装与升级说明](#安装)包含本地归档、桌面端安装和旧包迁移步骤。
+适配 DSH `0.2.3-alpha.4` 的插件 **0.2.3-alpha.4** 使用 npm `next` 标签；npm `latest` 解析为 **0.2.2-rc.5**，即适配 DSH `0.2.2-rc.5` 的版本。固定版本可避免装入为其他 DSH 版本构建的插件。[安装与升级说明](#安装)包含本地归档、桌面端安装和旧包迁移步骤。
 
 ## 研究流程
 
@@ -71,15 +71,16 @@ flowchart LR
 
 | 插件发布 | DeepSeek Harness | Node.js | 验证方式 |
 |---|---|---|---|
-| `@benz-ai-x/dsh-research-graph@0.2.3-alpha.3.1` | `0.2.3-alpha.3` | `^24.22.3 \|\| >=26.13.1` | 当前版本：项目、反馈与版本发布入口，真实界面演示，完整 Harness 与打包 profile 验收 |
-| `@benz-ai-x/dsh-research-graph@0.2.3-alpha.3` | `0.2.3-alpha.3` | `^24.22.3 \|\| >=26.13.1` | 上一版本：React 19 与侧会话契约、完整 Harness、打包 profile，以及 Workspace/Topic/390px 浏览器验收 |
+| `@benz-ai-x/dsh-research-graph@0.2.3-alpha.4` | `0.2.3-alpha.4` | `^24.22.3 \|\| >=26.13.1` | 当前版本：Session 数据层与 `models` 模型目录契约、完整 Harness、打包 profile，以及 Workspace/Topic/汇聚模型浏览器验收 |
+| `@benz-ai-x/dsh-research-graph@0.2.3-alpha.3.1` | `0.2.3-alpha.3` | `^24.22.3 \|\| >=26.13.1` | 上一版本：项目、反馈与版本发布入口，真实界面演示，完整 Harness 与打包 profile 验收 |
+| `@benz-ai-x/dsh-research-graph@0.2.3-alpha.3` | `0.2.3-alpha.3` | `^24.22.3 \|\| >=26.13.1` | React 19 与侧会话契约、完整 Harness、打包 profile，以及 Workspace/Topic/390px 浏览器验收 |
 | `@benz-ai-x/dsh-research-graph@0.2.3-alpha.2` | `0.2.3-alpha.2` | `^24.22.3 \|\| >=26.13.1` | 退役插件自有会话备份/恢复、完整 Harness、打包 profile 与限定范围真实浏览器验收 |
 | `@benz-ai-x/dsh-research-graph@0.2.2-rc.5` | `0.2.2-rc.5` | `>=24.9.0` | 真实 Host/Client 类型检查、完整 Harness、双 profile 会话备份恢复、打包 profile 与真实浏览器验收 |
 | `@benz-ai-x/dsh-research-graph@0.2.2-rc.3.5` | `0.2.2-rc.3` | `>=24.9.0` | 真实 Host/Client 类型检查、完整 Harness、双 profile 会话备份恢复及打包 profile 验收 |
 | `@benz-ai-x/dsh-research-graph@0.2.2-rc.3.2` | `0.2.2-rc.3` | `>=24.9.0` | 真实 Host/Client 类型检查、集成测试及打包 profile 验收 |
 | `@benz-ai-x/dsh-research-graph@0.2.1-rc.5.2` | `0.2.1-rc.5` | `^22.19.0 \|\| >=24.0.0` | 真实 Host/Client 类型检查、集成测试及打包 profile 验收 |
 
-当前预发布 **0.2.3-alpha.3.1** 适配 **DSH 0.2.3-alpha.3**。本次插件修订在两个工作台视图中加入 GitHub 项目、问题反馈、Star 与版本发布入口，并提供真实界面演示；不改变宿主契约。本版跟随宿主的 React 19 运行时与侧会话语义：侧会话不进入 Canvas Session，也不能作为 Merge 来源、历史分支来源、正文检索候选或新的主题引用；既有主题引用仍保留。Workspace Folder、成员恢复、研究成果导出、研究记录与离线 Merge 恢复保持既有边界，无需数据迁移。全部直接 `@deepseek-ai/dsh-*` 依赖与精确 LLM peer 钉到 DSH `0.2.3-alpha.3`；Zod 保持 `4.6.6`，Node.js 维持 `^24.22.3 || >=26.13.1`，Schemastery 与 Cordis 调整为 `~3.20.0-alpha.2`、`~4.2.0-alpha.2`。详见[契约分析](reviews/dsh-0.2.3-alpha.3-compatibility.md)与[发布验收](reviews/release-0.2.3-alpha.3.1.md)。
+当前预发布 **0.2.3-alpha.4** 适配 **DSH 0.2.3-alpha.4**。本次适配跟随宿主把 `dsh-session` 拆为库、`dsh-session-store` 插件与 `dsh-session-data` 数据层，并改从宿主的 `models` Remote 命名空间读取模型目录；研究行为不变。本版沿用宿主的 React 19 运行时与侧会话语义：侧会话不进入 Canvas Session，也不能作为 Merge 来源、历史分支来源、正文检索候选或新的主题引用；既有主题引用仍保留。Workspace Folder、成员恢复、研究成果导出、研究记录与离线 Merge 恢复保持既有边界，无需数据迁移。全部直接 `@deepseek-ai/dsh-*` 依赖与精确 LLM peer 钉到 DSH `0.2.3-alpha.4`；Zod 保持 `4.6.6`，Node.js 维持 `^24.22.3 || >=26.13.1`，Schemastery 与 Cordis 调整为 `~3.20.0-alpha.3`、`~4.2.0-alpha.3`。详见[契约分析](reviews/dsh-0.2.3-alpha.4-compatibility.md)与[发布验收](reviews/release-0.2.3-alpha.4.md)。
 
 在与 DSH 对齐的发布线上，首次适配使用目标 DSH 的完整版本；针对同一 DSH 预发布版的后续插件发布追加一个正整数修订号。例如插件 `0.1.5-rc.2.1` 适配 DSH `0.1.5-rc.2`，下一次插件修订为 `0.1.5-rc.2.2`。直接 DSH 依赖继续固定为目标 DSH 版本。旧包为 `@benz-ai-x/dsh-client-ui-session-graph`，其历史标签与归档保留原名。
 
@@ -227,16 +228,16 @@ DSH 持有原始会话；研图将研究主题、工作区文件夹、卡片修�
 
 ## 安装
 
-[DSH 插件管理器](https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.2.3-alpha.3/apps/cli/reference/README.zh.md#插件管理) 会调用 `pnpm`，因此它必须在 `PATH` 中可用。下方所有命令请统一使用与目标 DSH 版本匹配的启动方式：
+[DSH 插件管理器](https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.2.3-alpha.4/apps/cli/reference/README.zh.md#插件管理) 会调用 `pnpm`，因此它必须在 `PATH` 中可用。下方所有命令请统一使用与目标 DSH 版本匹配的启动方式：
 
 - 已安装 CLI：使用 `dsh`。
-- npm 启动：将 `dsh` 替换为 `npx @deepseek-ai/dsh@0.2.3-alpha.3`。
-- 源码启动：按[上游说明](https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.2.3-alpha.3/README.zh.md#从源码运行) 构建 `dsh-v0.2.3-alpha.3` checkout，在该目录中将 `dsh` 替换为 `pnpm dsh`。
+- npm 启动：将 `dsh` 替换为 `npx @deepseek-ai/dsh@0.2.3-alpha.4`。
+- 源码启动：按[上游说明](https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.2.3-alpha.4/README.zh.md#从源码运行) 构建 `dsh-v0.2.3-alpha.4` checkout，在该目录中将 `dsh` 替换为 `pnpm dsh`。
 
 从 npm 安装已发布的包，并将其加入 `web` profile：
 
 ```sh
-dsh plugin --profile web add @benz-ai-x/dsh-research-graph@0.2.3-alpha.3.1
+dsh plugin --profile web add @benz-ai-x/dsh-research-graph@0.2.3-alpha.4
 ```
 
 确认解析后的 profile 已包含该组合包：
@@ -255,7 +256,7 @@ DSH Desktop 运行同一套 Web 应用，因此只要插件的适配 DSH 版本�
 - 在应用中打开**插件**页面，选择**添加插件**并输入 `@benz-ai-x/dsh-research-graph@<对应版本>`。
 - 或先启动一次 Desktop 以初始化其 profile，完全退出后，用 Desktop 通过**管理 dsh 命令…**安装的命令执行 `dsh plugin --profile desktop add @benz-ai-x/dsh-research-graph@<对应版本>`，再重新打开 Desktop。
 
-通过 npm 安装的 `dsh` 无法修改 Desktop profile。两条命令并存时，直接输入 `dsh` 会运行 `PATH` 中靠前的那一条，因此请用完整路径调用 Desktop 的命令（macOS 为 `/usr/local/bin/dsh`）。该命令的版本跟随已安装的 Desktop，升级 Desktop 后需要重新核对版本。桌面端流程遵循宿主文档的记载；本仓库记录的发布验收在 DSH Web 上完成。参见[桌面端参考](https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.2.3-alpha.3/apps/desktop/README.zh.md#bundled-command-runtime)。
+通过 npm 安装的 `dsh` 无法修改 Desktop profile。两条命令并存时，直接输入 `dsh` 会运行 `PATH` 中靠前的那一条，因此请用完整路径调用 Desktop 的命令（macOS 为 `/usr/local/bin/dsh`）。该命令的版本跟随已安装的 Desktop，升级 Desktop 后需要重新核对版本。桌面端流程遵循宿主文档的记载；本仓库记录的发布验收在 DSH Web 上完成。参见[桌面端参考](https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.2.3-alpha.4/apps/desktop/README.zh.md#bundled-command-runtime)。
 
 ### 从旧包名升级
 
@@ -263,7 +264,7 @@ DSH Desktop 运行同一套 Web 应用，因此只要插件的适配 DSH 版本�
 
 ```sh
 dsh plugin --profile web remove @benz-ai-x/dsh-client-ui-session-graph
-dsh plugin --profile web add @benz-ai-x/dsh-research-graph@0.2.3-alpha.3.1
+dsh plugin --profile web add @benz-ai-x/dsh-research-graph@0.2.3-alpha.4
 dsh web
 ```
 
@@ -281,7 +282,7 @@ dsh plugin --profile web remove @benz-ai-x/dsh-research-graph
 
 安装或移除后请重启目标 `web` profile。运行中的进程不会监视 profile 依赖列表。
 
-Session、LLM 和浏览器运行时服务仍由所选 dsh profile 持有。插件显式声明 Typert 协议依赖，LLM 使用与 DSH 同版本的 peer dependency；离线恢复命令会打包所需格式目录与库，宿主尚未启动时也可使用；直接引用的所有 `@deepseek-ai/dsh-*` 包均锁定到目标 DSH 版本（插件 `0.2.3-alpha.3.1` 对应 DSH `0.2.3-alpha.3`）。
+Session、LLM 和浏览器运行时服务仍由所选 dsh profile 持有。插件显式声明 Typert 协议依赖，LLM 使用与 DSH 同版本的 peer dependency；离线恢复命令会打包所需格式目录与库，宿主尚未启动时也可使用；直接引用的所有 `@deepseek-ai/dsh-*` 包均锁定到目标 DSH 版本（插件 `0.2.3-alpha.4` 对应 DSH `0.2.3-alpha.4`）。
 
 ## 使用图谱
 
@@ -361,7 +362,7 @@ Viewed Session 的图范围身份变化时（例如目录变为具名工作区�
 <a id="enable-discussion-search"></a>
 ### 启用讨论搜索
 
-DSH `0.2.3-alpha.3` 默认关闭全文索引。若提示「全文索引尚未启用」，在当前 profile 的 `cordis.patch.yml` 中加入以下覆盖项（web profile 位于 `$DSH_HOME/profiles/web/cordis.patch.yml`）：
+DSH `0.2.3-alpha.3` 与 `0.2.3-alpha.4` 默认关闭全文索引。若提示「全文索引尚未启用」，在当前 profile 的 `cordis.patch.yml` 中加入以下覆盖项（web profile 位于 `$DSH_HOME/profiles/web/cordis.patch.yml`）：
 
 ```yaml
 - id: session-query-sqlite
@@ -482,6 +483,7 @@ node scripts/migrate-merge-history.mjs --input /path/session.v2.jsonl.zstd --out
 - 任意密集图或手动重叠的卡片仍可能产生交叉或受阻端口；[发布验收](reviews/release-0.2.1-alpha.2.md) 列出了实际通过的几何场景。
 - 结构化探索方向与假设字段仍按 [Issue #32 的 P5](https://github.com/benz-ai-x/dsh-research-graph/issues/32) 暂缓；可编辑问题提示与冻结材料沿用已可使用。
 - 触屏只使用指针事件回退，没有专用控件。
+- 在 DSH `0.2.3-alpha.4` 上，自带侧栏尚未包含官方「一键归档工作区内全部会话」的工作区菜单项；请逐个归档会话，或卸载插件以恢复官方侧栏。
 
 ## 许可证
 
