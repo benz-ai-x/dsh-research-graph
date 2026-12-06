@@ -76,7 +76,7 @@ If Research Graph helps you find or converge discussions, [star the project](htt
 
 | Item | Details |
 | --- | --- |
-| Plugin release | [0.2.3-alpha.4](https://github.com/benz-ai-x/dsh-research-graph/releases/tag/v0.2.3-alpha.4) for DSH `0.2.3-alpha.4` (npm `next`) · [0.2.2-rc.5](https://github.com/benz-ai-x/dsh-research-graph/releases/tag/v0.2.2-rc.5) for DSH `0.2.2-rc.5` (npm `latest`) |
+| Plugin release | [0.2.3-alpha.4.1](https://github.com/benz-ai-x/dsh-research-graph/releases/tag/v0.2.3-alpha.4.1) for DSH `0.2.3-alpha.4` (npm `next`) · [0.2.2-rc.5](https://github.com/benz-ai-x/dsh-research-graph/releases/tag/v0.2.2-rc.5) for DSH `0.2.2-rc.5` (npm `latest`) |
 | Required Host | **The DSH version the installed plugin release was built for**: `0.2.3-alpha.4` with Node.js `^24.22.3 \|\| >=26.13.1`, or `0.2.2-rc.5` with Node.js `>=24.9.0` · Web and Desktop |
 | Data | Research records and Workspace folders live on the DSH Host; view preferences and working positions stay in the browser, and Topic arrangements require explicit saving |
 | Model calls | Browsing, manual capture, and export make no model call; AI generation and new discussions use models on demand |
@@ -116,7 +116,7 @@ dsh web
 
 ```sh
 # DSH 0.2.3-alpha.4 (npm `next`)
-dsh plugin --profile web add @benz-ai-x/dsh-research-graph@0.2.3-alpha.4
+dsh plugin --profile web add @benz-ai-x/dsh-research-graph@0.2.3-alpha.4.1
 dsh web
 ```
 
@@ -134,8 +134,9 @@ Install a release that matches your DSH Host with `dsh plugin --profile web add 
 
 | Plugin release | Required DSH | Notes |
 | --- | --- | --- |
-| `0.2.3-alpha.4` | `0.2.3-alpha.4` | Current release — adapts to the DSH Session data layer and `models` catalog without changing behavior; requires Node.js `^24.22.3 \|\| >=26.13.1`; npm `next` |
-| `0.2.3-alpha.3.1` | `0.2.3-alpha.3` | Previous release — adds project/feedback/release links and real-interface demos; requires Node.js `^24.22.3 \|\| >=26.13.1` |
+| `0.2.3-alpha.4.1` | `0.2.3-alpha.4` | Current release — adds the Workspace **Archive all sessions** action to the vendored sidebar, ported from the official `0.2.3-alpha.4` sidebar; research behavior unchanged; requires Node.js `^24.22.3 \|\| >=26.13.1`; npm `next` |
+| `0.2.3-alpha.4` | `0.2.3-alpha.4` | Previous release — adapts to the DSH Session data layer and `models` catalog without changing behavior; requires Node.js `^24.22.3 \|\| >=26.13.1` |
+| `0.2.3-alpha.3.1` | `0.2.3-alpha.3` | Adds project/feedback/release links and real-interface demos; requires Node.js `^24.22.3 \|\| >=26.13.1` |
 | `0.2.3-alpha.3` | `0.2.3-alpha.3` | Adapts to React 19 and Side Conversation boundaries; requires Node.js `^24.22.3 \|\| >=26.13.1` |
 | `0.2.3-alpha.2` | `0.2.3-alpha.2` | Retires plugin-owned Session Backup/Restore; requires Node.js `^24.22.3 \|\| >=26.13.1` |
 | `0.2.2-rc.5` | `0.2.2-rc.5` | DSH rc.5 adaptation with provider-refusal regression coverage; requires Node.js `>=24.9.0`; npm `latest` |
@@ -153,4 +154,4 @@ See the [full release history](https://github.com/benz-ai-x/dsh-research-graph/r
 
 ## Docs and support
 
-[User guide](docs/user-guide.md) · [Troubleshooting](docs/user-guide.md#troubleshooting) · [Development and release](docs/development.md) · [Release acceptance](docs/reviews/release-0.2.3-alpha.4.md) · [Report an issue](https://github.com/benz-ai-x/dsh-research-graph/issues)
+[User guide](docs/user-guide.md) · [Troubleshooting](docs/user-guide.md#troubleshooting) · [Development and release](docs/development.md) · [Release acceptance](docs/reviews/release-0.2.3-alpha.4.1.md) · [Report an issue](https://github.com/benz-ai-x/dsh-research-graph/issues)

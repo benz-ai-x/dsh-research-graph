@@ -25,7 +25,7 @@ dsh web
 
 ```sh
 # DSH 0.2.3-alpha.4 (npm `next`), Node.js `^24.22.3 || >=26.13.1`
-dsh plugin --profile web add @benz-ai-x/dsh-research-graph@0.2.3-alpha.4
+dsh plugin --profile web add @benz-ai-x/dsh-research-graph@0.2.3-alpha.4.1
 dsh web
 ```
 
@@ -35,7 +35,7 @@ Open the one-time authenticated URL printed by the command; do not share its tok
 2. Select a node, read **Original**, and choose **Save as knowledge** on a completed turn.
 3. Open the saved card in **Knowledge**, inspect its sources, and choose **Continue discussion** to preview the materials for another question.
 
-Plugin **0.2.3-alpha.4** for DSH `0.2.3-alpha.4` is available through npm `next`; npm `latest` resolves to **0.2.2-rc.5**, the release built for DSH `0.2.2-rc.5`. The pinned commands avoid installing a release built for another DSH version. See [Install and upgrade](#install) for local archives, Desktop installation, and migration from the previous package name.
+Plugin **0.2.3-alpha.4.1** for DSH `0.2.3-alpha.4` is available through npm `next`; npm `latest` resolves to **0.2.2-rc.5**, the release built for DSH `0.2.2-rc.5`. The pinned commands avoid installing a release built for another DSH version. See [Install and upgrade](#install) for local archives, Desktop installation, and migration from the previous package name.
 
 ## Research workflow
 
@@ -71,8 +71,9 @@ Source discovery and tool execution come from your selected DSH environment. Res
 
 | Package release | DeepSeek Harness | Node.js | Verification |
 |---|---|---|---|
-| `@benz-ai-x/dsh-research-graph@0.2.3-alpha.4` | `0.2.3-alpha.4` | `^24.22.3 \|\| >=26.13.1` | Current release: Session data layer and `models` catalog contracts, complete Harness, packed-profile runtime, and Workspace/Topic/Merge model browser acceptance |
-| `@benz-ai-x/dsh-research-graph@0.2.3-alpha.3.1` | `0.2.3-alpha.3` | `^24.22.3 \|\| >=26.13.1` | Previous release: project/feedback/release links, real-interface demos, complete Harness and packed-profile acceptance |
+| `@benz-ai-x/dsh-research-graph@0.2.3-alpha.4.1` | `0.2.3-alpha.4` | `^24.22.3 \|\| >=26.13.1` | Current release: Workspace "Archive all sessions" port with its Harness and real-browser acceptance, complete Harness, packed-profile runtime |
+| `@benz-ai-x/dsh-research-graph@0.2.3-alpha.4` | `0.2.3-alpha.4` | `^24.22.3 \|\| >=26.13.1` | Previous release: Session data layer and `models` catalog contracts, complete Harness, packed-profile runtime, and Workspace/Topic/Merge model browser acceptance |
+| `@benz-ai-x/dsh-research-graph@0.2.3-alpha.3.1` | `0.2.3-alpha.3` | `^24.22.3 \|\| >=26.13.1` | Project/feedback/release links, real-interface demos, complete Harness and packed-profile acceptance |
 | `@benz-ai-x/dsh-research-graph@0.2.3-alpha.3` | `0.2.3-alpha.3` | `^24.22.3 \|\| >=26.13.1` | React 19 and Side Conversation contracts, complete Harness, packed-profile runtime, and Workspace/Topic/390px browser acceptance |
 | `@benz-ai-x/dsh-research-graph@0.2.3-alpha.2` | `0.2.3-alpha.2` | `^24.22.3 \|\| >=26.13.1` | Retires plugin-owned Session Backup/Restore, complete Harness, packed-profile and scoped real-browser acceptance |
 | `@benz-ai-x/dsh-research-graph@0.2.2-rc.5` | `0.2.2-rc.5` | `>=24.9.0` | Real Host/Client types, complete Harness, two-profile Session backup/restore, packed-profile and real-browser acceptance |
@@ -80,7 +81,7 @@ Source discovery and tool execution come from your selected DSH environment. Res
 | `@benz-ai-x/dsh-research-graph@0.2.2-rc.3.2` | `0.2.2-rc.3` | `>=24.9.0` | Real Host/Client types, integration tests and packed-profile runtime acceptance |
 | `@benz-ai-x/dsh-research-graph@0.2.1-rc.5.2` | `0.2.1-rc.5` | `^22.19.0 \|\| >=24.0.0` | Real Host/Client types, integration tests and packed-profile runtime acceptance |
 
-Current prerelease **0.2.3-alpha.4** targets **DSH 0.2.3-alpha.4**. This adaptation follows the Host's split of `dsh-session` into a library, the `dsh-session-store` plugin, and the `dsh-session-data` layer, and reads the model catalog from the Host's `models` Remote namespace; research behavior does not change. It keeps the Host's React 19 runtime and Side Conversation semantics: Side Conversations stay out of Canvas Sessions and cannot be used as Merge sources, historical Branch sources, Discussion Search candidates, or new Topic References. Existing Topic References remain saved. Workspace Folders, membership recovery, Research Export, research records, and offline Merge recovery retain their existing boundaries, with no data migration. Every direct `@deepseek-ai/dsh-*` dependency and the exact LLM peer is pinned to DSH `0.2.3-alpha.4`; Zod stays at `4.6.6`, Node.js remains `^24.22.3 || >=26.13.1`, Schemastery becomes `~3.20.0-alpha.3`, and Cordis becomes `~4.2.0-alpha.3`. See the [contract analysis](reviews/dsh-0.2.3-alpha.4-compatibility.md) and [release acceptance](reviews/release-0.2.3-alpha.4.md).
+Current prerelease **0.2.3-alpha.4.1** targets **DSH 0.2.3-alpha.4**. It brings the official `0.2.3-alpha.4` sidebar's Workspace **Archive all sessions** action into the vendored sidebar and changes nothing else. It keeps the alpha.4 adaptation: it follows the Host's split of `dsh-session` into a library, the `dsh-session-store` plugin, and the `dsh-session-data` layer, and reads the model catalog from the Host's `models` Remote namespace; research behavior does not change. It keeps the Host's React 19 runtime and Side Conversation semantics: Side Conversations stay out of Canvas Sessions and cannot be used as Merge sources, historical Branch sources, Discussion Search candidates, or new Topic References. Existing Topic References remain saved. Workspace Folders, membership recovery, Research Export, research records, and offline Merge recovery retain their existing boundaries, with no data migration. Every direct `@deepseek-ai/dsh-*` dependency and the exact LLM peer is pinned to DSH `0.2.3-alpha.4`; Zod stays at `4.6.6`, Node.js remains `^24.22.3 || >=26.13.1`, Schemastery stays at `~3.20.0-alpha.3`, and Cordis stays at `~4.2.0-alpha.3`. See the [contract analysis](reviews/dsh-0.2.3-alpha.4-compatibility.md), the [alpha.4 release acceptance](reviews/release-0.2.3-alpha.4.md), and the [0.2.3-alpha.4.1 release acceptance](reviews/release-0.2.3-alpha.4.1.md).
 
 In the DSH-aligned release line, the first plugin adaptation uses the full target DSH version. Further plugin releases for the same DSH prerelease append one positive revision number: plugin `0.1.5-rc.2.1` targets DSH `0.1.5-rc.2`, followed by plugin `0.1.5-rc.2.2`. Direct DSH dependencies retain the target DSH version. The previous package is `@benz-ai-x/dsh-client-ui-session-graph`; its tags and artifacts keep that name.
 
@@ -235,7 +236,7 @@ The [DSH plugin manager](https://github.com/deepseek-ai/deepseek-harness/blob/ds
 Install the published npm package into the `web` profile:
 
 ```sh
-dsh plugin --profile web add @benz-ai-x/dsh-research-graph@0.2.3-alpha.4
+dsh plugin --profile web add @benz-ai-x/dsh-research-graph@0.2.3-alpha.4.1
 ```
 
 Confirm that the resolved profile contains the bundle:
@@ -262,7 +263,7 @@ The product is now **DSH Research Graph · 研图**, and the repository is `benz
 
 ```sh
 dsh plugin --profile web remove @benz-ai-x/dsh-client-ui-session-graph
-dsh plugin --profile web add @benz-ai-x/dsh-research-graph@0.2.3-alpha.4
+dsh plugin --profile web add @benz-ai-x/dsh-research-graph@0.2.3-alpha.4.1
 dsh web
 ```
 
@@ -280,7 +281,7 @@ dsh plugin --profile web remove @benz-ai-x/dsh-research-graph
 
 Restart the target `web` profile after installation or removal. A running process does not watch its profile dependency list.
 
-Session, LLM, and browser runtime services remain owned by the selected dsh profile. The plugin declares its Typert protocol dependency explicitly, with the matching LLM as a peer dependency. The offline recovery command bundles its format catalog and libraries so it also works before the Host starts. All directly referenced `@deepseek-ai/dsh-*` packages are pinned to the target DSH version (`0.2.3-alpha.4` for plugin `0.2.3-alpha.4`).
+Session, LLM, and browser runtime services remain owned by the selected dsh profile. The plugin declares its Typert protocol dependency explicitly, with the matching LLM as a peer dependency. The offline recovery command bundles its format catalog and libraries so it also works before the Host starts. All directly referenced `@deepseek-ai/dsh-*` packages are pinned to the target DSH version (`0.2.3-alpha.4` for plugin `0.2.3-alpha.4.1`).
 
 ## Use the graph
 
@@ -342,6 +343,8 @@ Since `0.2.1-rc.5.2` this package ships its own copy of the DSH sidebar: install
 Removing a Workspace deletes only its registration, not its directory or Sessions. When the same directory is added again through this package's sidebar, the Host attaches historical Sessions that resolve to that canonical directory and currently belong to no Workspace. A failed restoration can be retried; Session contents, archive state, and other Workspaces' memberships remain unchanged. The recreated Workspace has a new identity, so the removed Workspace's browser arrangement, manual member order, and folder structure are not automatically restored.
 
 Inside each Workspace you can create **folders** from the Workspace row's **⋯** menu (**New folder**). Folders are virtual, single-level (**Workspace → folder → Session**), and always enabled: a Workspace without folders lists its Sessions exactly like the native sidebar, and once folders exist the tree shows folder rows (with counts) followed by a **Ungrouped** section for unassigned Sessions. Drag a Session onto a folder header to assign it, or onto the Ungrouped label to remove it; positional drag reorder stays native behavior inside the ungrouped section. Rename or delete folders from their own **⋯** menu — deleting returns members to Ungrouped and never deletes Sessions.
+
+Since `0.2.3-alpha.4.1` the Workspace row's **⋯** menu also offers **Archive all sessions**, the action the official DSH `0.2.3-alpha.4` sidebar introduced: it archives every unarchived Session of that Workspace regardless of the current list filter and reports how many were archived. The entry is disabled once every Session is archived, and nothing is archived while any of them still runs work — stop it and retry. Archived Sessions keep their folder membership; restore them one at a time under **View options → All conversations (show archived)**.
 
 Folder assignment never changes Session ownership, history, Workspace accounting, or Research Topics. Membership and folder names are Host-persisted and synchronized between clients through polling and window-focus refreshes; folder collapse choices are browser-local, and the folder containing the current Session opens itself like a native Workspace group. Search keeps its native behavior: it matches Session titles and content across the whole Host, flat and independent of folder collapse.
 
@@ -483,7 +486,6 @@ If the problem persists, include the package version shown in the Research Graph
 - Arbitrarily dense graphs or physically overlapping cards may still have crossings or obstructed terminals. The [release acceptance](reviews/release-0.2.1-alpha.2.md) describes the verified geometry scenarios.
 - Structured exploration-direction and hypothesis fields remain deferred in [Issue #32, P5](https://github.com/benz-ai-x/dsh-research-graph/issues/32); editable question prompts and frozen-material reuse are available.
 - Touch uses pointer-event fallbacks and has no dedicated controls.
-- On DSH `0.2.3-alpha.4`, the vendored sidebar does not include the official Workspace menu action that archives every Session of a Workspace at once. Archive Sessions individually, or uninstall the plugin to restore the official sidebar.
 
 ## License
 
