@@ -268,7 +268,7 @@ export async function apply(ctx: Context, config: Config = {}): Promise<void> {
       throw error
     }
   })
-  await ctx.inject(['storageDomain', 'sessions', 'sessionPersistence', 'sessionGraphTopics', 'workspaceRegistry', 'sessionQuery', 'agents', 'agentDefaultModel'], async branchCtx => {
+  await ctx.inject(['storageDomain', 'sessions', 'sessionData', 'sessionPersistence', 'sessionGraphTopics', 'workspaceRegistry', 'sessionQuery', 'agents', 'agentDefaultModel'], async branchCtx => {
     const domain = await branchCtx.storageDomain.open(HISTORY_BRANCH_DOMAIN)
     try {
       await provideQuiescentRemoteService(branchCtx, serviceCtx => new HistoryBranchService(serviceCtx, domain), 'session-graph.branch-service')
@@ -298,22 +298,21 @@ export async function apply(ctx: Context, config: Config = {}): Promise<void> {
     'session-graph.digest-service',
   )
   await provideQuiescentRemoteService(ctx, serviceCtx => new SessionGraphTitleService(serviceCtx, resolvedConfig), 'session-graph.title-service')
-  void ctx.inject(['sessionProjections'], projectionCtx => {
-    projectionCtx.sessionProjections.register(SESSION_MERGE_PROJECTION_DEFINITION)
-  })
-  void ctx.inject([
-    'sessionController',
-    'sessionQuery',
-    'sessionReferenceResolver',
-    'sessionProjections',
-    'sessionProjectionCache',
-    'workspaceRegistry',
-  ], async mergeCtx => {
-    await provideQuiescentRemoteService(
-      mergeCtx,
-      serviceCtx => new SessionGraphMergeService(serviceCtx),
-      'session-graph.merge-service',
-    )
+  void ctx.inject(['sessionProjections'], async projectionCtx => {
+    await projectionCtx.sessionProjections.register(SESSION_MERGE_PROJECTION_DEFINITION)
+    await projectionCtx.inject([
+      'sessionController',
+      'sessionQuery',
+      'sessionReferenceResolver',
+      'sessionProjectionCache',
+      'workspaceRegistry',
+    ], async mergeCtx => {
+      await provideQuiescentRemoteService(
+        mergeCtx,
+        serviceCtx => new SessionGraphMergeService(serviceCtx),
+        'session-graph.merge-service',
+      )
+    })
   })
   await digestReady
 }

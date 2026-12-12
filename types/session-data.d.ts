@@ -6,9 +6,13 @@
  */
 import type { CheckSessionLogResult } from './session-construction.d.ts'
 
+export interface SessionDataService {
+  readonly sessionDataService?: unique symbol
+}
+
 /** Writable array-backed Session data without a write handle. */
 export declare class ArraySessionData {
-  constructor(log: CheckSessionLogResult)
+  constructor(log: CheckSessionLogResult, service: SessionDataService)
 }
 
 export interface SessionData extends ArraySessionData {}

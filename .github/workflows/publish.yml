@@ -25,6 +25,7 @@ jobs:
     environment: npm-publish
     env:
       RELEASE_TAG: ${{ github.event.release.tag_name || inputs.tag }}
+      pnpm_config_minimum_release_age: 0
     steps:
       - uses: actions/checkout@v7
         with:

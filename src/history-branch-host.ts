@@ -168,7 +168,7 @@ export class HistoryBranchService extends TypertRemoteService {
           const data = new ArraySessionData(checkSessionLog(targetSessionId, buildSessionHeader(targetSessionId, {
             cwd: selected.cwd, parentSession: selected.source.meta.id, isSeeded: true,
             ...(selected.source.meta.agentPreset === undefined ? {} : { agentPreset: selected.source.meta.agentPreset }),
-          }), selected.events, selected.cut, 'snapshot'))
+          }), selected.events, selected.cut, 'snapshot'), this.ctx.sessionData)
           const child = this.ctx.sessions.prepare(data, { mode: 'create' })
           // The prepared log already closes its inherited cut with the native end-seed marker.
           const prepared = child.snapshotEvents()

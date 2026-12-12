@@ -110,6 +110,10 @@ _Avoid_: Subagent node, branch count, Agent Team roster
 A Host Session with side origin, forked from a source Session and presented through the source's native right Sidebar. It is not a Canvas Session, Merge Source, historical Branch source, or new Topic Reference; its Host source parent does not create a Branch. A retained Topic Reference is not deleted when its source is classified as side, but the source reads as unavailable to the Topic's direct-discussion workflow.
 _Avoid_: Branch, Subagent Derivation, ordinary Canvas Session
 
+**Rewind Session**:
+A Host Session with rewind origin, created before a retracted message's Turn to take its source's place, normally with the source archived. It is eligible as a Canvas Session and for direct-discussion workflows, unlike Subagent Sessions and Side Conversations. Its Host source parent follows ordinary Branch visibility rules: a parent absent from the visible graph—archived or otherwise—leaves it a scope-relative Root Session, while a visible archived Topic reference can still form a Branch. A Rewind Session can be a Historical Branch or Merge source, but its recorded Host parent prevents it from being an independent Merge target.
+_Avoid_: Side Conversation, ordinary fork without lineage, independent Merge target
+
 **Root Session**:
 A Canvas Session with no Canvas Session parent in the current graph. Root status is scope-relative, so a session whose parent is a Subagent Session, Side Conversation, or absent from the graph is also a Root Session.
 _Avoid_: Original session, first session

@@ -335,6 +335,22 @@ describe('deriveSessionGraph edges', () => {
     expect(graph.edges).toEqual([])
   })
 
+  it('lists a rewind child as a Root Session when its archived source is absent', () => {
+    const list = listState({
+      source: session('source', { updatedAt: 500 }),
+      rewind: session('rewind', { origin: 'rewind', parentId: id('source'), updatedAt: 400 }),
+    })
+    const scope = resolveGraphScope(
+      id('rewind'), list,
+      workspacesState([workspace('w1', '/w', ['source', 'rewind'])], ['source']),
+    )
+    const graph = deriveSessionGraph(list, scope, id('rewind'), new Map())
+    expect([...graph.nodes.keys()]).toEqual(['rewind'])
+    expect(graph.nodes.get(id('rewind'))?.branchFrom).toBeUndefined()
+    expect(graph.clusters.map(cluster => cluster.rootId)).toEqual(['rewind'])
+    expect(graph.edges).toEqual([])
+  })
+
   it('excludes sessions outside the graph scope', () => {
     const list = listState({
       inside: session('inside'),

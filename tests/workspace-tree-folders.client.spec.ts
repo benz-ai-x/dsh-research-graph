@@ -171,6 +171,21 @@ describe('Workspace tree folders', () => {
     expect(groups[0]?.sessions.map(node => node.id)).toEqual(['s1'])
   })
 
+  it('lists a rewind Session as its own Canvas row', () => {
+    const list = listState({
+      source: session('source'),
+      rewind: session('rewind', { origin: 'rewind', parentId: id('source'), retainedBy: { mainView: 1 } }),
+    })
+    expect(currentRowSessionId(list)).toBe(id('rewind'))
+    const groups = derive(
+      list,
+      [workspace('w1', ['source', 'rewind'])],
+      [],
+      { expandedGroups: ['w1'], expandedFolders: [] },
+    )
+    expect(groups[0]?.sessions.map(node => node.id)).toEqual(['source', 'rewind'])
+  })
+
   it('expands the folder containing the current Session by default', () => {
     const groups = derive(
       listState({ s1: session('s1'), s2: session('s2', { retainedBy: { mainView: 1 } }) }),

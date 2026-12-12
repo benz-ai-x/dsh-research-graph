@@ -79,7 +79,7 @@ describe('Historical branch public Host workflow', () => {
       const continuation = Session.fromData(new ArraySessionData(checkSessionLog(
         preview.targetSessionId as SessionId, structuredClone(writer.header),
         structuredClone(inherited.events), writer.inheritedEventCount, 'detached',
-      )), { mode: 'restore' })
+      ), host.ctx.sessionData), { mode: 'restore' })
       continuation.append('turn/start', { turn: 3 })
       continuation.append('user/message', createUserMessage({ source: { kind: 'user' }, content: [{ type: 'text', text: 'Continue the retained child' }] }), { surfaceOp: 'append' })
       continuation.append('turn/end', { turn: 3, reason: { kind: 'completed' } })
@@ -175,6 +175,30 @@ describe('Historical branch public Host workflow', () => {
       ...host.request, sessionId: side.id, startSeq: 0, endSeq: 2,
     }, signal())).rejects.toThrow('This source cannot be branched')
     expect(resume).not.toHaveBeenCalled()
+  })
+
+  it('prepares and submits a historical Branch from a rewind Session', async () => {
+    const host = await fixture()
+    const rewind = await createSession(host.ctx, undefined, {
+      meta: { cwd: '/a', origin: 'rewind', parentSession: host.source.id },
+    })
+    rewind.append('turn/start', { turn: 1 })
+    rewind.append('user/message', createUserMessage({
+      source: { kind: 'user' }, content: [{ type: 'text', text: 'Rewind question' }],
+    }), { surfaceOp: 'append' })
+    rewind.append('turn/end', { turn: 1, reason: { kind: 'completed' } })
+    host.archivedSessionIds.push(host.source.id)
+    nativeCreation(host)
+    vi.spyOn(host.ctx.sessionController, 'rename').mockResolvedValue({ title: 'branch', seq: 7 })
+    const preview = await host.ctx.sessionGraphBranch.prepare({
+      ...host.request, sessionId: rewind.id, startSeq: 0, endSeq: 2,
+    }, signal())
+    const ready = await host.ctx.sessionGraphBranch.submit({ operationId: preview.operationId }, signal())
+    expect(ready).toMatchObject({ stage: 'ready', targetSessionId: preview.targetSessionId })
+    expect(ready.error).toBeUndefined()
+    const child = await inspectSession(host.ctx, preview.targetSessionId as SessionId)
+    expect(discussionTurns(child.events).map(turn => turn.turn)).toEqual([1])
+    expect(child.meta.parentSession).toBe(rewind.id)
   })
 
   it('refuses invalid, past-end and stale boundaries before creating a target', async () => {
