@@ -1,12 +1,12 @@
 # Research Graph Handoff
 
-Updated: 2026-12-12 (Asia/Shanghai, 当前工作树为 `0.3.0-alpha.1` 适配候选，匹配 DSH `0.3.0-alpha.1`，PR #124 评审中，未合并或发布；npm `next` 仍为 `0.2.3-alpha.4.1`；真实 Directory 浏览器场景仍待完成)
+Updated: 2026-12-12 (Asia/Shanghai, 当前工作树为 `0.3.0-alpha.1` 适配版本，匹配 DSH `0.3.0-alpha.1`，PR #124 已合并，未发布；npm `next` 仍为 `0.2.3-alpha.4.1`；真实 Directory 浏览器场景仍待完成)
 
 根 `HANDOFF.md` 是唯一实时交接，不另维护历史快照。需求与进度以 GitHub Issues 为准，领域边界以 [CONTEXT.md](CONTEXT.md) 和 [ADR](docs/adr/) 为准；历史发布证据保留在 `docs/reviews/`，不在此复制发布流水账。
 
 ## 当前状态
 
-- **当前工作树适配：`0.3.0-alpha.1`**：对齐 DSH `0.3.0-alpha.1`，绑定历史分支的 Session Data 服务并显式注入，等待 Merge Projection 异步注册后再发布服务，迁移 Projection 读取/缓存 API，允许 `rewind` 进入现有 Canvas 工作流。独立 **33 文件 / 290 项**、匹配 Harness 四编译面与 **30 文件 / 405 项**均通过；候选归档完成 19 次固定模型冒烟、重启与安装/移除。真实浏览器通过徽标、Workspace/Topic、历史分支创建与继续、跨工作区 Merge 与重载、原生 rewind 与精确身份搜索、390px 侧栏抽屉。候选 Build ID `local-76d6f5eb`，归档 771960 bytes，SHA-256 `427113018c3ad2d3c6b117c3fe0e0b738212c17606cebaa186ce6e79baada99e`；完整证据见 [dsh-0.3.0-alpha.1-compatibility.md](docs/reviews/dsh-0.3.0-alpha.1-compatibility.md)。已提交 PR #124，未合并、未发布。
+- **当前工作树适配：`0.3.0-alpha.1`**：对齐 DSH `0.3.0-alpha.1`，绑定历史分支的 Session Data 服务并显式注入，等待 Merge Projection 异步注册后再发布服务，迁移 Projection 读取/缓存 API，允许 `rewind` 进入现有 Canvas 工作流。独立 **33 文件 / 290 项**、匹配 Harness 四编译面与 **30 文件 / 405 项**均通过；候选归档完成 19 次固定模型冒烟、重启与安装/移除。真实浏览器通过徽标、Workspace/Topic、历史分支创建与继续、跨工作区 Merge 与重载、原生 rewind 与精确身份搜索、390px 侧栏抽屉。候选 Build ID `local-76d6f5eb`，归档 771960 bytes，SHA-256 `427113018c3ad2d3c6b117c3fe0e0b738212c17606cebaa186ce6e79baada99e`；完整证据见 [dsh-0.3.0-alpha.1-compatibility.md](docs/reviews/dsh-0.3.0-alpha.1-compatibility.md)。PR #124 已普通合并为 `289e15938891de3e0cd7c4e0cc0087dcccde7404`，未发布。
 - **当前发布：`0.2.3-alpha.4.1`**：「归档所有会话」移植 [PR #122](https://github.com/benz-ai-x/dsh-research-graph/pull/122) 合并为 `489b98deff52cb2ffff335efd037c3ce8ab6a245`，发布准备 [PR 123](https://github.com/benz-ai-x/dsh-research-graph/pull/123) 合并为 `27aec61c644761a7c5fa7288b010cc408d64899e`，annotated tag `v0.2.3-alpha.4.1` 指向该发布合并提交。npm **`next=0.2.3-alpha.4.1`、`latest=0.2.2-rc.5`**；未部署，也未提升 `latest`。官方 npm 归档、SLSA provenance 与透明日志、官方字节的完整隔离冒烟、Release 资产及回读均已独立验证。正式包 770477 bytes，SHA-256 `77cc40bd2724a06b699e2a11708cd7d4f493c7e787a96f9ed1601fb9c2d07759`，Build ID `local-f56b312a`；完整数据见 [release-0.2.3-alpha.4.1.md](docs/reviews/release-0.2.3-alpha.4.1.md)。
 - **本版内容**：把官方 DSH `0.2.3-alpha.4` 侧栏的工作区级「归档所有会话」菜单移植进自带侧栏（上游 `81f3269159` 及其后续提交）。工作区行菜单在「重命名」与「删除工作区」之间提供该项：没有 `workspace/archiveAllSessions` 授权时隐藏，工作区内全部会话都已归档时置灰；有会话仍在执行任务时宿主整体拒绝、一个都不归档；成功时提示归档数量并广播 `workspace/sessions-archived`，已归档会话保留文件夹归属，逐个取消归档即可恢复。宿主接口来自官方 Workspace Controller，Host 代码未改；与上游的接线差异逐处标注并汇总在 [VENDORED.md](VENDORED.md)。依赖、契约、存储与迁移均无变化，画布、布局、连线和研究代码未改。本版同时移除了 CI/Publish 的 `pnpm_config_minimum_release_age` 发布期豁免。alpha.4 适配本身（Session 数据层、`models` 模型目录）见 [dsh-0.2.3-alpha.4-compatibility.md](docs/reviews/dsh-0.2.3-alpha.4-compatibility.md)。
 - **兼容目标**：当前工作树的精确 `@deepseek-ai/dsh-llm` peer 与全部直接 DSH 依赖为 `0.3.0-alpha.1`；Node.js `^24.22.3 || >=26.13.1`，pnpm `11.28.5`，Cordis/Schemastery 为 `~4.2.0-alpha.4` / `~3.20.0-alpha.4`。npm `next` 仍是 `0.2.3-alpha.4.1`，`latest` 仍是适配 DSH `0.2.2-rc.5` 的 `0.2.2-rc.5`（Node.js `>=24.9.0`）。
@@ -18,7 +18,7 @@ Updated: 2026-12-12 (Asia/Shanghai, 当前工作树为 `0.3.0-alpha.1` 适配候
 
 ## 当前工作树与本地证据
 
-- 主工作树：`/Users/pc2026/DSH-Space/DSH-Research-Graph-Space/dsh-research-graph`，当前分支 `feat/dsh-0.3.0-alpha.1`，工作树包含 PR #124 的 DSH `0.3.0-alpha.1` 适配；`origin/main` 仍指向 `0.2.3-alpha.4.1` 发布记录。两个既有 stash 保留，不属于当前基线。独立 DSH rc.5 验收工作树保留在 `.artifacts/acceptance-0.2.2-rc.5`（detached），不是当前开发基线。
+- 主工作树：`/Users/pc2026/DSH-Space/DSH-Research-Graph-Space/dsh-research-graph`，当前分支 `main`，与 `origin/main` 同步，包含 PR #124 的 DSH `0.3.0-alpha.1` 适配及本交接更新。两个既有 stash 保留，不属于当前基线。独立 DSH rc.5 验收工作树保留在 `.artifacts/acceptance-0.2.2-rc.5`（detached），不是当前开发基线。
 - 匹配 Harness：`/Users/pc2026/DSH-Space/deepseek-harness`，当前位于 `dsh-v0.3.0-alpha.1` / `741a7ae1a55f760398cf93ae3fd9dbd97cb07e90`，工作树干净；本轮 native/lib 新鲜度检查无 `STALE` 项，Web 已用官方 Node `26.13.1` 和 pnpm `11.28.5` 重建。
 - 本轮候选位于 `.artifacts/release-0.3.0-alpha.1/candidate/`，没有 `official/`；真实浏览器截图在 `docs/reviews/assets/dsh-0.3.0-alpha.1-*.png`。alpha.4.1 本地候选与正式 npm 验证证据分别位于 `.artifacts/release-0.2.3-alpha.4.1/candidate/` 和 `official/`，不得混用；`official/` 另含官方包与候选包的逐文件比对、签名审计和 provenance 摘要。功能构建的归档冒烟证据在 `.artifacts/feature-archive-all/`，浏览器截图在 `.artifacts/workbench-dsh/archive-all-*.png`。alpha.4 的证据在 `.artifacts/release-0.2.3-alpha.4/`。旧版本的候选、正式包与验收数值以各自版本记录为准。
 - 目录词条与展示帖的原稿、修订稿和比对脚本在 `.artifacts/listings-2026-12-06/`，未公开。awesome 仓库索引脚本的只读取证副本在仓库外 `/tmp/drg-awesome/`，不属于交付物。
