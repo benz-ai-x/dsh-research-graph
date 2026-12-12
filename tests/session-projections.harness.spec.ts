@@ -2,7 +2,7 @@ import { Context } from '@deepseek-ai/cordis'
 import AgentRegistry from '@deepseek-ai/dsh-agent'
 import { createUserMessage } from '@deepseek-ai/dsh-llm'
 import { SESSION_FORMAT_VERSION, SessionSeq } from '@deepseek-ai/dsh-session'
-import SessionStore from '@deepseek-ai/dsh-session-store'
+import { mountSessionStore } from './fixtures/session-store.ts'
 import type { SessionId } from '@deepseek-ai/dsh-session/types'
 import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
 import { titleProjectionDefinition } from '@deepseek-ai/dsh-session-title'
@@ -19,10 +19,10 @@ describe('non-activating Session projections', () => {
   it('folds the durable title over the directory-name fallback after refreshProjections', async () => {
     const host = new Context()
     contexts.push(host)
-    await host.plugin(SessionStore)
+    await mountSessionStore(host)
     await host.plugin(AgentRegistry)
     await host.plugin(SessionProjectionRegistry)
-    host.sessionProjections.register(titleProjectionDefinition)
+    await host.sessionProjections.register(titleProjectionDefinition)
     const coldId = 'projection-cold-title' as SessionId
     const header = {
       version: SESSION_FORMAT_VERSION,

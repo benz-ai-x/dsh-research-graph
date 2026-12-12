@@ -259,6 +259,20 @@ describe('Discussion Search public Host interface', () => {
     expect(result.hits.map(hit => hit.sessionId)).toEqual([source.id])
   })
 
+  it('includes a rewind child while excluding its archived source', async () => {
+    const { ctx, archivedSessionIds } = await searchHost()
+    const source = await createSession(ctx, undefined, { meta: { cwd: '/a' } })
+    const rewind = await createSession(ctx, undefined, {
+      meta: { cwd: '/a', origin: 'rewind', parentSession: source.id },
+    })
+    addTurn(rewind, 1, 'Rewind-only needle.')
+    archivedSessionIds.push(source.id)
+    const result = await ctx.get('sessionGraphSearch').search({
+      ...request, scope: { kind: 'all' }, query: 'needle',
+    }, new AbortController().signal)
+    expect(result.hits.map(hit => hit.sessionId)).toEqual([rewind.id])
+  })
+
   it('invalidates continuation when the query, scope, or archive membership changes', async () => {
     const { ctx, archivedSessionIds } = await searchHost()
     for (let index = 0; index < 3; index++) {

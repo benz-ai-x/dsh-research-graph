@@ -98,6 +98,25 @@ describe('Session Merge Host submit', () => {
     ])
   })
 
+  it('accepts rewind Sessions as Merge sources', async () => {
+    const calls: string[] = []
+    const base = dependencies(calls)
+    const merges = createSessionMergeHostModule({
+      ...base,
+      resolveSource: async (target, sourceId, signal) => ({
+        ...await base.resolveSource(target, sourceId, signal), origin: 'rewind',
+      }),
+    })
+    const result = await merges.submit({
+      targetSessionId: 'target-session',
+      sourceIds: ['source-a', 'source-b'],
+      instruction: 'Compare conclusions.',
+      operationId: 'operation-1',
+    }, new AbortController().signal)
+    expect(result.sources.map(source => source.sessionId)).toEqual(['source-a', 'source-b'])
+    expect(calls.at(-1)).toBe('commit:target-session')
+  })
+
   it('rejects an invalid source count before resolving the target', async () => {
     let targetResolved = false
     const base = dependencies([])
@@ -268,6 +287,7 @@ describe('Session Merge Host submit', () => {
   it.each([
     { label: 'subagent', facts: { origin: 'subagent' as const, archived: false } },
     { label: 'side', facts: { origin: 'side' as const, archived: false } },
+    { label: 'rewind child', facts: { origin: 'rewind' as const, parentSessionId: 'source', archived: false } },
     { label: 'archived', facts: { archived: true } },
   ])('rejects a $label Session as a Merge target', async ({ facts }) => {
     const base = dependencies([])

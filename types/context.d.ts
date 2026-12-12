@@ -88,6 +88,7 @@ declare module '@deepseek-ai/cordis' {
     readonly remoteAccess: {
       source: (scope: string, id: string, action?: import('@deepseek-ai/dsh-api-remote-access/client').RemoteEndpoint) => boolean
     }
+    readonly sessionData: import('@deepseek-ai/dsh-session-data').SessionDataService
     readonly sessionPersistence: {
       stat: (id: import('@deepseek-ai/dsh-session/types').SessionId) => Promise<unknown | undefined>
       create: (header: BranchSessionHandle['header'], options: { readonly inheritedEventCount: import('@deepseek-ai/dsh-session/types').SessionLogOffset }) => Promise<BranchSessionHandle>
@@ -115,8 +116,12 @@ declare module '@deepseek-ai/cordis' {
       sessionGraphBranchOrigin: import('@deepseek-ai/dsh-typert-protocol').TypertRemoteNamespaceMap['sessionGraphBranchOrigin']
     }
     readonly sessionProjections: {
-      register: (definition: unknown) => () => void
-      stateOf: (session: unknown, key: string) => unknown
+      register: (definition: unknown) => Promise<unknown>
+      getProjections: (session: unknown, keys?: readonly string[]) => {
+        readonly values: Partial<import('@deepseek-ai/dsh-session-projection/types').SessionProjectionMap>
+        readonly meta: Readonly<Record<string, { readonly error: boolean }>>
+        readonly error?: unknown
+      }
       onChanged: (listener: (
         session: unknown,
         key: string,

@@ -204,6 +204,14 @@ Archived Sessions keep their folder membership, so an unarchived Session returns
 
 Validation on the alpha.4 checkout passed the standalone suite (286 tests), all four compiler faces, the complete Harness suite (401 tests), and packed-profile smoke (19 fixed model calls plus restart). A real-browser check of the isolated preview exercised the menu at 1280×800 and in the 390px sidebar drawer: archiving a Workspace's three Sessions showed “已归档 3 个会话” with the archived-filter action and removed them from the list; the entry was disabled once all were archived; archiving while one Session ran was refused with “有 1 个会话正在执行任务，请先停止后重试” and archived nothing; archiving the Workspace of the viewed Session cleared the main view; every Session was then restored individually from the archived filter. The single-owner preview has no scenario for a missing endpoint grant; that path is covered by the Harness browser spec.
 
+### DSH 0.3.0-alpha.1 (2026-12-12): unchanged vendored sources
+
+The `dsh-v0.2.3-alpha.4..dsh-v0.3.0-alpha.1` diff is empty for `ui-sidebar/src`, `ui-workspace/src`, and the vendored `default-workspace.ts`; only their upstream package versions changed. No re-vendor or targeted source port is required. The official Layout and Primitives changes retain the consumed interfaces.
+
+The new Host `rewind` origin is handled through the package-shared `isCanvasSessionOrigin` predicate already used by the marked local delta in `workspace/tree.ts`: rewind rows are Canvas Sessions, while subagent and side rows remain excluded. An archived rewind source is absent from the visible graph, so its child follows the existing scope-relative Root Session rule. The vendored files themselves are unchanged, as are Workspace Folders, same-directory membership restoration, native row slots, New Session HOC, local status labels, and the archive-all action.
+
+Validation and acceptance boundaries are recorded in [the compatibility record](docs/reviews/dsh-0.3.0-alpha.1-compatibility.md).
+
 ## Upstream sync checklist (per DSH adaptation round)
 
 

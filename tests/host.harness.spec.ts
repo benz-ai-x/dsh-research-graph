@@ -6,6 +6,8 @@ import TypertRegistry from '@deepseek-ai/dsh-typert-registry'
 import TypertGatewayService from '@deepseek-ai/dsh-api-gateway'
 import RemoteAccessService from '@deepseek-ai/dsh-api-remote-access'
 import { LlmError } from '@deepseek-ai/dsh-llm'
+import { checkSessionLog } from '@deepseek-ai/dsh-session'
+import { ArraySessionData } from '@deepseek-ai/dsh-session-data'
 import type { SessionId } from '@deepseek-ai/dsh-session/types'
 import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
 import SessionProjectionCache from '@deepseek-ai/dsh-session-projection-cache'
@@ -390,7 +392,7 @@ describe('Session Graph Host integration', () => {
       content: [{ type: 'text', text: 'snapshots' }],
     } as never, { surfaceOp: 'append' })
 
-    expect(ctx.sessionProjections.snapshot(session).values.sessionGraphMerge).toEqual({
+    expect(ctx.sessionProjections.getProjections(session, ['sessionGraphMerge']).values.sessionGraphMerge).toEqual({
       operationId: 'operation-1',
       contextEventSeq: 2,
       sources: [
@@ -398,6 +400,32 @@ describe('Session Graph Host integration', () => {
         { sessionId: 'source-b', capturedThroughSeq: 4 },
       ],
     })
+  })
+
+  it('publishes the Merge service only after its Projection registration is ready', async () => {
+    const ctx = new Context()
+    contexts.push(ctx)
+    await mountSessionStore(ctx)
+    await ctx.plugin(SessionProjectionRegistry)
+    ctx.provide('llm', { async *stream() {} })
+    ctx.provide('sessionController', {})
+    ctx.provide('sessionQuery', {})
+    ctx.provide('sessionReferenceResolver', {})
+    ctx.provide('sessionProjectionCache', {})
+    ctx.provide('workspaceRegistry', {})
+    const originalRegister = ctx.sessionProjections.register.bind(ctx.sessionProjections)
+    let releaseRegistration: (() => void) | undefined
+    const registrationBarrier = new Promise<void>((resolve) => { releaseRegistration = resolve })
+    const register = vi.spyOn(ctx.sessionProjections, 'register').mockImplementation(async definition => {
+      if (definition.key === 'sessionGraphMerge') await registrationBarrier
+      return await originalRegister(definition)
+    })
+
+    await apply(ctx)
+    await vi.waitFor(() => { expect(register).toHaveBeenCalled() })
+    expect(ctx.get('sessionGraphMerge')).toBeUndefined()
+    releaseRegistration?.()
+    await vi.waitFor(() => { expect(ctx.get('sessionGraphMerge')).toBeDefined() })
   })
 
   it('restores a Merge relation from the durable Projection Cache after restart and log replay', async () => {
@@ -433,14 +461,14 @@ describe('Session Graph Host integration', () => {
     const header = structuredClone(target.header)
     const events = structuredClone(target.snapshotEvents())
     await first.sessionProjectionCache.write(target)
-    expect(first.sessionProjectionCache.cachedSnapshot(header)?.values.sessionGraphMerge)
+    expect(first.sessionProjections.getProjectionsFromCache(header, ['sessionGraphMerge'])?.values.sessionGraphMerge)
       .toMatchObject({ operationId: 'operation-1', contextEventSeq: 2 })
 
     await first.fiber.dispose()
     contexts.splice(contexts.indexOf(first), 1)
 
     const restarted = await durableContext(root)
-    expect(restarted.sessionProjectionCache.cachedSnapshot(header)?.values.sessionGraphMerge)
+    expect(restarted.sessionProjections.getProjectionsFromCache(header, ['sessionGraphMerge'])?.values.sessionGraphMerge)
       .toEqual({
         operationId: 'operation-1',
         contextEventSeq: 2,
@@ -449,7 +477,10 @@ describe('Session Graph Host integration', () => {
           { sessionId: 'source-b', capturedThroughSeq: 4 },
         ],
       })
-    expect(restarted.sessionProjectionCache.coldSnapshot(header, target.inheritedEventCount, events).values.sessionGraphMerge)
+    const replay = new ArraySessionData(checkSessionLog(
+      targetId, header, events, target.inheritedEventCount, 'snapshot',
+    ), restarted.sessionData)
+    expect(restarted.sessionProjections.getProjections(replay, ['sessionGraphMerge']).values.sessionGraphMerge)
       .toEqual({
         operationId: 'operation-1',
         contextEventSeq: 2,
@@ -506,9 +537,7 @@ describe('Session Graph Host integration', () => {
     })
     ctx.provide('sessionProjections', {
       register: () => () => {},
-      stateOf: () => projection === null
-        ? { inStep: false, marker: null, value: null }
-        : { inStep: true, marker: null, value: projection },
+      getProjections: () => ({ values: { sessionGraphMerge: projection }, meta: {} }),
       onChanged: () => () => {},
     })
     ctx.provide('sessionProjectionCache', { write })
@@ -605,9 +634,9 @@ describe('Session Graph Host integration', () => {
     })
     ctx.provide('sessionProjections', {
       register: () => () => {},
-      stateOf: (session: unknown) => session !== targetSession || projection === null
-        ? { inStep: false, marker: null, value: null }
-        : { inStep: true, marker: null, value: projection },
+      getProjections: (session: unknown) => ({
+        values: { sessionGraphMerge: session === targetSession ? projection : null }, meta: {},
+      }),
       onChanged: () => {
         startCaptureWait?.()
         return () => { captureListenerDisposed = true }
@@ -768,7 +797,7 @@ describe('Session Graph Host integration', () => {
     const ctx = new Context()
     contexts.push(ctx)
     ctx.provide('sessionProjections', {
-      stateOf: () => ({ inStep: false, marker: null, value: null }),
+      getProjections: () => ({ values: { sessionGraphMerge: null }, meta: {} }),
       onChanged: () => () => {},
     })
     const dependencies = sessionMergeDependenciesFromHarness(ctx, { captureTimeoutMs: 25 })
@@ -807,7 +836,7 @@ describe('Session Graph Host integration', () => {
     let projection: Readonly<Record<string, unknown>> | null = null
     const targetSession = { header: { cwd: '/workspace' } }
     ctx.provide('sessionProjections', {
-      stateOf: () => ({ inStep: false, marker: null, value: projection }),
+      getProjections: () => ({ values: { sessionGraphMerge: projection }, meta: {} }),
       onChanged: (listener: (session: unknown, key: string, value: unknown) => void) => {
         notifyProjection = listener
         return () => {}

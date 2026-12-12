@@ -161,6 +161,25 @@ describe('Research Topics public Host interface', () => {
     expect(await host.invoke('list')).toMatchObject([{ topicId, references: [] }])
   })
 
+  it('accepts a rewind Session as a direct Topic reference', async () => {
+    const root = await mkdtemp(join(tmpdir(), 'session-graph-topics-'))
+    cleanups.push(() => rm(root, { recursive: true, force: true }))
+    const host = await topicHost(root, cleanups)
+    const source = await createSession(host.ctx, undefined, { meta: { cwd: '/a' } })
+    const rewind = await createSession(host.ctx, undefined, {
+      meta: { cwd: '/a', origin: 'rewind', parentSession: source.id },
+    })
+    addTurn(rewind, 1, 'Rewind discussion.')
+    host.archivedSessionIds.push(source.id)
+    const topicId = '1bb797e8-16ad-4d78-8f41-c0a5efaf8451'
+    await host.invoke('write', { kind: 'create', topicId, title: 'Rewind research' })
+    await host.invoke('write', { kind: 'add', topicId, sessionIds: [rewind.id] })
+    expect(await host.invoke('read', { topicId })).toMatchObject({
+      topic: { references: [{ sessionId: rewind.id }] },
+      sources: [{ sessionId: rewind.id, status: 'listed', archived: false, parentSessionId: source.id }],
+    })
+  })
+
   it('rejects retired sidebar commands without changing ordinary Topic persistence', async () => {
     const root = await mkdtemp(join(tmpdir(), 'session-graph-topics-'))
     cleanups.push(() => rm(root, { recursive: true, force: true }))

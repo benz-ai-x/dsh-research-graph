@@ -1,5 +1,6 @@
 /** Host-side atomic submission of one explicit Session Merge capture. */
 
+import type { SessionOrigin } from '@deepseek-ai/dsh-session/types'
 import {
   sessionMergeMarkerOfEvent,
   type SessionMergeProjection,
@@ -56,7 +57,7 @@ export interface SessionMergeHostTarget {
   readonly workspaceId?: string
   readonly cwd: string
   readonly parentSessionId?: string
-  readonly origin?: 'subagent' | 'side'
+  readonly origin?: SessionOrigin
   readonly archived: boolean
   readonly events: readonly SessionMergeHostEvent[]
   readonly handle: unknown
@@ -67,7 +68,7 @@ export interface SessionMergeHostSource {
   readonly sessionId: string
   readonly cwd?: string
   readonly mention: string
-  readonly origin?: 'subagent' | 'side'
+  readonly origin?: SessionOrigin
   readonly archived: boolean
   readonly blank: boolean
 }

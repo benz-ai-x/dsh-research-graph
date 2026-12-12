@@ -16,10 +16,7 @@ import {
   type SessionMergeHostDependencies,
   type SessionMergeHostTarget,
 } from './session-merge-host.ts'
-import type {
-  SessionMergeProjection,
-  SessionMergeProjectionState,
-} from './session-merge-projection.ts'
+import type { SessionMergeProjection } from './session-merge-projection.ts'
 import { inspectHarnessSession } from './session-inspect.ts'
 
 /** Adapter policy for one bounded wait on the target Session's projection. */
@@ -62,11 +59,12 @@ export function sessionMergeDependenciesFromHarness(
     throw new RangeError('Session Merge captureTimeoutMs must be a positive safe integer')
   }
   const currentCapture = (target: SessionMergeHostTarget): SessionMergeProjection | null => {
-    const state = ctx.sessionProjections.stateOf(
+    const snapshot = ctx.sessionProjections.getProjections(
       agentOf(target).session,
-      'sessionGraphMerge',
-    ) as SessionMergeProjectionState | undefined
-    return state?.value ?? null
+      ['sessionGraphMerge'],
+    )
+    if ('error' in snapshot) throw snapshot.error
+    return snapshot.values.sessionGraphMerge ?? null
   }
 
   return {

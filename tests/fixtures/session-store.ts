@@ -1,8 +1,7 @@
 /**
- * DSH 0.2.3-alpha.4 Session fixtures: the Store plugin moved to
- * `@deepseek-ai/dsh-session-store`, and Sessions are constructed over
- * caller-owned Session data instead of the removed Store create/prepare/fork
- * overloads.
+ * Session fixtures: Sessions are constructed over caller-owned Session data,
+ * bound to the mounted Session Data service before the Store registers its
+ * kernel states.
  */
 
 import type { Context } from '@deepseek-ai/cordis'
@@ -33,14 +32,14 @@ export class InMemorySessionData extends PersistedSessionDataService {
   protected override async createData(header: SessionHeader, options: SessionDataCreateOptions): Promise<SessionData> {
     const log = checkSessionLog(header.id, header, options.seed, options.inheritedEventCount, 'snapshot')
     if (options.parentSource !== undefined) appendInheritedSeedMarker(log)
-    return new PersistedSessionData(log, this.ctx)
+    return new PersistedSessionData(log, this)
   }
 }
 
 /** Mount the Session Store and the in-memory creating data provider. */
 export async function mountSessionStore(ctx: Context): Promise<void> {
-  await ctx.plugin(SessionStore)
   await ctx.plugin(InMemorySessionData)
+  await ctx.plugin(SessionStore)
 }
 
 /** Implicit `session-<n>` identities, numbered per Context like the removed Store counter. */

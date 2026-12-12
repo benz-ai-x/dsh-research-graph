@@ -1,5 +1,5 @@
 declare module '@deepseek-ai/dsh-session/types' {
-  export type SessionOrigin = 'subagent' | 'side'
+  export type SessionOrigin = 'subagent' | 'side' | 'rewind'
   export interface SessionHeader { readonly id: SessionId; readonly cwd?: string; readonly parentSession?: SessionId; readonly isSeeded?: boolean; readonly origin?: SessionOrigin; readonly delegationDepth?: number }
   export interface SessionEvent { readonly type: string; readonly seq: number; readonly time: number; readonly data: unknown }
   const logOffsetBrand: unique symbol
