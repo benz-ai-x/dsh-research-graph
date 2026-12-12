@@ -536,7 +536,7 @@ describe('Session Graph Host integration', () => {
       }],
     })
     ctx.provide('sessionProjections', {
-      register: () => () => {},
+      register: async () => ({}),
       getProjections: () => ({ values: { sessionGraphMerge: projection }, meta: {} }),
       onChanged: () => () => {},
     })
@@ -633,7 +633,7 @@ describe('Session Graph Host integration', () => {
       }],
     })
     ctx.provide('sessionProjections', {
-      register: () => () => {},
+      register: async () => ({}),
       getProjections: (session: unknown) => ({
         values: { sessionGraphMerge: session === targetSession ? projection : null }, meta: {},
       }),
