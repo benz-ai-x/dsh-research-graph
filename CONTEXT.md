@@ -111,7 +111,7 @@ A Host Session with side origin, forked from a source Session and presented thro
 _Avoid_: Branch, Subagent Derivation, ordinary Canvas Session
 
 **Rewind Session**:
-A Host Session with rewind origin, created before a retracted message's Turn to take its source's place, normally with the source archived. It is eligible as a Canvas Session and for direct-discussion workflows, unlike Subagent Sessions and Side Conversations. Its Host source parent follows ordinary Branch visibility rules: an archived or otherwise absent parent leaves it a scope-relative Root Session. A Rewind Session can be a Historical Branch or Merge source, but its recorded Host parent prevents it from being an independent Merge target.
+A Host Session with rewind origin, created before a retracted message's Turn to take its source's place, normally with the source archived. It is eligible as a Canvas Session and for direct-discussion workflows, unlike Subagent Sessions and Side Conversations. Its Host source parent follows ordinary Branch visibility rules: a parent absent from the visible graph—archived or otherwise—leaves it a scope-relative Root Session, while a visible archived Topic reference can still form a Branch. A Rewind Session can be a Historical Branch or Merge source, but its recorded Host parent prevents it from being an independent Merge target.
 _Avoid_: Side Conversation, ordinary fork without lineage, independent Merge target
 
 **Root Session**:
