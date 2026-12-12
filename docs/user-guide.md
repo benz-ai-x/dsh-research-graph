@@ -24,8 +24,8 @@ dsh web
 ```
 
 ```sh
-# DSH 0.2.3-alpha.4 (npm `next`), Node.js `^24.22.3 || >=26.13.1`
-dsh plugin --profile web add @benz-ai-x/dsh-research-graph@0.2.3-alpha.4.1
+# DSH 0.3.0-alpha.1 (npm `next`), Node.js `^24.22.3 || >=26.13.1`
+dsh plugin --profile web add @benz-ai-x/dsh-research-graph@0.3.0-alpha.1
 dsh web
 ```
 
@@ -35,7 +35,7 @@ Open the one-time authenticated URL printed by the command; do not share its tok
 2. Select a node, read **Original**, and choose **Save as knowledge** on a completed turn.
 3. Open the saved card in **Knowledge**, inspect its sources, and choose **Continue discussion** to preview the materials for another question.
 
-Plugin **0.2.3-alpha.4.1** for DSH `0.2.3-alpha.4` is available through npm `next`; npm `latest` resolves to **0.2.2-rc.5**, the release built for DSH `0.2.2-rc.5`. The pinned commands avoid installing a release built for another DSH version. See [Install and upgrade](#install) for local archives, Desktop installation, and migration from the previous package name.
+Plugin **0.3.0-alpha.1** for DSH `0.3.0-alpha.1` is available through npm `next`; npm `latest` resolves to **0.2.2-rc.5**, the release built for DSH `0.2.2-rc.5`. The pinned commands avoid installing a release built for another DSH version. See [Install and upgrade](#install) for local archives, Desktop installation, and migration from the previous package name.
 
 ## Research workflow
 
@@ -71,8 +71,8 @@ Source discovery and tool execution come from your selected DSH environment. Res
 
 | Package release | DeepSeek Harness | Node.js | Verification |
 |---|---|---|---|
-| `@benz-ai-x/dsh-research-graph@0.2.3-alpha.4.1` | `0.2.3-alpha.4` | `^24.22.3 \|\| >=26.13.1` | Current release: Workspace "Archive all sessions" port with its Harness and real-browser acceptance, complete Harness, packed-profile runtime |
-| `@benz-ai-x/dsh-research-graph@0.2.3-alpha.4` | `0.2.3-alpha.4` | `^24.22.3 \|\| >=26.13.1` | Previous release: Session data layer and `models` catalog contracts, complete Harness, packed-profile runtime, and Workspace/Topic/Merge model browser acceptance |
+| `@benz-ai-x/dsh-research-graph@0.3.0-alpha.1` | `0.3.0-alpha.1` | `^24.22.3 \|\| >=26.13.1` | Current release: service-bound Session Data, asynchronous Projections, rewind workflows, complete Harness, packed-profile and real-browser acceptance |
+| `@benz-ai-x/dsh-research-graph@0.2.3-alpha.4.1` | `0.2.3-alpha.4` | `^24.22.3 \|\| >=26.13.1` | Previous release: Workspace "Archive all sessions" port with its Harness and real-browser acceptance, complete Harness, packed-profile runtime |
 | `@benz-ai-x/dsh-research-graph@0.2.3-alpha.3.1` | `0.2.3-alpha.3` | `^24.22.3 \|\| >=26.13.1` | Project/feedback/release links, real-interface demos, complete Harness and packed-profile acceptance |
 | `@benz-ai-x/dsh-research-graph@0.2.3-alpha.3` | `0.2.3-alpha.3` | `^24.22.3 \|\| >=26.13.1` | React 19 and Side Conversation contracts, complete Harness, packed-profile runtime, and Workspace/Topic/390px browser acceptance |
 | `@benz-ai-x/dsh-research-graph@0.2.3-alpha.2` | `0.2.3-alpha.2` | `^24.22.3 \|\| >=26.13.1` | Retires plugin-owned Session Backup/Restore, complete Harness, packed-profile and scoped real-browser acceptance |
@@ -81,7 +81,7 @@ Source discovery and tool execution come from your selected DSH environment. Res
 | `@benz-ai-x/dsh-research-graph@0.2.2-rc.3.2` | `0.2.2-rc.3` | `>=24.9.0` | Real Host/Client types, integration tests and packed-profile runtime acceptance |
 | `@benz-ai-x/dsh-research-graph@0.2.1-rc.5.2` | `0.2.1-rc.5` | `^22.19.0 \|\| >=24.0.0` | Real Host/Client types, integration tests and packed-profile runtime acceptance |
 
-Current prerelease **0.2.3-alpha.4.1** targets **DSH 0.2.3-alpha.4**. It brings the official `0.2.3-alpha.4` sidebar's Workspace **Archive all sessions** action into the vendored sidebar and changes nothing else. It keeps the alpha.4 adaptation: it follows the Host's split of `dsh-session` into a library, the `dsh-session-store` plugin, and the `dsh-session-data` layer, and reads the model catalog from the Host's `models` Remote namespace; research behavior does not change. It keeps the Host's React 19 runtime and Side Conversation semantics: Side Conversations stay out of Canvas Sessions and cannot be used as Merge sources, historical Branch sources, Discussion Search candidates, or new Topic References. Existing Topic References remain saved. Workspace Folders, membership recovery, Research Export, research records, and offline Merge recovery retain their existing boundaries, with no data migration. Every direct `@deepseek-ai/dsh-*` dependency and the exact LLM peer is pinned to DSH `0.2.3-alpha.4`; Zod stays at `4.6.6`, Node.js remains `^24.22.3 || >=26.13.1`, Schemastery stays at `~3.20.0-alpha.3`, and Cordis stays at `~4.2.0-alpha.3`. See the [contract analysis](reviews/dsh-0.2.3-alpha.4-compatibility.md), the [alpha.4 release acceptance](reviews/release-0.2.3-alpha.4.md), and the [0.2.3-alpha.4.1 release acceptance](reviews/release-0.2.3-alpha.4.1.md).
+Current prerelease **0.3.0-alpha.1** targets **DSH 0.3.0-alpha.1**. Historical Branches bind their in-memory Session Data to the current Host service, and the Merge service waits for its asynchronous Projection registration before publishing. Projection reads and cache replay use the current Host APIs. Rewind Sessions enter the existing Canvas, Workspace, Topic, Discussion Search, Historical Branch, and Merge-source workflows; an absent archived source leaves a scope-relative Root Session, while a visible archived Topic reference can still form a Branch. Subagent and Side Conversations remain excluded, and a rewind child is not an independent Merge target. Session format V4 and plugin research records require no migration; older DSH V4 validators cannot read newly created rewind headers. Every direct `@deepseek-ai/dsh-*` dependency and the exact LLM peer is pinned to DSH `0.3.0-alpha.1`; Zod stays at `4.6.6`, Node.js remains `^24.22.3 || >=26.13.1`, Schemastery moves to `~3.20.0-alpha.4`, and Cordis moves to `~4.2.0-alpha.4`. See the [contract analysis](reviews/dsh-0.3.0-alpha.1-compatibility.md) and [release acceptance](reviews/release-0.3.0-alpha.1.md).
 
 In the DSH-aligned release line, the first plugin adaptation uses the full target DSH version. Further plugin releases for the same DSH prerelease append one positive revision number: plugin `0.1.5-rc.2.1` targets DSH `0.1.5-rc.2`, followed by plugin `0.1.5-rc.2.2`. Direct DSH dependencies retain the target DSH version. The previous package is `@benz-ai-x/dsh-client-ui-session-graph`; its tags and artifacts keep that name.
 
@@ -227,16 +227,16 @@ Confirming creates an independent Session and sends the frozen preview through n
 
 ## Install
 
-The [DSH plugin manager](https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.2.3-alpha.4/apps/cli/reference/README.md#plugin-management) invokes `pnpm`, which must be on your `PATH`. Use the launcher for your matching DSH installation throughout the commands below:
+The [DSH plugin manager](https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.3.0-alpha.1/apps/cli/reference/README.md#plugin-management) invokes `pnpm`, which must be on your `PATH`. Use the launcher for your matching DSH installation throughout the commands below:
 
 - Installed CLI: use `dsh`.
-- npm launcher: replace `dsh` with `npx @deepseek-ai/dsh@0.2.3-alpha.4`.
-- Source checkout: build the `dsh-v0.2.3-alpha.4` checkout using the [upstream setup](https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.2.3-alpha.4/README.md#run-from-source), run from that checkout, and replace `dsh` with `pnpm dsh`.
+- npm launcher: replace `dsh` with `npx @deepseek-ai/dsh@0.3.0-alpha.1`.
+- Source checkout: build the `dsh-v0.3.0-alpha.1` checkout using the [upstream setup](https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.3.0-alpha.1/README.md#run-from-source), run from that checkout, and replace `dsh` with `pnpm dsh`.
 
 Install the published npm package into the `web` profile:
 
 ```sh
-dsh plugin --profile web add @benz-ai-x/dsh-research-graph@0.2.3-alpha.4.1
+dsh plugin --profile web add @benz-ai-x/dsh-research-graph@0.3.0-alpha.1
 ```
 
 Confirm that the resolved profile contains the bundle:
@@ -255,7 +255,7 @@ DSH Desktop runs the same Web application, so the same release runs when its Req
 - In the application, open the **Plugins** page, choose **Add plugin**, and enter `@benz-ai-x/dsh-research-graph@<matching version>`.
 - Or launch Desktop once to initialize its profile, fully quit it, and run `dsh plugin --profile desktop add @benz-ai-x/dsh-research-graph@<matching version>` with the command Desktop installed under **Manage dsh Command…**. Reopen Desktop to use the change.
 
-An npm-installed `dsh` cannot change the Desktop profile. When both commands exist, a bare `dsh` runs the one earlier on `PATH`, so call the Desktop command by its full path (`/usr/local/bin/dsh` on macOS). That command follows the installed Desktop release, so check the version again after updating Desktop. The Desktop procedure follows the Host's documentation; the release acceptance recorded in this repository was performed on DSH Web. See the [Desktop reference](https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.2.3-alpha.4/apps/desktop/README.md#bundled-command-runtime).
+An npm-installed `dsh` cannot change the Desktop profile. When both commands exist, a bare `dsh` runs the one earlier on `PATH`, so call the Desktop command by its full path (`/usr/local/bin/dsh` on macOS). That command follows the installed Desktop release, so check the version again after updating Desktop. The Desktop procedure follows the Host's documentation; the release acceptance recorded in this repository was performed on DSH Web. See the [Desktop reference](https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.3.0-alpha.1/apps/desktop/README.md#bundled-command-runtime).
 
 ### Upgrade from the previous package name
 
@@ -263,7 +263,7 @@ The product is now **DSH Research Graph · 研图**, and the repository is `benz
 
 ```sh
 dsh plugin --profile web remove @benz-ai-x/dsh-client-ui-session-graph
-dsh plugin --profile web add @benz-ai-x/dsh-research-graph@0.2.3-alpha.4.1
+dsh plugin --profile web add @benz-ai-x/dsh-research-graph@0.3.0-alpha.1
 dsh web
 ```
 
@@ -281,7 +281,7 @@ dsh plugin --profile web remove @benz-ai-x/dsh-research-graph
 
 Restart the target `web` profile after installation or removal. A running process does not watch its profile dependency list.
 
-Session, LLM, and browser runtime services remain owned by the selected dsh profile. The plugin declares its Typert protocol dependency explicitly, with the matching LLM as a peer dependency. The offline recovery command bundles its format catalog and libraries so it also works before the Host starts. All directly referenced `@deepseek-ai/dsh-*` packages are pinned to the target DSH version (`0.2.3-alpha.4` for plugin `0.2.3-alpha.4.1`).
+Session, LLM, and browser runtime services remain owned by the selected dsh profile. The plugin declares its Typert protocol dependency explicitly, with the matching LLM as a peer dependency. The offline recovery command bundles its format catalog and libraries so it also works before the Host starts. All directly referenced `@deepseek-ai/dsh-*` packages are pinned to the target DSH version (`0.3.0-alpha.1` for plugin `0.3.0-alpha.1`).
 
 ## Use the graph
 
@@ -365,7 +365,7 @@ See the [discussion search browser acceptance record and screenshots](reviews/pr
 <a id="enable-discussion-search"></a>
 ### Enable discussion search
 
-DSH `0.2.3-alpha.3` and `0.2.3-alpha.4` disable full-text indexing by default. If Research Graph reports **Full-text indexing is not enabled**, add this override to the active profile's `cordis.patch.yml` (for the web profile, `$DSH_HOME/profiles/web/cordis.patch.yml`):
+DSH `0.2.3-alpha.3`, `0.2.3-alpha.4`, and `0.3.0-alpha.1` disable full-text indexing by default. If Research Graph reports **Full-text indexing is not enabled**, add this override to the active profile's `cordis.patch.yml` (for the web profile, `$DSH_HOME/profiles/web/cordis.patch.yml`):
 
 ```yaml
 - id: session-query-sqlite
