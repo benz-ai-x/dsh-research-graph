@@ -47,6 +47,9 @@ export function observationOf(inspection: Pick<SessionInspection, 'meta' | 'even
     inheritedEventCount: inspection.inheritedEventCount ?? 0,
     events,
     cursor: events.at(-1)?.seq ?? -1,
+    data: {
+      readEvents: async (fromSeq = 0, toSeqExclusive = events.length) => events.slice(fromSeq, toSeqExclusive),
+    },
     retain: () => observationOf(inspection),
     [Symbol.dispose]: () => {},
   }

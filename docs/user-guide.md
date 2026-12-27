@@ -342,11 +342,13 @@ Since `0.2.1-rc.5.2` this package ships its own copy of the DSH sidebar: install
 
 Removing a Workspace deletes only its registration, not its directory or Sessions. When the same directory is added again through this package's sidebar, the Host attaches historical Sessions that resolve to that canonical directory and currently belong to no Workspace. A failed restoration can be retried; Session contents, archive state, and other Workspaces' memberships remain unchanged. The recreated Workspace has a new identity, so the removed Workspace's browser arrangement, manual member order, and folder structure are not automatically restored.
 
+Since `0.4.0-rc.1`, the Workspace row's **⋯** menu offers **Edit workspace…**, also available from the native Session panel's Environment row. It edits the Workspace name and its default environment's ordered folders. The first folder is the main directory used for new Sessions; **Add folder** opens the native directory picker, **Set as main folder** reorders a directory, and **Remove** deletes only that environment entry. Changes apply to every Session in the Workspace and take effect from their next turn; existing history and Workspace identity remain intact. Duplicate Workspace titles are allowed, so actions and arrangements continue to use the Workspace id rather than its title or directory.
+
 Inside each Workspace you can create **folders** from the Workspace row's **⋯** menu (**New folder**). Folders are virtual, single-level (**Workspace → folder → Session**), and always enabled: a Workspace without folders lists its Sessions exactly like the native sidebar, and once folders exist the tree shows folder rows (with counts) followed by a **Ungrouped** section for unassigned Sessions. Drag a Session onto a folder header to assign it, or onto the Ungrouped label to remove it; positional drag reorder stays native behavior inside the ungrouped section. Rename or delete folders from their own **⋯** menu — deleting returns members to Ungrouped and never deletes Sessions.
 
 Since `0.2.3-alpha.4.1` the Workspace row's **⋯** menu also offers **Archive all sessions**, the action the official DSH `0.2.3-alpha.4` sidebar introduced: it archives every unarchived Session of that Workspace regardless of the current list filter and reports how many were archived. The entry is disabled once every Session is archived, and nothing is archived while any of them still runs work — stop it and retry. Archived Sessions keep their folder membership; restore them one at a time under **View options → All conversations (show archived)**.
 
-Folder assignment never changes Session ownership, history, Workspace accounting, or Research Topics. Membership and folder names are Host-persisted and synchronized between clients through polling and window-focus refreshes; folder collapse choices are browser-local, and the folder containing the current Session opens itself like a native Workspace group. Search keeps its native behavior: it matches Session titles and content across the whole Host, flat and independent of folder collapse.
+Folder assignment never changes Session ownership, history, Workspace accounting, or Research Topics. Membership and folder names are Host-persisted and synchronized between clients through polling and window-focus refreshes; folder collapse choices are browser-local, and the folder containing the current Session opens itself like a native Workspace group. Search keeps its native behavior: it matches Session titles and content across the whole Host, flat and independent of folder collapse. Results stream in batches, and a visible notice reports incomplete indexing while history is still being covered.
 
 ## Search discussion history
 
@@ -365,7 +367,7 @@ See the [discussion search browser acceptance record and screenshots](reviews/pr
 <a id="enable-discussion-search"></a>
 ### Enable discussion search
 
-DSH `0.2.3-alpha.3`, `0.2.3-alpha.4`, and `0.3.0-alpha.1` disable full-text indexing by default. If Research Graph reports **Full-text indexing is not enabled**, add this override to the active profile's `cordis.patch.yml` (for the web profile, `$DSH_HOME/profiles/web/cordis.patch.yml`):
+DSH `0.2.3-alpha.3`, `0.2.3-alpha.4`, `0.3.0-alpha.1`, and `0.4.0-rc.1` disable full-text indexing by default. If Research Graph reports **Full-text indexing is not enabled**, add this override to the active profile's `cordis.patch.yml` (for the web profile, `$DSH_HOME/profiles/web/cordis.patch.yml`):
 
 ```yaml
 - id: session-query-sqlite

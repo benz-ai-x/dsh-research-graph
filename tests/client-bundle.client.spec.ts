@@ -134,7 +134,7 @@ describe('tsdown client artifact', () => {
     const { handoff, plugin } = await loadArtifact()
     expect(handoff.id).toBe(PLUGIN_ID)
     expect(plugin.apply).toBeTypeOf('function')
-    expect(plugin.inject).toEqual(['slots', 'sessions', 'workspaces', 'locale', 'remote', 'remote.session', 'uiSession.sessionStatus'])
+    expect(plugin.inject).toEqual(['slots', 'sessions', 'workspaces', 'locale', 'remote', 'remote:session', 'uiSession:sessionStatus'])
   })
 
   it('registers and disposes the Graph view through the dsh Client services', async () => {
@@ -279,6 +279,7 @@ describe('tsdown client artifact', () => {
           getSnapshot: () => ({
             items: [{
               workspaceId: 'workspace-1',
+              defaultEnvironmentId: 'workspace-1-environment',
               path: '/workspace',
               title: 'Workspace',
               sessionIds: ['source-a', 'source-b'],
@@ -313,13 +314,13 @@ describe('tsdown client artifact', () => {
     expect(mountRemote).toHaveBeenCalledOnce()
     expect(injectedServices).toEqual([[
       'slots', 'sessions', 'workspaces', 'uiWorkspace', 'locale',
-      'remote.session',
+      'remote:session',
       // DSH 0.2.3-alpha.4: the deployment model catalog moved to the `models` namespace.
-      'remote.models',
-      'remote.sessionGraphDigest', 'remote.sessionGraphTitle', 'remote.sessionGraphMerge', 'remote.sessionGraphHistory',
-      'remote.sessionGraphSearch', 'remote.sessionGraphTopics', 'remote.sessionGraphFolders', 'remote.sessionGraphWorkspaces',
-      'remote.sessionGraphKnowledge', 'remote.sessionGraphReuse', 'remote.sessionGraphBranch',
-      'remote.sessionGraphBranchOrigin',
+      'remote:models',
+      'remote:sessionGraphDigest', 'remote:sessionGraphTitle', 'remote:sessionGraphMerge', 'remote:sessionGraphHistory',
+      'remote:sessionGraphSearch', 'remote:sessionGraphTopics', 'remote:sessionGraphFolders', 'remote:sessionGraphWorkspaces',
+      'remote:sessionGraphKnowledge', 'remote:sessionGraphReuse', 'remote:sessionGraphBranch',
+      'remote:sessionGraphBranchOrigin',
     ]])
     // The vendored sidebar/workspace halves mount through ctx.plugin and are
     // exercised by the Harness suite; this face sees the Graph view.

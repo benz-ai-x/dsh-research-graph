@@ -1,7 +1,7 @@
 /** Plugin-owned LLM message source kind, merged into the Host's MessageSourceMap. */
-import type { ContextFormed } from '@deepseek-ai/dsh-llm'
+import type { ContextFormed } from '@deepseek-ai/dsh-llm/types'
 
-declare module '@deepseek-ai/dsh-llm' {
+declare module '@deepseek-ai/dsh-llm/types' {
   interface MessageSourceMap {
     'dsh-session-graph': { kind: 'dsh-session-graph' } & ContextFormed
   }

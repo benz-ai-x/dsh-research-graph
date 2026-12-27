@@ -16,7 +16,7 @@ import { ownerPeer } from './fixtures/owner-peer.ts'
 import { inspectSession, observationOf, writeColdHistory } from './fixtures/sessions.ts'
 import { createSession, mountSessionStore, prepareSession } from './fixtures/session-store.ts'
 
-declare module '@deepseek-ai/dsh-llm' {
+declare module '@deepseek-ai/dsh-llm/types' {
   interface MessageSourceMap {
     fixture: { kind: 'fixture' }
   }
@@ -40,11 +40,16 @@ async function searchHost(openAt: 'first-search' | 'never' = 'first-search') {
   await ctx.plugin(TypertRegistry)
   await ctx.plugin(SqliteSessionQueryEngine, { path: ':memory:', openAt })
   const workspaces = [
-    { id: 'a', title: 'Research A', path: '/a', sessionIds: [] as string[] },
-    { id: 'b', title: 'Research B', path: '/b', sessionIds: [] as string[] },
+    { id: 'a', title: 'Research A', defaultEnvironmentId: 'environment-a', sessionIds: [] as string[] },
+    { id: 'b', title: 'Research B', defaultEnvironmentId: 'environment-b', sessionIds: [] as string[] },
   ]
+  const workspaceDirectories: Record<string, string> = { 'environment-a': '/a', 'environment-b': '/b' }
   const archivedSessionIds: string[] = []
-  ctx.provide('workspaceRegistry', { list: () => workspaces, archivedSessionIds })
+  ctx.provide('workspaceRegistry', {
+    list: () => workspaces,
+    archivedSessionIds,
+    environments: { mainDirectory: (id: string) => workspaceDirectories[id]! },
+  })
   ctx.provide('llm', { stream: vi.fn(() => { throw new Error('Search must not call a model') }) })
   // DSH 0.2.2 Session list summaries read the Agent registry on creation.
   ctx.provide('agents', { get: () => undefined })
@@ -53,7 +58,7 @@ async function searchHost(openAt: 'first-search' | 'never' = 'first-search') {
   })
   await ctx.plugin({ apply, inject })
   await ctx.plugin(TypertGatewayService)
-  return { ctx, workspaces, archivedSessionIds }
+  return { ctx, workspaces, workspaceDirectories, archivedSessionIds }
 }
 
 function addTurn(session: Session, turn: number, prompt: string, answer = 'Recorded conclusion.'): void {
@@ -113,6 +118,18 @@ describe('Discussion Search public Host interface', () => {
       namespace: 'sessionGraphSearch', method: 'search', args: { request }, signal: new AbortController().signal,
     })
     expect(result.hits[0]).toMatchObject({ title: source.id, workspace: { id: 'a', title: '/a' } })
+  })
+
+  it('keeps formal Workspace ownership when a same-directory fallback supplies scope eligibility', async () => {
+    const { ctx, workspaces, workspaceDirectories } = await searchHost()
+    workspaceDirectories['environment-b'] = '/a'
+    const source = await createSession(ctx, undefined, { meta: { cwd: '/a' } })
+    workspaces[1]!.sessionIds.push(source.id)
+    addTurn(source, 1, 'An indexed needle.')
+
+    const result = await ctx.get('sessionGraphSearch').search(request, new AbortController().signal)
+
+    expect(result.hits).toMatchObject([{ sessionId: source.id, workspace: { id: 'b', title: 'Research B' } }])
   })
 
   it('finds the latest completed direct phrase and excludes indexed tool and injected text', async () => {

@@ -221,6 +221,7 @@ declare module '@deepseek-ai/dsh-api-remotes/client' {}
 declare module '@deepseek-ai/dsh-api-workspace-controller/client' {
   export interface WorkspaceView {
     readonly workspaceId: string
+    readonly defaultEnvironmentId: string
     readonly path: string
     readonly title: string
     readonly sessionIds: readonly import('@deepseek-ai/dsh-session/types').SessionId[]
@@ -300,6 +301,7 @@ declare module '@deepseek-ai/dsh-client-ui-primitives' {
 
   export function Button(props: {
     readonly variant?: 'primary' | 'outline' | 'ghost'
+    readonly size?: 'sm'
     readonly className?: string | undefined
     readonly disabled?: boolean | undefined
     readonly onClick?: () => void | undefined
@@ -310,6 +312,7 @@ declare module '@deepseek-ai/dsh-client-ui-primitives' {
     readonly open: boolean
     readonly onClose: () => void
     readonly closeLabel?: string
+    readonly className?: string | undefined
     readonly title?: import('react').ReactNode
     readonly description?: import('react').ReactNode
     readonly footer?: import('react').ReactNode
@@ -489,7 +492,32 @@ declare module '@deepseek-ai/dsh-api-session-controller/client' {
     release(): void
   }
   export type SessionTarget = string | SubagentAddress
-  export interface SessionSearchResultItem { readonly sessionId: SessionId; readonly snippet: string }
+  export type SessionSearchField = 'title' | 'prompt' | 'response' | 'thinking' | 'tool-call' | 'tool-result'
+  export interface SessionSearchHighlightSpan { readonly start: number; readonly end: number }
+  export interface SessionSearchItem {
+    readonly sessionId: SessionId
+    readonly title?: string
+    readonly field: SessionSearchField
+    readonly snippet: string
+    readonly highlights: readonly SessionSearchHighlightSpan[]
+  }
+  export type SessionSearchArchived = 'exclude' | 'include' | 'only'
+  export interface SessionSearchStreamRequest {
+    readonly query: string
+    readonly archived?: SessionSearchArchived
+    readonly expanded?: boolean
+    readonly seen?: readonly SessionId[]
+    readonly continuation?: boolean
+  }
+  export type SessionSearchFrame =
+    | { readonly type: 'matches'; readonly items: readonly SessionSearchItem[] }
+    | {
+      readonly type: 'done'
+      readonly hasMore: boolean
+      readonly available: boolean
+      readonly complete: boolean
+      readonly progress?: { readonly state: 'indexing' | 'settled' | 'failed' }
+    }
   export interface SessionRetainInfo { readonly sources: Readonly<Record<string, number>> }
   interface SessionRpcError { readonly code: string; readonly message: string; readonly details?: unknown }
   export class SessionForkError extends Error { readonly rpcError: SessionRpcError }
@@ -497,7 +525,7 @@ declare module '@deepseek-ai/dsh-api-session-controller/client' {
   export interface ISessions {
     readonly list: ObservableSnapshot<SessionListState>
     retain(target: SessionTarget, options: SessionRetainOptions): SessionReference
-    using<T>(target: SessionTarget, options: SessionRetainOptions, operation: (reference: SessionReference) => T | Promise<T>): Promise<RemoteResult<T>>
+    using<T>(target: SessionTarget, options: SessionRetainOptions, operation: (reference: SessionReference) => T | Promise<T>): Promise<T>
     readonly searchResultLimit: number
     create(opts?: {
       readonly workspaceId?: string | undefined
@@ -507,10 +535,10 @@ declare module '@deepseek-ai/dsh-api-session-controller/client' {
     }): Promise<SessionId>
     subagentAddress(id: SessionId): SubagentAddress | undefined
     refreshProjections(sessionId: SessionId): Promise<void>
-    search(query: string, signal: AbortSignal): Promise<RemoteResult<{ readonly items: readonly SessionSearchResultItem[]; readonly hasMore: boolean }>>
+    searchStream(request: SessionSearchStreamRequest, signal: AbortSignal): AsyncIterable<SessionSearchFrame>
     fork(opts: {
       readonly sessionId: SessionId
-      readonly throughSeq?: number
+      readonly atSeq?: number
       readonly increaseTitle?: boolean
       readonly onCreated?: (childId: SessionId) => void
       readonly allowMigration?: boolean
@@ -538,10 +566,24 @@ declare module '@deepseek-ai/dsh-api-workspace-controller/client' {
   }
   export type WorkspaceRpcError = WorkspaceSessionActiveFailure | WorkspaceSessionsActiveFailure
   export class WorkspaceArchiveError extends Error { readonly rpcError: WorkspaceRpcError }
+  export class WorkspaceCommandError extends Error {
+    readonly rpcError: { readonly code: string; readonly message: string; readonly details?: unknown }
+  }
+  export interface EnvironmentResource { readonly kind: 'dir'; readonly path: string }
+  export interface EnvironmentView {
+    readonly environmentId: string
+    readonly resources: readonly EnvironmentResource[]
+    readonly createdAt: string
+    readonly updatedAt: string
+  }
   export interface IWorkspaces {
     readonly list: ObservableSnapshot<WorkspaceSnapshot>
+    readonly environments: ObservableSnapshot<readonly EnvironmentView[]>
+    readonly unavailableDirectories: ObservableSnapshot<ReadonlySet<string>>
+    updateEnvironment(environmentId: string, resources: readonly EnvironmentResource[]): Promise<EnvironmentView>
+    checkResources(resources: readonly EnvironmentResource[]): Promise<boolean>
     create(input: { readonly path: string }): Promise<WorkspaceView>
-    rename(workspaceId: WorkspaceId, title: string): Promise<void>
+    rename(workspaceId: WorkspaceId, title: string): Promise<WorkspaceView>
     delete(workspaceId: WorkspaceId): Promise<void>
     insertBefore(workspaceId: WorkspaceId, beforeWorkspaceId?: WorkspaceId): Promise<void>
     pinSession(sessionId: SessionId): Promise<void>

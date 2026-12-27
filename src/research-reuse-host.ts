@@ -44,13 +44,14 @@ export class ResearchReuseService extends TypertRemoteService {
       }
       const workspace = this.ctx.workspaceRegistry.list().find(item => String(item.id) === command.workspaceId)
       if (workspace === undefined) throw new Error('Choose an available target Workspace')
+      const cwd = this.ctx.workspaceRegistry.environments.mainDirectory(workspace.defaultEnvironmentId)
       const materials = await freezeResearchMaterials(this.ctx, command.materials, combined)
       const promptText = researchReusePrompt(materials, command.question)
       if (containsSessionReferenceUri(promptText)) throw new Error('Selected text contains a Harness Session reference. Edit or remove that material before sending')
       if (promptText.length > RESEARCH_MATERIAL_BUDGET) throw new Error(`Selected material exceeds the ${RESEARCH_MATERIAL_BUDGET} character budget; reduce it and preview again`)
       const record: ResearchReuseRecord = {
         operationId: command.operationId, requestHash, requestId: randomUUID(), targetSessionId: `session-${randomUUID()}`,
-        targetCreated: false, stage: 'prepared', workspace: { id: String(workspace.id), title: workspace.title, cwd: workspace.path },
+        targetCreated: false, stage: 'prepared', workspace: { id: String(workspace.id), title: workspace.title, cwd },
         createdAt: Date.now(), question: command.question, materials, promptText, budgetChars: RESEARCH_MATERIAL_BUDGET,
       }
       combined.throwIfAborted()
@@ -102,7 +103,9 @@ export class ResearchReuseService extends TypertRemoteService {
       if (record.stage === 'accepted') return record
       try {
         const workspace = this.ctx.workspaceRegistry.list().find(item => String(item.id) === record!.workspace.id)
-        if (workspace === undefined || workspace.path !== record.workspace.cwd) throw new Error('Target Workspace changed; choose it and preview again')
+        if (workspace === undefined || this.ctx.workspaceRegistry.environments.mainDirectory(workspace.defaultEnvironmentId) !== record.workspace.cwd) {
+          throw new Error('Target Workspace changed; choose it and preview again')
+        }
         if (record.stage === 'prepared') {
           const target = await this.ctx.sessionController.create({ workspaceId: record.workspace.id as WorkspaceId, sessionId: record.targetSessionId as SessionId })
           if (target.sessionId !== record.targetSessionId) throw new Error('Harness returned a different target Session')
@@ -135,7 +138,7 @@ export class ResearchReuseService extends TypertRemoteService {
     try {
       // An empty history cut verifies existence without starting an Agent or
       // returning source text. Its public error codes survive module copies.
-      await this.ctx.sessionController.page({ address: { kind: 'session', sessionId: record.targetSessionId as SessionId },
+      await this.ctx.sessionController.events({ address: { kind: 'session', sessionId: record.targetSessionId as SessionId },
         throughSeq: -1 }, signal ?? new AbortController().signal)
     } catch (error) {
       if (typeof error === 'object' && error !== null && 'code' in error && error.code === 'session/not-found') return record

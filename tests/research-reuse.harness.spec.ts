@@ -15,7 +15,7 @@ const cleanups: (() => Promise<void>)[] = []
 afterEach(async () => { for (const dispose of cleanups.splice(0).reverse()) await dispose() })
 
 describe('Research material reuse public Host workflow', () => {
-  it('recovers a created target from a stale journal during a storage outage and after restart', async () => {
+  it('recovers a created target with empty event history from a stale journal during a storage outage and after restart', async () => {
     const root = await mkdtemp(join(tmpdir(), 'session-graph-reuse-storage-'))
     cleanups.push(() => rm(root, { recursive: true, force: true }))
     let host = await topicHost(root, cleanups)
@@ -41,7 +41,9 @@ describe('Research material reuse public Host workflow', () => {
     await writeFile(join(root, 'data'), 'storage temporarily unavailable')
     try {
       await expect(host.ctx.sessionGraphReuse.submit(request, signal)).rejects.toThrow()
-      expect((await inspectSession(host.ctx, record.targetSessionId as SessionId)).meta.cwd).toBe('/b')
+      const persisted = await inspectSession(host.ctx, record.targetSessionId as SessionId)
+      expect(persisted.meta.cwd).toBe('/b')
+      expect(persisted.events).toEqual([])
       expect(prompt).not.toHaveBeenCalled()
       const recovered = await host.ctx.sessionGraphReuse.read(request, signal)
       expect(recovered).toMatchObject({ ...record, targetCreated: true })
@@ -76,7 +78,7 @@ describe('Research material reuse public Host workflow', () => {
     const request = { operationId: record.operationId }
     expect(await ctx.sessionGraphReuse.read(request, signal)).toEqual(record)
     vi.spyOn(ctx.sessionController, 'create').mockRejectedValue(new Error('Create response unavailable'))
-    const inspection = vi.spyOn(ctx.sessionController, 'page').mockRejectedValue(new Error('Session storage unavailable'))
+    const inspection = vi.spyOn(ctx.sessionController, 'events').mockRejectedValue(new Error('Session storage unavailable'))
     await expect(ctx.sessionGraphReuse.submit(request, signal)).rejects.toThrow('Session storage unavailable')
     await expect(ctx.sessionGraphReuse.read(request, signal)).rejects.toThrow('Session storage unavailable')
     inspection.mockRestore()

@@ -125,6 +125,28 @@ describe('Workspace Membership public Host interface', () => {
     expect(accounted).not.toContain('session-no-cwd')
   })
 
+  it('restores only unaccounted Sessions when two Workspaces share a canonical directory', async () => {
+    const root = await realpath(await mkdtemp(join(tmpdir(), 'workspace-membership-')))
+    cleanups.push(() => rm(root, { recursive: true, force: true }))
+    const directory = join(root, 'project')
+    const secondDirectory = join(root, 'second')
+    await Promise.all([mkdir(directory), mkdir(secondDirectory)])
+    const host = await workspaceHost(root)
+    const owned = await createSession(host.ctx, SessionId('session-owned'), { meta: { cwd: directory, createdAt: 1 } })
+    const loose = await createSession(host.ctx, SessionId('session-loose'), { meta: { cwd: directory, createdAt: 2 } })
+    const first = await host.ctx.workspaceRegistry.create(directory)
+    const second = await host.ctx.workspaceRegistry.create(secondDirectory)
+    await host.ctx.workspaceRegistry.environments.setResources(second.defaultEnvironmentId, [{ kind: 'dir', path: directory }])
+    await second.attachSession(owned.id)
+
+    await expect(host.invoke('restore', { workspaceId: first.id })).resolves.toEqual({ sessionIds: [loose.id] })
+    expect(first.sessionIds).toEqual([loose.id])
+    expect(second.sessionIds).toEqual([owned.id])
+    await expect(host.invoke('restore', { workspaceId: second.id })).resolves.toEqual({ sessionIds: [owned.id] })
+    expect(first.sessionIds).toEqual([loose.id])
+    expect(second.sessionIds).toEqual([owned.id])
+  })
+
   it('reports an interrupted restore and idempotently resumes it after the failure', async () => {
     const root = await realpath(await mkdtemp(join(tmpdir(), 'workspace-membership-')))
     cleanups.push(() => rm(root, { recursive: true, force: true }))

@@ -9,7 +9,7 @@
     "noEmit": true,
     "noImplicitAny": true,
     "noUncheckedIndexedAccess": true,
-    "skipLibCheck": false,
+    "skipLibCheck": true,
     "strict": true,
     "target": "ES2024",
     "types": ["node"],

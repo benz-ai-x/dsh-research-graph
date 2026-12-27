@@ -1,126 +1,23 @@
 // @vitest-environment jsdom
 /**
- * Workspace-wide "archive all sessions" on the real framework stack: the
- * navigation service forwards to the Workspace Controller and clears the
- * selection only when the archive includes it, the browser action reports the
- * outcome through the Workspace notice and announces the archived Sessions,
- * and the three new notices carry the shipped Chinese copy.
+ * Workspace client integration on the real framework stack: Workspace-wide
+ * archive behavior and notices, exact navigation boundaries, and blank-session
+ * realignment through the shared Workspace client fixture.
  */
-import { Context } from '@deepseek-ai/cordis'
-import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
-import type { SessionListState, SessionSummary } from '@deepseek-ai/dsh-api-session-controller/client'
-import type { WorkspaceSnapshot, WorkspaceView } from '@deepseek-ai/dsh-api-workspace-controller/client'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
 import { RemoteError } from '@deepseek-ai/dsh-typert-protocol'
-import { SlotRegistry } from '@deepseek-ai/dsh-client-ui-renderer/client'
-import type { StoredEntry } from '@deepseek-ai/dsh-client-ui-slots/client'
-import { apply as localeApply, inject as localeInject } from '@deepseek-ai/dsh-client-locale/client'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { apply } from '../src/client/workspace/index.ts'
-import type { RowToastInjected, WorkspaceBrowserInjected, WorkspaceViewStoreHandle } from '../src/client/workspace/contract/slots.ts'
+import type {
+  EditProjectDialogInjected, RowToastInjected, WorkspaceBrowserInjected, WorkspaceViewStoreHandle,
+} from '../src/client/workspace/contract/slots.ts'
 import type { ArchiveToastInjected, ToastDisplayInjected } from '../src/client/workspace/contract/toast.ts'
-import { zh } from '../src/client/workspace/locales.ts'
+import {
+  faceOf, mountedWorkspaceClient as mounted, notice, sid, translate, wid,
+} from './fixtures/workspace-client.ts'
 
-const sid = (id: string): SessionId => id as SessionId
-const wid = (id: string): WorkspaceView['workspaceId'] => id as WorkspaceView['workspaceId']
-
-function session(value: string): SessionSummary {
-  return {
-    id: sid(value), displayTitle: `Session ${value}`, running: false, blank: false, updatedAt: 1_000, cwd: '/w',
-  }
-}
-
-// The list stays `pending`: the service's initial Session restoration creates through the
-// Host and has no place in these cases.
-function listState(byId: Record<string, SessionSummary>): SessionListState {
-  return { ids: Object.keys(byId), byId, current: undefined, phase: 'pending', projectionsBySession: {} }
-}
-
-function workspacesState(items: readonly WorkspaceView[]): WorkspaceSnapshot {
-  return { items, archivedSessionIds: [], state: 'idle', phase: 'ready', error: null }
-}
-
-function translate(key: string, params: Record<string, unknown> = {}): string {
-  const text = (zh as Record<string, string>)[key] ?? key
-  return Object.entries(params).reduce((out, [name, value]) => out.replaceAll(`{${name}}`, String(value)), text)
-}
-
-/** Let the injected callbacks' Host-call chains settle: one macrotask drains every pending microtask. */
-const settled = (): Promise<void> => new Promise((resolve) => { setTimeout(resolve, 0) })
-
-interface Bench {
-  readonly ctx: Context
-  readonly slots: SlotRegistry
-  readonly archiveAllSessions: ReturnType<typeof vi.fn<() => Promise<readonly SessionId[]>>>
-  readonly selectPanel: ReturnType<typeof vi.fn>
-  readonly releases: ReturnType<typeof vi.fn>[]
-}
-
-async function bench(): Promise<Bench> {
-  const ctx = new Context()
-  const slots = new SlotRegistry(ctx)
-  const releases: ReturnType<typeof vi.fn>[] = []
-  const retain = vi.fn((target: string) => {
-    const release = vi.fn()
-    releases.push(release)
-    return { sessionId: target, binding: {}, ready: Promise.resolve({}), release }
-  })
-  const selectPanel = vi.fn()
-  const archiveAllSessions = vi.fn<() => Promise<readonly SessionId[]>>(async () => [])
-  ctx.provide('sessions', {
-    list: createSnapshotStore(listState({ current: session('current') })), retain, subagentAddress: () => undefined,
-  })
-  ctx.provide('workspaces', {
-    list: createSnapshotStore(workspacesState([{
-      workspaceId: wid('alpha'), path: '/projects/alpha', title: 'alpha', sessionIds: [sid('current'), sid('other')],
-      createdAt: '2026-01-01T00:00:00Z', updatedAt: '2026-01-01T00:00:00Z',
-    }])),
-    archiveAllSessions,
-  } as never)
-  ctx.provide('remote', { $host: { home: undefined, isLoopback: true } } as never)
-  ctx.provide('remote.directoryPicker', {})
-  ctx.provide('layout', {
-    beginNavigation: () => new AbortController().signal,
-    selectPanel,
-    toggleSidebar: () => {},
-    panelInfo: createSnapshotStore({ activePanelId: null }),
-  } as never)
-  ctx.provide('shortcuts', { register: () => () => {}, catalog: createSnapshotStore([]) } as never)
-  ctx.provide('remoteAccess', { source: () => true } as never)
-  ctx.provide('remote.sessionGraphFolders', { list: async () => ({ ok: true, value: [] }) } as never)
-  ctx.provide('remote.sessionGraphWorkspaces', { restore: async () => ({ ok: true, value: { sessionIds: [] } }) } as never)
-  ctx.provide('configForms', { get: () => undefined } as never)
-  await ctx.plugin({ inject: [...localeInject], apply: localeApply })
-  return { ctx, slots, archiveAllSessions, selectPanel, releases }
-}
-
-/** The vendored workspace apply with the two holes its injected registrations wait for. */
-async function mounted(): Promise<Bench> {
-  const b = await bench()
-  b.slots.register({ name: 'root', children: {
-    'sidebar.workspaces': { kind: 'single', scope: 'root' },
-    'shell.overlay': { kind: 'list', scope: 'root' },
-  } } as never, () => null)
-  apply(b.ctx)
-  await settled()
-  return b
-}
-
-/** An entry's injected face; the shipped factories ignore the positional store actions. */
-function faceOf(registration: StoredEntry | undefined): unknown {
-  if (registration === undefined || registration.inject === undefined) throw new Error('no injectable registration')
-  return (registration.inject as () => unknown)()
-}
-
-function overlay(b: Bench, id: string): StoredEntry | undefined {
-  return b.slots.entries('shell.overlay').find(candidate => candidate.options.id === id)
-}
-
-function notice(b: Bench, key: string): StoredEntry | undefined {
-  return b.slots.entries('workspace.toast').find(candidate => candidate.options.key === key)
-}
-
-afterEach(() => { vi.restoreAllMocks() })
+afterEach(() => {
+  localStorage.clear()
+  vi.restoreAllMocks()
+})
 
 describe('Workspace archive all sessions', () => {
   it("forwards to the Workspace Controller and clears the selection only when the archive includes it", async () => {
@@ -152,7 +49,7 @@ describe('Workspace archive all sessions', () => {
   it("archives a Workspace's Sessions from the browser action and reports the outcome", async () => {
     const b = await mounted()
     const browser = faceOf(b.slots.entries('sidebar.workspaces')[0]) as WorkspaceBrowserInjected
-    const toast = faceOf(overlay(b, 'workspace.row-toast')) as RowToastInjected
+    const toast = faceOf(b.slots.entries('shell.overlay').find(candidate => candidate.options.id === 'workspace.row-toast')) as RowToastInjected
     const archiveAll = vi.spyOn(b.ctx.uiWorkspace, 'archiveAllSessions').mockResolvedValue([sid('one'), sid('two')])
     const announced = vi.fn()
     b.ctx.on('workspace/sessions-archived', announced)
@@ -241,6 +138,62 @@ describe('Workspace archive all sessions', () => {
     filter.onClick()
     expect(dismiss).toHaveBeenCalledTimes(2)
     await vi.waitFor(() => { expect(view.getSnapshot().archivedFilter).toBe('show') })
+    await b.ctx.fiber.dispose()
+  })
+})
+
+describe('Workspace navigation', () => {
+  it('forwards an exact fork boundary through atSeq', async () => {
+    const b = await mounted()
+    await expect(b.ctx.uiWorkspace.forkSession(sid('current'), undefined, { atSeq: 42, allowMigration: false }))
+      .resolves.toBe('forked')
+    expect(b.forkSession).toHaveBeenCalledWith({
+      sessionId: 'current', increaseTitle: true, allowMigration: false, atSeq: 42,
+    })
+    await b.ctx.fiber.dispose()
+  })
+
+  it('uses environment resources before Workspace.path for blank creation', async () => {
+    const b = await mounted({ blankCwds: ['/projects/alpha', '/new-main'] })
+    b.environments.set([])
+    await b.ctx.uiWorkspace.connectWorkspace(wid('alpha'))
+    expect(b.createSession).toHaveBeenLastCalledWith({ workspaceId: 'alpha', sessionId: 'blank-0' })
+
+    b.environments.set([{
+      environmentId: 'alpha-environment' as never,
+      resources: [{ kind: 'dir', path: '/new-main' }, { kind: 'dir', path: '/projects/alpha' }],
+      createdAt: '', updatedAt: '',
+    }])
+    await b.ctx.uiWorkspace.connectWorkspace(wid('alpha'))
+    expect(b.createSession).toHaveBeenLastCalledWith({ workspaceId: 'alpha', sessionId: 'blank-1' })
+    await b.ctx.fiber.dispose()
+  })
+
+  it('does not restore a saved blank created outside the current environment main folder', async () => {
+    localStorage.setItem('dsh.sessions.current', JSON.stringify({ sessionId: 'blank-0' }))
+    const b = await mounted({ blankCwds: ['/projects/alpha'], mainFolder: '/new-main', ready: true })
+    expect(b.createSession).toHaveBeenCalledWith({ workspaceId: 'alpha' })
+    expect(b.createSession).not.toHaveBeenCalledWith({ workspaceId: 'alpha', sessionId: 'blank-0' })
+    await b.ctx.fiber.dispose()
+  })
+
+  it('realigns the current blank after an environment update lands before the Workspace row', async () => {
+    const b = await mounted({ blankCwds: ['/projects/alpha', '/new-main'] })
+    b.ctx.uiWorkspace.openSession(sid('blank-0'))
+    b.environments.set([{
+      environmentId: 'alpha-environment' as never,
+      resources: [{ kind: 'dir', path: '/new-main' }, { kind: 'dir', path: '/projects/alpha' }],
+      createdAt: '', updatedAt: '',
+    }])
+    const edit = faceOf(b.slots.entries('shell.overlay').find(candidate => candidate.options.id === 'workspace.edit-project')) as EditProjectDialogInjected
+    await edit.saveProject(
+      { workspaceId: wid('alpha'), defaultEnvironmentId: 'alpha-environment' as never },
+      { resources: [{ kind: 'dir', path: '/new-main' }, { kind: 'dir', path: '/projects/alpha' }] },
+    )
+    await vi.waitFor(() => {
+      expect(b.createSession).toHaveBeenCalledWith({ workspaceId: 'alpha', sessionId: 'blank-1' })
+    })
+    expect(b.renameWorkspace).not.toHaveBeenCalled()
     await b.ctx.fiber.dispose()
   })
 })

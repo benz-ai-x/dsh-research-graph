@@ -4,13 +4,13 @@
  * - WorkspaceBrowser fills the sidebar shell's `sidebar.workspaces` hole —
  *   the whole browsing region (section header, search, grouped/flat session
  *   list, workspace dialogs). It registers this package's viewing store and
- *   consumes the shell's two-fact owner share (wide / expandSidebar).
+ *   consumes the shell's owner share (wide / collapsed / expandSidebar).
  * - WorkspacePicker fills the conversation empty-state hole (menu + error
  *   dialog shared with the browser).
  * - The `workspace.picker` Factory renders the same picker for other
  *   plugins' surfaces (see `SlotFactoryMap` below).
  *
- * Each of the three declares a **directory-flow hole** (`single` kind): the
+ * Each of the four directory-flow surfaces declares a **directory-flow hole** (`single` kind): the
  * slot a composed picker package's client half fills with its
  * picking interaction — a renderless native-chooser driver or an in-app
  * browsing dialog. ui-workspace owns the trigger (the "Add workspace…"
@@ -20,7 +20,7 @@
  * including creating a new directory to hand back. That occupant-owned
  * creation is why adding a workspace has a single route: an unoccupied hole
  * leaves the surface with no add affordance at all.
- * Three holes exist because the menu surfaces are independent declarations
+ * Four holes exist because the menu surfaces are independent declarations
  * and a hole has exactly one declaring entry or Factory — they carry the same owner
  * contract and the same occupant.
  *
@@ -50,9 +50,11 @@ import type {
 // the sidebar SlotMap merges come from `../../sidebar/contract/slots.ts`.
 import type { EmptyWorkspaceOwnerProps } from '@deepseek-ai/dsh-client-ui-conversation/client'
 import type {} from '@deepseek-ai/dsh-client-ui-layout/client'
-import type { SessionSearchResultItem } from '@deepseek-ai/dsh-api-session-controller/client'
+import type { SessionSearchFrame, SessionSearchStreamRequest } from '@deepseek-ai/dsh-api-session-controller/client'
 import type { RemoteHostFacts } from '@deepseek-ai/dsh-api-remotes/client'
-import type { SessionActivity, WorkspaceId, WorkspaceView } from '@deepseek-ai/dsh-api-workspace-controller/client'
+import type {
+  EnvironmentResource, EnvironmentView, SessionActivity, WorkspaceId, WorkspaceView,
+} from '@deepseek-ai/dsh-api-workspace-controller/client'
 import type { SessionId } from '@deepseek-ai/dsh-session/types'
 import type { ShortcutCatalogEntry } from '@deepseek-ai/dsh-client-shortcuts/client'
 // Local delta vs upstream: package-owned Workspace-folder read/write types.
@@ -127,6 +129,8 @@ declare module '@deepseek-ai/dsh-client-ui-slots' {
     'sidebar.workspaces.directoryFlow': { kind: 'single'; scope: 'root'; owner: DirectoryFlowOwnerProps }
     /** Directory-flow hole under every `workspace.picker` Factory occurrence. */
     'workspace.picker.directoryFlow': { kind: 'single'; scope: 'root'; owner: DirectoryFlowOwnerProps }
+    /** Directory-flow hole under the Edit workspace dialog's Add folder action. */
+    'workspace.dialogs.directoryFlow': { kind: 'single'; scope: 'root'; owner: DirectoryFlowOwnerProps }
     /**
      * Leading decoration of one Session row, in the 16px cell before the title
      * that the row's own state dot otherwise occupies. A higher-priority state
@@ -209,11 +213,12 @@ declare module '@deepseek-ai/dsh-client-ui-slots' {
   }
 }
 
-/** The three directory-flow holes; a flow package's client half registers its one component into each. */
+/** The four directory-flow holes; a flow package's client half registers its one component into each. */
 export type DirectoryFlowSlotName =
   | 'conversation.hero.workspace.directoryFlow'
   | 'sidebar.workspaces.directoryFlow'
   | 'workspace.picker.directoryFlow'
+  | 'workspace.dialogs.directoryFlow'
 
 /**
  * Directory-picking share every trigger surface consumes. Occupancy rides the
@@ -269,21 +274,22 @@ export type WorkspaceBrowserInjected = {
   /** Open a real Session. */
   open: (sessionId: SessionId) => void
   /**
-   * Search current visible conversation messages. The Host fixes the result
-   * bound; `hasMore` means the query needs narrowing.
+   * Stream ranked Host content-search hits for one query: `matches` batches arrive best first,
+   * then one `done` frame. The Host fixes the result bound; `hasMore` means the query needs
+   * narrowing. Aborting `signal` ends the stream; a failure rejects iteration.
    */
   searchSessions: (
-    query: string,
+    request: SessionSearchStreamRequest,
     signal: AbortSignal,
-  ) => Promise<{ items: readonly SessionSearchResultItem[]; hasMore: boolean }>
+  ) => AsyncIterable<SessionSearchFrame>
   /** Maximum number of merged rows rendered for one search. */
   searchResultLimit: number
   /** Open the Session rename dialog (a row title double-click); the rename action entry raises the same request. */
   requestSessionRename: (sessionId: SessionId, currentTitle: string) => void
   /** Tell the user an archived row cannot be opened (a click on it). */
   notifyArchivedNotOpenable: () => void
-  /** Rename a Host Workspace (rejects on name conflict; resolves on durability). */
-  renameWorkspace: (workspaceId: WorkspaceId, title: string) => Promise<void>
+  /** Open the Edit workspace dialog for one Workspace. */
+  editProject: (workspaceId: WorkspaceId) => void
   /** Delete only a Host Workspace registration; directory and Session logs remain. */
   deleteWorkspace: (workspaceId: WorkspaceId) => Promise<void>
   /**
@@ -519,6 +525,37 @@ export type WorkspaceBrowserProps =
   & Omit<WorkspaceBrowserInjected, 'hooks'>
   & PropsHooks<WorkspaceBrowserInjected['hooks']>
   & PropsLocale<'workspace'>
+
+/** Edit workspace dialog share: the pending request, its settlement, and the confirmed writes. */
+export type EditProjectDialogInjected = {
+  hooks: DirectoryPickingInjected['hooks'] & {
+    /** The Workspace whose dialog is asked for, until the entry settles the request. */
+    editProjectRequest: HostObservable<WorkspaceId | null>
+    /** Environments the Host delivered; a Workspace's folders are its default environment's resources. */
+    environments: HostObservable<readonly EnvironmentView[]>
+    /** Fixed Host facts; the dialog abbreviates folders under the account home. */
+    hostInfo: HostObservable<RemoteHostFacts>
+    /** Paths of the folders the Host last reported unavailable: missing, or not a folder. */
+    unavailableDirectories: HostObservable<ReadonlySet<string>>
+  }
+  /** Consume or cancel the pending request. */
+  settleEditProject: () => void
+  /** Ask the Host which folders are unavailable; the answer arrives through the observable. */
+  checkFolders: (resources: readonly EnvironmentResource[]) => void
+  /** Save a changed title, complete environment resource list, or both. */
+  saveProject: (
+    project: Pick<WorkspaceView, 'workspaceId' | 'defaultEnvironmentId'>,
+    change: { readonly title?: string; readonly resources?: readonly EnvironmentResource[] },
+  ) => Promise<void>
+}
+
+/** Props of the Edit workspace dialog entry in `shell.overlay`. */
+export type EditProjectDialogProps =
+  PropsRuntime<'shell.overlay'>
+  & PropsRenderSlots<'workspace.dialogs.directoryFlow'>
+  & PropsLocale<'workspace'>
+  & Omit<EditProjectDialogInjected, 'hooks'>
+  & PropsHooks<EditProjectDialogInjected['hooks']>
 
 /**
  * Picker-private injected share. Pick semantics remain in the owner's onPick

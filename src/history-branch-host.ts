@@ -1,11 +1,11 @@
 import { createHash, randomUUID } from 'node:crypto'
 import type { Context } from '@deepseek-ai/cordis'
-import { buildSessionHeader, checkSessionLog } from '@deepseek-ai/dsh-session'
+import { buildSessionHeader, checkSessionLog, SessionLogOffset } from '@deepseek-ai/dsh-session'
 import { ArraySessionData } from '@deepseek-ai/dsh-session-data'
 import type {} from '@deepseek-ai/dsh-session-data'
 import { isCanvasSessionOrigin } from './session-origin.ts'
 import type { Domain } from '@deepseek-ai/dsh-storage-domain'
-import type { SessionHeader, SessionEvent, SessionId, SessionLogOffset } from '@deepseek-ai/dsh-session/types'
+import type { SessionHeader, SessionEvent, SessionId } from '@deepseek-ai/dsh-session/types'
 import type {} from '@deepseek-ai/dsh-session-persistence'
 import type {} from '@deepseek-ai/dsh-agent'
 import type {} from '@deepseek-ai/dsh-agent-default-model'
@@ -78,14 +78,15 @@ export class HistoryBranchService extends TypertRemoteService {
   }
 
   private async source(request: HistoryBranchRequest, signal: AbortSignal) {
-    // The seed path needs the store's real event type, so observe directly
-    // instead of folding through the digest-oriented inspection helper.
     const observation = await this.ctx.sessionQuery.observeSession(request.sessionId as SessionId, {
       signal,
       projectionMode: 'none',
     })
     try {
-      const source = { meta: observation.header, events: [...observation.events] }
+      // Cold observations append in-memory interrupted closers; only stored events are fork points.
+      const events = await observation.data.readEvents(SessionLogOffset(0),
+        observation.persistedEventCount ?? SessionLogOffset(observation.cursor + 1))
+      const source = { meta: observation.header, events: [...events] }
       if (!isCanvasSessionOrigin(source.meta.origin) || source.meta.cwd === undefined
         || this.ctx.workspaceRegistry.archivedSessionIds.includes(source.meta.id)) throw new Error('This source cannot be branched')
       const turns = discussionTurns(source.events)
@@ -185,8 +186,8 @@ export class HistoryBranchService extends TypertRemoteService {
         const cwd = seed?.header.cwd
         if (cwd === undefined) throw new Error('Branch target has no working directory')
         const workspaces = this.ctx.workspaceRegistry.list()
-        const workspace = workspaces.find(item => item.path === cwd && item.sessionIds.includes(record.sessionId as SessionId))
-          ?? workspaces.find(item => item.path === seed!.header.cwd)
+        const workspace = workspaces.find(item => item.sessionIds.includes(record.sessionId as SessionId))
+          ?? workspaces.find(item => this.ctx.workspaceRegistry.environments.mainDirectory(item.defaultEnvironmentId) === cwd)
         // The released session.create no longer adopts a persisted seeded Session under its
         // named id; resume the persisted seed as its live Agent and attach membership directly.
         if (this.ctx.agents.get(record.targetSessionId as SessionId) === undefined) {

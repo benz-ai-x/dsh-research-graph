@@ -1,7 +1,9 @@
 // @vitest-environment jsdom
 import React from 'react'
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import type { SessionSearchFrame } from '@deepseek-ai/dsh-api-session-controller/client'
+import type { WorkspaceBrowserInjected } from '../src/client/workspace/contract/slots.ts'
 import type { WorkspaceFolderRecord, WorkspaceFolderWrite } from '../src/workspace-folder.ts'
 import { WorkspaceBrowser } from '../src/client/workspace/rows/WorkspaceBrowser.tsx'
 import { zh } from '../src/client/workspace/locales.ts'
@@ -11,7 +13,7 @@ vi.mock('@deepseek-ai/dsh-client-ui-primitives', () => {
   const entries = (items, onSelect) => items.map(item => {
     if (item.type === 'separator') return <hr key={item.id} />
     return <div key={item.id}>
-      <button type="button" disabled={item.disabled} onClick={() => { onSelect(item.id) }}>{item.label}</button>
+      <button type="button" data-menu-item-id={item.id} disabled={item.disabled} onClick={() => { onSelect(item.id) }}>{item.label}</button>
       {item.submenu === undefined ? null : entries(item.submenu, onSelect)}
     </div>
   })
@@ -81,7 +83,9 @@ const session = (id: string) => ({
 interface Fixture {
   readonly writes: WorkspaceFolderWrite[]
   readonly archiveCalls: string[]
+  readonly editCalls: string[]
   readonly rerender: (records: readonly WorkspaceFolderRecord[]) => void
+  readonly setCollapsed: (collapsed: boolean) => void
 }
 
 interface MountOptions {
@@ -89,12 +93,22 @@ interface MountOptions {
   readonly archivedSessionIds?: readonly string[]
   /** Whether the calling Peer may call `workspace/archiveAllSessions`. */
   readonly archiveAllowed?: boolean
+  readonly refusedActions?: readonly string[]
+  readonly archivedFilter?: 'default' | 'show' | 'only'
+  readonly searchSessions?: WorkspaceBrowserInjected['searchSessions']
+}
+
+async function* emptySearch(): AsyncIterable<SessionSearchFrame> {
+  yield { type: 'done', hasMore: false, available: true, complete: true }
 }
 
 function mountBrowser(initialRecords: readonly WorkspaceFolderRecord[], options: MountOptions = {}): Fixture {
   const writes: WorkspaceFolderWrite[] = []
   const archiveCalls: string[] = []
+  const editCalls: string[] = []
   let records = [...initialRecords]
+  let collapsed = false
+  let wide = true
   const initialList = {
     ids: ['s1', 's2'],
     byId: { s1: session('s1'), s2: session('s2') },
@@ -105,6 +119,7 @@ function mountBrowser(initialRecords: readonly WorkspaceFolderRecord[], options:
   const workspaceSnapshot = {
     items: [{
       workspaceId: 'w1',
+      defaultEnvironmentId: 'w1-environment',
       path: '/host/w1',
       title: 'Workspace w1',
       sessionIds: ['s1', 's2'],
@@ -123,18 +138,21 @@ function mountBrowser(initialRecords: readonly WorkspaceFolderRecord[], options:
     groupExpansion: { w1: true },
     folderExpansion: {},
     sessionOrderByAccount: {},
-    archivedFilter: 'default',
+    archivedFilter: options.archivedFilter ?? 'default',
   }
   const fixture: Fixture = {
     writes,
     archiveCalls,
+    editCalls,
     rerender: next => { records = [...next]; rerenderFn() },
+    setCollapsed: next => {
+      collapsed = next
+      wide = !next
+      rerenderFn()
+    },
   }
   let rerenderFn: () => void = () => {}
-  const view = render(
-    <BrowserHarness />,
-  )
-  rerenderFn = view.rerender
+  render(<BrowserHarness />)
   return fixture
 
   function BrowserHarness(): React.ReactElement {
@@ -151,7 +169,8 @@ function mountBrowser(initialRecords: readonly WorkspaceFolderRecord[], options:
     }
     return (
       <WorkspaceBrowser
-        wide
+        wide={wide}
+        collapsed={collapsed}
         expandSidebar={() => {}}
         usePanelInfo={selector => selector({ activePanelId: null })}
         useSessions={selector => selector(initialList)}
@@ -178,15 +197,16 @@ function mountBrowser(initialRecords: readonly WorkspaceFolderRecord[], options:
         open={() => {}}
         requestSessionRename={() => {}}
         notifyArchivedNotOpenable={() => {}}
-        renameWorkspace={() => Promise.resolve()}
+        editProject={(workspaceId) => { editCalls.push(workspaceId) }}
         deleteWorkspace={() => Promise.resolve()}
         insertWorkspaceBefore={() => Promise.resolve()}
         unarchiveSession={() => Promise.resolve()}
         archiveAllSessions={(workspaceId) => { archiveCalls.push(workspaceId) }}
-        useWorkspaceAccess={() => options.archiveAllowed ?? true}
+        useWorkspaceAccess={(_workspaceId, action) => (action !== 'workspace/archiveAllSessions' || (options.archiveAllowed ?? true))
+          && !(options.refusedActions ?? []).includes(action)}
         writeFolder={writeFolder}
         createWorkspace={() => Promise.resolve(workspaceSnapshot.items[0])}
-        searchSessions={() => Promise.resolve({ items: [], hasMore: false })}
+        searchSessions={options.searchSessions ?? emptySearch}
         searchResultLimit={20}
         requestSearch={() => {}}
         requestAddWorkspace={() => {}}
@@ -282,15 +302,37 @@ describe('Workspace browser folders', () => {
   })
 })
 
+describe('Workspace browser edit action', () => {
+  const openWorkspaceMenu = (): HTMLElement[] => {
+    fireEvent.click(screen.getByRole('button', { name: '工作区“Workspace w1”的操作' }))
+    return within(screen.getByRole('menu')).getAllByRole('button')
+  }
+
+  it('uses the edit menu id and opens the requested Workspace', () => {
+    const fixture = mountBrowser([])
+    expect(openWorkspaceMenu().map(button => button.dataset.menuItemId))
+      .toEqual(['new-folder', 'edit', 'archive-all-sessions', 'delete'])
+    fireEvent.click(screen.getByRole('button', { name: '编辑工作区…' }))
+    expect(fixture.editCalls).toEqual(['w1'])
+    expect(screen.queryByRole('menu')).toBeNull()
+  })
+
+  it('hides Edit workspace without the rename grant', () => {
+    mountBrowser([], { refusedActions: ['workspace/rename'] })
+    expect(openWorkspaceMenu().map(button => button.dataset.menuItemId))
+      .toEqual(['new-folder', 'archive-all-sessions', 'delete'])
+  })
+})
+
 describe('Workspace browser archive all sessions', () => {
   const openWorkspaceMenu = (): HTMLElement[] => {
     fireEvent.click(screen.getByRole('button', { name: '工作区“Workspace w1”的操作' }))
     return within(screen.getByRole('menu')).getAllByRole('button')
   }
 
-  it('offers the action between Rename and Delete and archives the Workspace', () => {
+  it('offers the action between Edit and Delete and archives the Workspace', () => {
     const fixture = mountBrowser([])
-    expect(openWorkspaceMenu().map(button => button.textContent)).toEqual(['新建文件夹', '重命名', '归档所有会话', '删除工作区'])
+    expect(openWorkspaceMenu().map(button => button.textContent)).toEqual(['新建文件夹', '编辑工作区…', '归档所有会话', '删除工作区'])
     fireEvent.click(screen.getByRole('button', { name: '归档所有会话' }))
     expect(fixture.archiveCalls).toEqual(['w1'])
     // The menu closes after the pick, like its other actions.
@@ -310,6 +352,153 @@ describe('Workspace browser archive all sessions', () => {
 
   it('hides the action when the Peer lacks the endpoint grant', () => {
     mountBrowser([], { archiveAllowed: false })
-    expect(openWorkspaceMenu().map(button => button.textContent)).toEqual(['新建文件夹', '重命名', '删除工作区'])
+    expect(openWorkspaceMenu().map(button => button.textContent)).toEqual(['新建文件夹', '编辑工作区…', '删除工作区'])
+  })
+})
+
+describe('Workspace browser streamed search', () => {
+  it('streams highlighted hits and follows the archived filter', async () => {
+    let finish = (): void => {}
+    const gate = new Promise<void>((resolve) => { finish = () => { resolve() } })
+    const requests: Parameters<WorkspaceBrowserInjected['searchSessions']>[0][] = []
+    const searchSessions: WorkspaceBrowserInjected['searchSessions'] = async function* (request, signal) {
+      requests.push(request)
+      yield {
+        type: 'matches',
+        items: [{
+          sessionId: 's1' as never,
+          field: 'prompt',
+          snippet: 'before needle after',
+          highlights: [{ start: 7, end: 13 }],
+        }],
+      }
+      await gate
+      signal.throwIfAborted()
+      yield { type: 'done', hasMore: false, available: true, complete: true }
+    }
+    mountBrowser([], { archivedFilter: 'show', searchSessions })
+    fireEvent.click(screen.getByRole('button', { name: '搜索会话' }))
+    fireEvent.change(screen.getByPlaceholderText('搜索会话名称'), { target: { value: 'needle' } })
+
+    expect(await screen.findByText('needle', undefined, { timeout: 2_000 })).toBeDefined()
+    expect(requests).toEqual([{ query: 'needle', archived: 'include' }])
+    expect(screen.getByRole('status', { name: '正在搜索会话历史…' })).toBeDefined()
+    finish()
+    await waitFor(() => expect(screen.queryByRole('status', { name: '正在搜索会话历史…' })).toBeNull())
+    expect(screen.getByText('Session s1')).toBeDefined()
+  })
+
+  it('explains metadata-only search when the Host index is unavailable', async () => {
+    const requests: Parameters<WorkspaceBrowserInjected['searchSessions']>[0][] = []
+    const searchSessions: WorkspaceBrowserInjected['searchSessions'] = async function* (request) {
+      requests.push(request)
+      yield { type: 'done', hasMore: false, available: false, complete: true }
+    }
+    mountBrowser([], { archivedFilter: 'only', searchSessions })
+    fireEvent.change(screen.getByPlaceholderText('搜索会话名称'), { target: { value: 'missing' } })
+
+    expect(await screen.findByText('仅搜索会话标题、工作区和会话 ID', undefined, { timeout: 2_000 })).toBeDefined()
+    expect(requests).toEqual([{ query: 'missing', archived: 'only' }])
+    expect(screen.queryByText('无匹配会话')).toBeNull()
+  })
+
+  it('reports incomplete index coverage without claiming there are no matches', async () => {
+    const searchSessions: WorkspaceBrowserInjected['searchSessions'] = async function* () {
+      yield {
+        type: 'done', hasMore: false, available: true, complete: false,
+      }
+    }
+    mountBrowser([], { searchSessions })
+    fireEvent.change(screen.getByPlaceholderText('搜索会话名称'), { target: { value: 'missing' } })
+
+    expect(await screen.findByText('部分会话历史尚未索引，请稍后重试。', undefined, { timeout: 2_000 })).toBeDefined()
+    expect(screen.queryByText('无匹配会话')).toBeNull()
+  })
+
+  it('aborts and resets an incomplete search while collapsed, then resumes the retained query', async () => {
+    const gate = Promise.withResolvers<void>()
+    const searchSessions = vi.fn<WorkspaceBrowserInjected['searchSessions']>(async function* (_request, signal) {
+      yield { type: 'done', hasMore: false, available: true, complete: false }
+      await gate.promise
+      signal.throwIfAborted()
+    })
+    const fixture = mountBrowser([], { searchSessions })
+    fireEvent.change(screen.getByPlaceholderText('搜索会话名称'), { target: { value: 'needle' } })
+    expect(await screen.findByText('部分会话历史尚未索引，请稍后重试。')).toBeDefined()
+    const firstSignal = searchSessions.mock.calls[0]![1]
+
+    act(() => { fixture.setCollapsed(true) })
+    expect(firstSignal.aborted).toBe(true)
+    expect(screen.queryByPlaceholderText('搜索会话名称')).toBeNull()
+    expect(screen.queryByText('部分会话历史尚未索引，请稍后重试。')).toBeNull()
+    gate.resolve()
+    await act(async () => { await new Promise(resolve => { setTimeout(resolve, 300) }) })
+    expect(searchSessions).toHaveBeenCalledOnce()
+
+    act(() => { fixture.setCollapsed(false) })
+    expect(screen.getByPlaceholderText<HTMLInputElement>('搜索会话名称').value).toBe('needle')
+    expect(await screen.findByText('部分会话历史尚未索引，请稍后重试。')).toBeDefined()
+    expect(searchSessions).toHaveBeenCalledTimes(2)
+    expect(searchSessions).toHaveBeenLastCalledWith({ query: 'needle', archived: 'exclude' }, expect.any(AbortSignal))
+  })
+
+  it('leaves the loading state and reports no matches when stream iteration rejects', async () => {
+    const searchSessions: WorkspaceBrowserInjected['searchSessions'] = async function* () {
+      throw new Error('connection lost')
+    }
+    mountBrowser([], { searchSessions })
+    fireEvent.change(screen.getByPlaceholderText('搜索会话名称'), { target: { value: 'missing' } })
+
+    expect(await screen.findByText('无匹配会话')).toBeDefined()
+    expect(screen.queryByRole('status', { name: '正在搜索会话历史…' })).toBeNull()
+    expect(screen.queryByText('仅搜索会话标题、工作区和会话 ID')).toBeNull()
+    expect(screen.queryByText('部分会话历史尚未索引，请稍后重试。')).toBeNull()
+  })
+
+  it('does not repeat a title match as a content snippet', async () => {
+    const searchSessions = vi.fn<WorkspaceBrowserInjected['searchSessions']>(async function* () {
+      yield {
+        type: 'matches',
+        items: [{ sessionId: 's1' as never, field: 'title', snippet: 'Session s1 duplicate excerpt', highlights: [] }],
+      }
+      yield { type: 'done', hasMore: false, available: true, complete: true }
+    })
+    mountBrowser([], { searchSessions })
+    fireEvent.change(screen.getByPlaceholderText('搜索会话名称'), { target: { value: 'Session' } })
+
+    expect(await screen.findByText('Session s1')).toBeDefined()
+    await waitFor(() => { expect(searchSessions).toHaveBeenCalledOnce() })
+    await waitFor(() => { expect(screen.queryByRole('status', { name: '正在搜索会话历史…' })).toBeNull() })
+    expect(screen.getAllByText('Session s1')).toHaveLength(1)
+    expect(screen.queryByText('Session s1 duplicate excerpt')).toBeNull()
+  })
+
+  it('skips overlapping, reversed, empty, and out-of-bounds highlights without losing later valid ranges', async () => {
+    const searchSessions: WorkspaceBrowserInjected['searchSessions'] = async function* () {
+      yield {
+        type: 'matches',
+        items: [{
+          sessionId: 's1' as never,
+          field: 'response',
+          snippet: 'abcdefghij',
+          highlights: [
+            { start: 0, end: 2 },
+            { start: 1, end: 3 },
+            { start: 5, end: 4 },
+            { start: 4, end: 4 },
+            { start: 8, end: 20 },
+            { start: 3, end: 5 },
+          ],
+        }],
+      }
+      yield { type: 'done', hasMore: false, available: true, complete: true }
+    }
+    mountBrowser([], { searchSessions })
+    fireEvent.change(screen.getByPlaceholderText('搜索会话名称'), { target: { value: 'missing' } })
+
+    const valid = await screen.findByText('de', { selector: 'mark' })
+    const snippet = valid.parentElement!
+    expect(snippet.textContent).toBe('abcdefghij')
+    expect([...snippet.querySelectorAll('mark')].map(mark => mark.textContent)).toEqual(['ab', 'de'])
   })
 })

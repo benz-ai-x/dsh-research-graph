@@ -76,7 +76,9 @@ export function sessionMergeDependenciesFromHarness(
       if (cwd === undefined || cwd === '') {
         throw new Error(`target Session ${JSON.stringify(targetSessionId)} has no working directory`)
       }
-      const workspace = ctx.workspaceRegistry.list().find(item => item.path === cwd && item.sessionIds.includes(agent.id))
+      const workspaces = ctx.workspaceRegistry.list()
+      const workspace = workspaces.find(item => item.sessionIds.includes(agent.id))
+        ?? workspaces.find(item => ctx.workspaceRegistry.environments.mainDirectory(item.defaultEnvironmentId) === cwd)
       return {
         targetSessionId,
         ...(workspace === undefined ? {} : { workspaceId: String(workspace.id) }),

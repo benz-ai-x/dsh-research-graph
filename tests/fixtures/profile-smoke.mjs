@@ -164,6 +164,7 @@ export function apply(ctx) {
     const targetPath = join(process.cwd(), 'research-target')
     await mkdir(targetPath, { recursive: true })
     const targetWorkspace = await ctx.workspaceRegistry.create(targetPath, 'Reuse target')
+    const targetDirectory = ctx.workspaceRegistry.environments.mainDirectory(targetWorkspace.defaultEnvironmentId)
     const callsBeforeFolders = calls
     const workspaceId = String(targetWorkspace.id)
     const folderId = randomUUID()
@@ -197,7 +198,7 @@ export function apply(ctx) {
     const sent = await reuse('submit', { operationId: preview.operationId })
     assert.equal(sent.stage, 'accepted', sent.error)
     const reused = await waitForTurn(sent.targetSessionId)
-    assert.equal(reused.header.cwd, targetWorkspace.path)
+    assert.equal(reused.header.cwd, targetDirectory)
     assert.equal(reused.header.parentSession, undefined)
     const exact = modelRequests.filter(request => request.sessionId === sent.targetSessionId)
     assert.ok(exact.length > 0)

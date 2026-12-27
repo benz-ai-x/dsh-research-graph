@@ -3,8 +3,8 @@
  * all data and callbacks arrive via props. Hover swaps (folder->chevron,
  * time->ellipsis, action buttons) are CSS-only, and a session row's clipped
  * title marquees programmatically while the row is hovered. Workspace row
- * menus are visual-only except New folder, Rename, Archive all sessions, and
- * Delete (Local delta vs upstream: the first and third are package additions).
+ * menus are visual-only except New folder, Edit workspace, Archive all sessions,
+ * and Delete (Local delta vs upstream: the first and third are package additions).
  * A Session row's "..." menu and
  * its hover buttons are the `sidebar.workspaces.session.menu.item` and
  * `sidebar.workspaces.session.row.action` lists, rendered through the
@@ -13,7 +13,7 @@
  * session and workspace hover cards are suppressed while a menu is open.
  */
 import { useEffect, useMemo, useRef, useState } from 'react'
-import type { DragEvent, ReactElement, RefObject } from 'react'
+import type { DragEvent, ReactElement, ReactNode, RefObject } from 'react'
 import clsx from 'clsx'
 import type { PropsRenderSlots } from '@deepseek-ai/dsh-client-ui-slots'
 import {
@@ -226,12 +226,12 @@ export function ProjectRowItem({ group, containsCurrentDescendant = false, onTog
   onToggle: () => void
   onCreate: () => void
   /** Real-Workspace actions; absent for the ungrouped bucket (no menu shown).
+   * Edit and Archive all sessions are absent without their endpoint grants.
    * Local delta vs upstream: createFolder adds the Workspace-folder action, and
-   * archiveAllSessions is the Workspace-wide archive that upstream registers as
-   * a context-menu action (absent without the endpoint grant; `disabled` once
-   * every Session the Workspace accounts is archived). */
+   * archiveAllSessions is the Workspace-wide archive (`disabled` once every
+   * Session the Workspace accounts is archived). */
   actions?: {
-    rename: () => void
+    edit?: (() => void) | undefined
     delete: () => void
     createFolder?: (() => void) | undefined
     archiveAllSessions?: { readonly disabled: boolean; readonly run: () => void } | undefined
@@ -252,7 +252,9 @@ export function ProjectRowItem({ group, containsCurrentDescendant = false, onTog
     ...(actions?.createFolder === undefined ? [] : [
       { id: 'new-folder', label: t('folder.new'), icon: <IconFolderCloseRegular /> },
     ]),
-    { id: 'rename', label: t('rename'), icon: <IconEditOutlineRegular /> },
+    ...(actions?.edit === undefined ? [] : [
+      { id: 'edit', label: t('project.edit'), icon: <IconEditOutlineRegular /> },
+    ]),
     ...(actions?.archiveAllSessions === undefined ? [] : [
       { id: 'archive-all-sessions', label: t('menu.archiveAllSessions'), icon: <IconArchiveOutlineRegular />, disabled: actions.archiveAllSessions.disabled },
     ]),
@@ -299,8 +301,8 @@ export function ProjectRowItem({ group, containsCurrentDescendant = false, onTog
               // Local delta vs upstream: the Workspace-wide archive reports its own outcome.
               if (id === 'archive-all-sessions') { actions?.archiveAllSessions?.run(); return }
               /* v8 ignore next -- Menu can emit only the supplied rows. */
-              if (id !== 'rename' && id !== 'delete') return
-              if (id === 'rename') actions.rename()
+              if (id !== 'edit' && id !== 'delete') return
+              if (id === 'edit') actions.edit?.()
               else actions.delete()
             }}
             portal
@@ -540,12 +542,29 @@ export function SearchResultItem({ result, currentId, onOpen, onUnarchive, t }: 
       </span>
       <span className={css.searchResultMeta}>
         <span className={css.searchResultWorkspace}>{result.workspace || t('group.ungrouped')}</span>
-        {result.snippet !== undefined && (
-          <span className={css.searchResultSnippet}>{result.snippet}</span>
+        {result.snippet !== undefined && result.field !== 'title' && (
+          <span className={css.searchResultSnippet}>{highlightedSnippet(result.snippet, result.highlights ?? [])}</span>
         )}
       </span>
     </div>
   )
+}
+
+/** Render a content excerpt with its Host-provided matched ranges marked. */
+function highlightedSnippet(
+  snippet: string,
+  highlights: NonNullable<SearchResultNode['highlights']>,
+): ReactNode[] {
+  const parts: ReactNode[] = []
+  let cursor = 0
+  for (const { start, end } of highlights) {
+    if (start < cursor || end <= start || end > snippet.length) continue
+    if (start > cursor) parts.push(snippet.slice(cursor, start))
+    parts.push(<mark key={start} className={css.searchHighlight}>{snippet.slice(start, end)}</mark>)
+    cursor = end
+  }
+  if (cursor < snippet.length) parts.push(snippet.slice(cursor))
+  return parts
 }
 
 /**

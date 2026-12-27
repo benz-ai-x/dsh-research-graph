@@ -50,7 +50,7 @@ async function compose() {
     submit: vi.fn<ResearchReuseApi['submit']>(), read: vi.fn<ResearchReuseApi['read']>(),
     forSession: vi.fn<ResearchReuseApi['forSession']>(async () => []) }
   const open = vi.fn()
-  const workspace = { workspaceId: 'b', title: '工作区 B', path: '/b', sessionIds: [], createdAt: '', updatedAt: '' } as WorkspaceView
+  const workspace = { workspaceId: 'b', defaultEnvironmentId: 'b-environment', title: '工作区 B', path: '/b', sessionIds: [], createdAt: '', updatedAt: '' } as WorkspaceView
   render(<ResearchReuseProvider api={api} workspaces={[workspace]} viewedId={'session-a' as SessionId} openSession={open} t={t}><Entry /></ResearchReuseProvider>)
   fireEvent.click(screen.getByRole('button', { name: '加入原文' }))
   fireEvent.click(screen.getByRole('button', { name: '查看材料' }))

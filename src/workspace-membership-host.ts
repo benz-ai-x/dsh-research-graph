@@ -26,6 +26,7 @@ export class WorkspaceMembershipService extends TypertRemoteService {
       const workspaces = this.ctx.workspaceRegistry.list()
       const workspace = workspaces.find(item => String(item.id) === command.workspaceId)
       if (workspace === undefined) throw new Error('Workspace is unavailable')
+      const directory = this.ctx.workspaceRegistry.environments.mainDirectory(workspace.defaultEnvironmentId)
       const accounted = new Set(workspaces.flatMap(item => item.sessionIds.map(String)))
       const listed = await this.ctx.sessionQuery.listSessions(combined)
       for (const record of [...listed].reverse()) {
@@ -38,7 +39,7 @@ export class WorkspaceMembershipService extends TypertRemoteService {
         } catch {
           continue
         }
-        if (path !== workspace.path) continue
+        if (path !== directory) continue
         await workspace.attachSession(id)
         accounted.add(String(id))
       }

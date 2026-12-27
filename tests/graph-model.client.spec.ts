@@ -32,6 +32,7 @@ function listState(byId: Record<string, SessionSummary>): SessionListState {
 function workspace(value: string, path: string, sessionIds: string[]): WorkspaceView {
   return {
     workspaceId: value as never,
+    defaultEnvironmentId: `${value}-environment` as never,
     path,
     title: `Workspace ${value}`,
     sessionIds: sessionIds.map(id),

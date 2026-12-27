@@ -45,8 +45,41 @@ async function fixture({ queued = false } = {}) {
   return { ...host, root, source, request }
 }
 
-function nativeCreation(host: Awaited<ReturnType<typeof topicHost>>, unavailable = false) {
-  const workspace = Object.assign(host.workspaces[0]!, {
+async function crashedFixture(withCompletedTurn = false) {
+  const root = await mkdtemp(join(tmpdir(), 'research-history-branch-crashed-'))
+  cleanups.push(() => rm(root, { recursive: true, force: true }))
+  const host = await topicHost(root, cleanups)
+  const source = await prepareSession(host.ctx, undefined, { meta: { cwd: '/a' } })
+  await writeColdHistory(host.ctx, source, source => {
+    if (withCompletedTurn) {
+      source.append('turn/start', { turn: 1 })
+      source.append('user/message', createUserMessage({ source: { kind: 'user' }, content: [{ type: 'text', text: 'Stored question' }] }), { surfaceOp: 'append' })
+      source.append('turn/end', { turn: 1, reason: { kind: 'completed' } })
+      source.append('session/title', { title: 'Standalone title', messageSeqs: [], source: { kind: 'user' } })
+    }
+    const turn = withCompletedTurn ? 2 : 1
+    source.append('turn/start', { turn })
+    source.append('user/message', createUserMessage({ source: { kind: 'user' }, content: [{ type: 'text', text: 'Crashed question' }] }), { surfaceOp: 'append' })
+  })
+  const stored = [...source.snapshotEvents()]
+  const writer = await host.ctx.sessionPersistence.create(source.header)
+  try { await writer.append(stored); await writer.flush() } finally { await writer.close() }
+  const observation = await host.ctx.sessionQuery.observeSession(source.id, { projectionMode: 'none' })
+  let observedEvents: typeof stored
+  try {
+    expect(observation.persistedEventCount).toBe(stored.length)
+    observedEvents = [...observation.events]
+  } finally {
+    observation[Symbol.dispose]()
+  }
+  expect(observedEvents.length).toBeGreaterThan(stored.length)
+  const selected = discussionTurns(observedEvents)[0]!
+  const request = { operationId: randomUUID(), sessionId: source.id, startSeq: selected.startSeq, endSeq: selected.endSeq! }
+  return { ...host, root, source, stored, request }
+}
+
+function nativeCreation(host: Awaited<ReturnType<typeof topicHost>>, unavailable = false, workspaceIndex = 0) {
+  const workspace = Object.assign(host.workspaces[workspaceIndex]!, {
     attachSession: vi.fn(async (sessionId: SessionId) => {
       if (unavailable) throw new Error('Workspace storage offline')
       if (!workspace.sessionIds.includes(sessionId)) workspace.sessionIds.push(sessionId)
@@ -158,6 +191,47 @@ describe('Historical branch public Host workflow', () => {
     const topic = await restarted.ctx.sessionGraphTopics.read({ topicId: host.request.topicId }, signal())
     expect(topic.sources.find(item => item.sessionId === record.targetSessionId)).toMatchObject({ parentSessionId: host.source.id })
     expect((await restarted.ctx.sessionPersistence.list()).filter(item => item.header.parentSession === host.source.id)).toHaveLength(1)
+  })
+
+  it('attaches the child to the source formal Workspace before directory fallback', async () => {
+    const host = await fixture()
+    host.workspaces[1]!.sessionIds.push(host.source.id)
+    const native = nativeCreation(host, false, 1)
+    const fallback = vi.spyOn(host.workspaces[0]!, 'attachSession')
+    vi.spyOn(host.ctx.sessionController, 'rename').mockResolvedValue({ title: 'branch', seq: 7 })
+    const preview = await host.ctx.sessionGraphBranch.prepare(host.request, signal())
+    const ready = await host.ctx.sessionGraphBranch.submit({ operationId: preview.operationId }, signal())
+
+    expect(ready).toMatchObject({ stage: 'ready', targetSessionId: preview.targetSessionId })
+    expect(native.workspace.attachSession).toHaveBeenCalledExactlyOnceWith(preview.targetSessionId)
+    expect(fallback).not.toHaveBeenCalled()
+  })
+
+  it('rejects a synthetic interrupted closer without creating a target when no stored turn completed', async () => {
+    const host = await crashedFixture()
+    const resume = vi.spyOn(host.ctx.agents, 'resume')
+
+    await expect(host.ctx.sessionGraphBranch.prepare(host.request, signal())).rejects.toThrow('The selected completed turn is unavailable')
+    expect(await host.ctx.sessionGraphBranch.read({ operationId: host.request.operationId }, signal())).toBeNull()
+    expect((await host.ctx.sessionPersistence.list()).filter(item => item.header.parentSession === host.source.id)).toEqual([])
+    expect(resume).not.toHaveBeenCalled()
+  })
+
+  it('inherits only the stored prefix and standalone events before a crashed open turn', async () => {
+    const host = await crashedFixture(true)
+    nativeCreation(host)
+    vi.spyOn(host.ctx.sessionController, 'rename').mockResolvedValue({ title: 'branch', seq: 7 })
+    const preview = await host.ctx.sessionGraphBranch.prepare(host.request, signal())
+    expect(preview).toMatchObject({ firstTurn: 1, lastTurn: 1, inheritedEventCount: 4, stage: 'prepared' })
+
+    const ready = await host.ctx.sessionGraphBranch.submit({ operationId: preview.operationId }, signal())
+
+    expect(ready).toMatchObject({ stage: 'ready', targetSessionId: preview.targetSessionId })
+    const child = await inspectSession(host.ctx, preview.targetSessionId as SessionId)
+    expect(child.inheritedEventCount).toBe(4)
+    expect(child.events.slice(0, 4)).toEqual(host.stored.slice(0, 4))
+    expect(child.events[3]).toMatchObject({ type: 'session/title' })
+    expect(child.events.slice(4).map(event => event.type)).toEqual(['session/end-seed'])
   })
 
   it('rejects a side conversation before preparing a historical Branch', async () => {
