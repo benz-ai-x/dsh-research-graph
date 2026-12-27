@@ -1,6 +1,6 @@
 # Research Graph Handoff
 
-Updated: 2026-12-27 (Asia/Shanghai, 当前发布仍为 `0.3.0-alpha.1`；工作树已完成 DSH `0.4.0-rc.1` 适配，未提交、未发布；真实 Directory 浏览器场景仍待完成)
+Updated: 2026-12-27 (Asia/Shanghai, 当前发布仍为 `0.3.0-alpha.1`；DSH `0.4.0-rc.1` 适配已提交 PR #127，待合并、未发布；真实 Directory 浏览器场景仍待完成)
 
 根 `HANDOFF.md` 是唯一实时交接，不另维护历史快照。需求与进度以 GitHub Issues 为准，领域边界以 [CONTEXT.md](CONTEXT.md) 和 [ADR](docs/adr/) 为准；历史发布证据保留在 `docs/reviews/`，不在此复制发布流水账。
 
@@ -18,7 +18,7 @@ Updated: 2026-12-27 (Asia/Shanghai, 当前发布仍为 `0.3.0-alpha.1`；工作�
 
 ## 当前工作树与本地证据
 
-- 主工作树：`/Users/pc2026/DSH-Space/DSH-Research-Graph-Space/dsh-research-graph`，当前分支 `feat/dsh-0.4.0-rc.1`，包含本轮未提交的 DSH `0.4.0-rc.1` 适配；起点为与 `origin/main` 同步的 `main`。两个既有 stash 保留，不属于当前基线。独立 DSH rc.5 验收工作树保留在 `.artifacts/acceptance-0.2.2-rc.5`（detached），不是当前开发基线。
+- 主工作树：`/Users/pc2026/DSH-Space/DSH-Research-Graph-Space/dsh-research-graph`，当前分支 `feat/dsh-0.4.0-rc.1`，包含本轮已提交的 DSH `0.4.0-rc.1` 适配，PR #127 待合并；起点为与 `origin/main` 同步的 `main`。两个既有 stash 保留，不属于当前基线。独立 DSH rc.5 验收工作树保留在 `.artifacts/acceptance-0.2.2-rc.5`（detached），不是当前开发基线。
 - 匹配 Harness：`/Users/pc2026/DSH-Space/deepseek-harness`，当前位于 `dsh-v0.4.0-rc.1` / `a27af8b2726eccfcbdbffc1c79b5100248bb81bc`（detached）。本轮 frozen install、native、Host/Client lib 与 Web 均已重建，新鲜度检查无 `STALE` 输出。checkout 中既有未跟踪的 `deepseek-harness` symlink 与 `packages/experimental/cua-animations/` 保留，不属于插件交付。
 - **0.4.0-rc.1 适配验证**：独立 **33 文件 / 291 项**、匹配 Harness 四编译面与 **32 文件 / 438 项**均通过；本地候选 `.artifacts/benz-ai-x-dsh-research-graph-0.4.0-rc.1.tgz` 为 788113 bytes，SHA-256 `2579f7c597275034cfa12a004487e032b0c8a99ad9c22fd36a1ae8a235eb60d4`，Build ID `local-fca1cb5a`，实包完成 19 次固定模型冒烟、重启与安装/移除。真实浏览器核对徽标、Workspace/Topic、两个 Edit workspace 入口、重复标题、环境目录增删/主目录保存、原生流式搜索、历史分支两轮继承、跨工作区 Merge 与重载、390px 抽屉；详见 [dsh-0.4.0-rc.1-compatibility.md](docs/reviews/dsh-0.4.0-rc.1-compatibility.md)。旧演示 profile 保留在 `.artifacts/workbench-dsh-0.3.0-alpha.1/`，新预览已停止，数据保留在 `.artifacts/workbench-dsh/`。
 - 本轮候选与正式 npm 验证证据分别位于 `.artifacts/release-0.3.0-alpha.1/candidate/` 和 `official/`，不得混用；`official/` 另含官方包与候选包的逐文件比对、签名审计、attestation 原文和 provenance 摘要。真实浏览器截图在 `docs/reviews/assets/dsh-0.3.0-alpha.1-*.png`。alpha.4.1 本地候选与正式 npm 验证证据分别位于 `.artifacts/release-0.2.3-alpha.4.1/candidate/` 和 `official/`，不得混用；`official/` 另含官方包与候选包的逐文件比对、签名审计和 provenance 摘要。功能构建的归档冒烟证据在 `.artifacts/feature-archive-all/`，浏览器截图在 `.artifacts/workbench-dsh/archive-all-*.png`。alpha.4 的证据在 `.artifacts/release-0.2.3-alpha.4/`。旧版本的候选、正式包与验收数值以各自版本记录为准。
