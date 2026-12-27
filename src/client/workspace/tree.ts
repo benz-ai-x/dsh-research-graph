@@ -4,7 +4,7 @@
  * blank Session remains visible.
  */
 import {
-  type SessionListState, type SessionSearchResultItem, type SessionSummary,
+  type SessionListState, type SessionSearchItem, type SessionSummary,
 } from '@deepseek-ai/dsh-api-session-controller/client'
 import type { WorkspaceId, WorkspaceView } from '@deepseek-ai/dsh-api-workspace-controller/client'
 import type {
@@ -136,7 +136,12 @@ export interface SearchResultNode {
   failed: boolean
   /** In the registry-global archive set: shown grayed and not openable. */
   archived: boolean
+  /** Session text the Host content match is in; a title match needs no duplicate excerpt. */
+  field?: SessionSearchItem['field']
+  /** Host content-search excerpt for this Session. */
   snippet?: string
+  /** Matched UTF-16 `[start, end)` intervals of `snippet`, ascending. */
+  highlights?: SessionSearchItem['highlights']
 }
 
 /** Bounded merged search projection plus the refine-query hint bit. */
@@ -646,7 +651,7 @@ export function deriveSearchResults(
   archivedSessionIds: readonly SessionId[],
   archivedFilter: ArchivedFilter,
   statuses: SessionStatuses,
-  content: { items: readonly SessionSearchResultItem[]; hasMore: boolean },
+  content: { items: readonly SessionSearchItem[]; hasMore: boolean },
   limit: number,
 ): SearchResultSet {
   const q = query.trim().toLowerCase()
@@ -662,7 +667,7 @@ export function deriveSearchResults(
   }
   const labelOf = (summary: SessionSummary): string =>
     workspaceBySession.get(summary.id) ?? workspaceLabel(summary.cwd)
-  const contentBySession = new Map<SessionId, SessionSearchResultItem>()
+  const contentBySession = new Map<SessionId, SessionSearchItem>()
   for (const item of content.items) {
     if (!contentBySession.has(item.sessionId)) contentBySession.set(item.sessionId, item)
   }
@@ -704,7 +709,7 @@ export function deriveSearchResults(
       const pendingInteraction = visiblePendingKind(status?.pendingInteraction?.kind)
       return {
         id: summary.id,
-        title: sessionTitle(summary),
+        title: sessionTitle(summary) || (match?.title?.trim() ?? ''),
         workspace: labelOf(summary),
         running: status?.running ?? summary.running,
         runningSubagentCount: runningChildCount(list, summary.id, statuses),
@@ -714,7 +719,7 @@ export function deriveSearchResults(
         unread: status?.completionUnread === true,
         failed: status?.completionFailed === true,
         archived: archived.has(summary.id),
-        ...match === undefined ? {} : { snippet: match.snippet },
+        ...match === undefined ? {} : { field: match.field, snippet: match.snippet, highlights: match.highlights },
       }
     }),
     hasMore: content.hasMore || ordered.length > limit,

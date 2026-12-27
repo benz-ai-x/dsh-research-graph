@@ -6,6 +6,7 @@ import TypertRegistry from '@deepseek-ai/dsh-typert-registry'
 import TypertGatewayService from '@deepseek-ai/dsh-api-gateway'
 import { AttachmentId } from '@deepseek-ai/dsh-attachment'
 import { createAssistantMessage, createToolResultMessage, createUserMessage, ToolCallId } from '@deepseek-ai/dsh-llm'
+import type {} from '@deepseek-ai/dsh-llm/types'
 import { createSessionTestController } from 'harness-session-controller-test-support'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -18,7 +19,7 @@ import type { SessionHistoryRequest } from '../src/session-history.ts'
 import { inspectSession, observing, writeColdHistory } from './fixtures/sessions.ts'
 import { createSession, mountSessionStore, prepareSession } from './fixtures/session-store.ts'
 
-declare module '@deepseek-ai/dsh-llm' {
+declare module '@deepseek-ai/dsh-llm/types' {
   interface MessageSourceMap {
     fixture: { kind: 'fixture' }
   }

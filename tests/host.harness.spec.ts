@@ -541,7 +541,11 @@ describe('Session Graph Host integration', () => {
       onChanged: () => () => {},
     })
     ctx.provide('sessionProjectionCache', { write })
-    ctx.provide('workspaceRegistry', { archivedSessionIds: [], list: () => [{ id: 'research', path: '/workspace', sessionIds: [id('target-session')] }] })
+    ctx.provide('workspaceRegistry', {
+      archivedSessionIds: [],
+      list: () => [{ id: 'research', defaultEnvironmentId: 'environment-research', sessionIds: [id('target-session')] }],
+      environments: { mainDirectory: () => '/workspace' },
+    })
     await ctx.plugin(TypertRegistry)
     await ctx.plugin(RemoteAccessService)
     await ctx.plugin(TypertGatewayService)

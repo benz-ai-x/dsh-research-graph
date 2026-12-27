@@ -24,7 +24,7 @@ import type {
 import type { SessionId } from '@deepseek-ai/dsh-session/types'
 import type { TypertRemoteMap } from '@deepseek-ai/dsh-typert-protocol'
 import type { SessionStatusSnapshot } from '@deepseek-ai/dsh-client-ui-session-status/client'
-import { resolveSlotLabel } from '@deepseek-ai/dsh-client-ui-slots'
+import { resolveSlotLabel, type HostObservable } from '@deepseek-ai/dsh-client-ui-slots'
 import { SlotRegistry } from '@deepseek-ai/dsh-client-ui-renderer/client'
 import { EMPTY_CONVERSATION_SNAPSHOT } from '@deepseek-ai/dsh-client-ui-conversation/client'
 import type {
@@ -55,6 +55,11 @@ import { prepareSession } from './fixtures/session-store.ts'
 
 const id = (value: string): SessionId => value as SessionId
 
+const ALLOWED_ACCESS: HostObservable<boolean> = {
+  getSnapshot: () => true,
+  subscribe: () => () => {},
+}
+
 describe('DSH 0.2.2-rc.3 composition', () => {
   it('declares the reusable Workspace picker and New Session HOC and retains the conversation facet', async () => {
     const ctx = new Context()
@@ -63,9 +68,9 @@ describe('DSH 0.2.2-rc.3 composition', () => {
     ctx.provide('sessions', {
       list: createSnapshotStore(listState({ a: session('a') })), retain, subagentAddress: () => undefined,
     })
-    ctx.provide('workspaces', { list: createSnapshotStore(workspacesState()) })
+    ctx.provide('workspaces', workspaceServiceStub())
     ctx.provide('remote', { $host: { home: undefined, isLoopback: true } } as never)
-    ctx.provide('remote.directoryPicker', {})
+    ctx.provide('remote:directoryPicker', {})
     ctx.provide('layout', {
       beginNavigation: () => new AbortController().signal,
       selectPanel: () => {},
@@ -73,9 +78,9 @@ describe('DSH 0.2.2-rc.3 composition', () => {
       panelInfo: createSnapshotStore({ activePanelId: null }),
     } as never)
     ctx.provide('shortcuts', { register: () => () => {}, catalog: createSnapshotStore([]) } as never)
-    ctx.provide('remoteAccess', { source: () => true } as never)
-    ctx.provide('remote.sessionGraphFolders', { list: async () => ({ ok: true, value: [] }) } as never)
-    ctx.provide('remote.sessionGraphWorkspaces', { restore: async () => ({ ok: true, value: { sessionIds: [] } }) } as never)
+    ctx.provide('remoteAccess', { source: () => ALLOWED_ACCESS } as never)
+    ctx.provide('remote:sessionGraphFolders', { list: async () => ({ ok: true, value: [] }) } as never)
+    ctx.provide('remote:sessionGraphWorkspaces', { restore: async () => ({ ok: true, value: { sessionIds: [] } }) } as never)
     ctx.provide('configForms', { get: () => undefined } as never)
     const localeFiber = ctx.plugin({ inject: [...localeInject], apply: localeApply })
     await localeFiber
@@ -425,7 +430,7 @@ describe('research workflow discovery', () => {
     b.searchKnowledge.mockResolvedValue({ ok: true, value: [{ cardId: 'picked-card', topicIds: [], revisions: [revision] }] })
     b.readHistory.mockResolvedValue({ ok: true, value: { kind: 'original', sessionId: 'session-a',
       turns: knowledgeSource().source.turns, hasEarlier: false, hasLater: false } })
-    mount(b.slots, b.sessionsStore, 'session-a', workspacesState([{ workspaceId: 'b', title: '目标 B', path: '/b', sessionIds: [], createdAt: '', updatedAt: '' }]))
+    mount(b.slots, b.sessionsStore, 'session-a', workspacesState([{ workspaceId: 'b', defaultEnvironmentId: 'b-environment' as never, title: '目标 B', path: '/b', sessionIds: [], createdAt: '', updatedAt: '' }]))
     switchTab('Research Graph')
     fireEvent.click(screen.getByRole('button', { name: '更多' }))
     fireEvent.click(screen.getByRole('button', { name: '材料（0）' }))
@@ -791,7 +796,7 @@ describe('Research reuse registered Graph workflow', () => {
     b.submitReuse.mockResolvedValueOnce({ ok: true, value: { ...record, targetCreated: true, stage: 'created', error: 'Admission failed' } })
     const receipt = deferred<Awaited<ReturnType<TypertRemoteMap['sessionGraphReuse/submit']>>>()
     b.submitReuse.mockReturnValueOnce(receipt.promise)
-    mount(b.slots, b.sessionsStore, 'a', workspacesState([{ workspaceId: 'b', title: '目标 B', path: '/b', sessionIds: [], createdAt: '', updatedAt: '' }]))
+    mount(b.slots, b.sessionsStore, 'a', workspacesState([{ workspaceId: 'b', defaultEnvironmentId: 'b-environment' as never, title: '目标 B', path: '/b', sessionIds: [], createdAt: '', updatedAt: '' }]))
     switchTab('Research Graph')
     fireEvent.click(nodeButton('a'))
     fireEvent.click(screen.getByRole('tab', { name: '原文' }))
@@ -1526,6 +1531,7 @@ function listState(byId: Record<string, SessionSummary>): SessionListState {
 function workspace(value: string, path: string, sessionIds: string[]): WorkspaceView {
   return {
     workspaceId: value as never,
+    defaultEnvironmentId: `${value}-environment` as never,
     path,
     title: `Workspace ${value}`,
     sessionIds: sessionIds.map(id),
@@ -1537,6 +1543,18 @@ function workspace(value: string, path: string, sessionIds: string[]): Workspace
 function workspacesState(items: readonly WorkspaceView[] = []): WorkspaceSnapshot {
   return {
     items, archivedSessionIds: [], state: 'idle', phase: 'ready', error: null,
+  }
+}
+
+function workspaceServiceStub() {
+  return {
+    list: createSnapshotStore(workspacesState()),
+    environments: createSnapshotStore([]),
+    unavailableDirectories: createSnapshotStore(new Set<string>()),
+    updateEnvironment: async (environmentId: string, resources: readonly { kind: 'dir'; path: string }[]) => ({
+      environmentId, resources, createdAt: '', updatedAt: '',
+    }),
+    checkResources: async () => true,
   }
 }
 
@@ -1671,14 +1689,14 @@ async function bench(byId: Record<string, SessionSummary>, hostId = 'test-host')
     create,
     binding: () => ({ session: { rename } }),
   })
-  ctx.provide('uiSession.sessionStatus', {} as never)
+  ctx.provide('uiSession:sessionStatus', {} as never)
   ctx.provide('uiWorkspace', {
     openSession: (target: unknown) => {
       if (typeof target === 'string') open(target)
       else openSubagent(target)
     },
   } as never)
-  ctx.provide('workspaces', { list: createSnapshotStore(workspacesState()) })
+  ctx.provide('workspaces', workspaceServiceStub())
   slots.register({
     name: 'root',
     children: { 'conversation.view': { kind: 'list', scope: 'session' } },
@@ -1696,23 +1714,23 @@ async function bench(byId: Record<string, SessionSummary>, hostId = 'test-host')
   // The real Gateway creates a separately injectable service for every
   // mounted namespace; mirror that boundary instead of hanging it off the
   // root Remote stub.
-  ctx.provide('remote.sessionGraphDigest', { generate: generateDigest } as never)
-  ctx.provide('remote.session', { selectModel, rename: renameSession } as never)
+  ctx.provide('remote:sessionGraphDigest', { generate: generateDigest } as never)
+  ctx.provide('remote:session', { selectModel, rename: renameSession } as never)
   // DSH 0.2.3-alpha.4 serves the deployment model catalog from the `models` namespace.
-  ctx.provide('remote.models', { catalog: modelCatalog } as never)
-  ctx.provide('remote.sessionGraphTitle', { generate: generateTitle } as never)
-  ctx.provide('remote.sessionGraphMerge', { submit: submitMerge } as never)
-  ctx.provide('remote.sessionGraphHistory', { read: readHistory } as never)
-  ctx.provide('remote.sessionGraphSearch', { search: searchDiscussion } as never)
-  ctx.provide('remote.sessionGraphTopics', { list: listTopics, read: readTopic, write: writeTopic } as never)
-  ctx.provide('remote.sessionGraphFolders', { list: listFolders, write: writeFolder } as never)
-  ctx.provide('remote.sessionGraphWorkspaces', { restore: restoreMembership } as never)
-  ctx.provide('remote.sessionGraphKnowledge', { save: saveKnowledge, read: readKnowledge, search: searchKnowledge,
+  ctx.provide('remote:models', { catalog: modelCatalog } as never)
+  ctx.provide('remote:sessionGraphTitle', { generate: generateTitle } as never)
+  ctx.provide('remote:sessionGraphMerge', { submit: submitMerge } as never)
+  ctx.provide('remote:sessionGraphHistory', { read: readHistory } as never)
+  ctx.provide('remote:sessionGraphSearch', { search: searchDiscussion } as never)
+  ctx.provide('remote:sessionGraphTopics', { list: listTopics, read: readTopic, write: writeTopic } as never)
+  ctx.provide('remote:sessionGraphFolders', { list: listFolders, write: writeFolder } as never)
+  ctx.provide('remote:sessionGraphWorkspaces', { restore: restoreMembership } as never)
+  ctx.provide('remote:sessionGraphKnowledge', { save: saveKnowledge, read: readKnowledge, search: searchKnowledge,
     hostIdentity: async () => ({ ok: true, value: { hostId } }),
     membership: membershipKnowledge, prepareExtraction, prepareExport, extract: extractKnowledge } as never)
-  ctx.provide('remote.sessionGraphReuse', { prepare: prepareReuse, submit: submitReuse, read: readReuse, forSession: sessionReuse, relations: relationsReuse } as never)
-  ctx.provide('remote.sessionGraphBranch', { prepare: prepareBranch, submit: submitBranch, read: readBranch } as never)
-  ctx.provide('remote.sessionGraphBranchOrigin', {
+  ctx.provide('remote:sessionGraphReuse', { prepare: prepareReuse, submit: submitReuse, read: readReuse, forSession: sessionReuse, relations: relationsReuse } as never)
+  ctx.provide('remote:sessionGraphBranch', { prepare: prepareBranch, submit: submitBranch, read: readBranch } as never)
+  ctx.provide('remote:sessionGraphBranchOrigin', {
     record: recordBranchOrigin,
     list: listBranchOrigins,
   } as never)

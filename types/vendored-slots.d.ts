@@ -47,6 +47,8 @@ declare module '@deepseek-ai/dsh-client-ui-slots' {
     useSessions: <T>(selector: (state: import('@deepseek-ai/dsh-api-session-controller/client').SessionListState) => T) => T
     /** Whether the current Peer may call one Session-scoped remote action (declared by ui-session). */
     useSessionAccess: (sessionId: string, action?: string) => boolean
+    /** Whether the current Peer may call one global remote action (declared by ui-session). */
+    useRemoteAccess: (action: string) => boolean
   }
 
   interface LocaleNamespaceMap {

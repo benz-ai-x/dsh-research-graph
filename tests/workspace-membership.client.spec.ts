@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { createWorkspaceWithRestoredMembership } from '../src/client/workspace/create-workspace.ts'
 
 const workspace = {
-  workspaceId: 'workspace-1', path: '/workspace', title: 'Workspace', sessionIds: [],
+  workspaceId: 'workspace-1', defaultEnvironmentId: 'workspace-1-environment', path: '/workspace', title: 'Workspace', sessionIds: [],
   createdAt: '2026-01-01T00:00:00.000Z', updatedAt: '2026-01-01T00:00:00.000Z',
 } as WorkspaceView
 

@@ -212,6 +212,16 @@ The new Host `rewind` origin is handled through the package-shared `isCanvasSess
 
 Validation and acceptance boundaries are recorded in [the compatibility record](docs/reviews/dsh-0.3.0-alpha.1-compatibility.md).
 
+### DSH 0.4.0-rc.1 (2026-12-27): streamed Search and Workspace environment ports
+
+This remains a targeted compatibility port with the original extraction provenance and local Workspace Folder deltas intact. Native Session content search now consumes `sessions.searchStream`: ranked `matches` batches update incrementally, the final `done` supplies `hasMore`, availability, and completeness, and archived filters map explicitly to exclude/include/only. The package-owned `sessionGraphSearch` Remote is unchanged and retains its existing `sessionQuery` index configuration.
+
+The vendored Workspace service now covers the current Host-facing environment contract. `UiWorkspace.editProject` opens an Edit workspace dialog for both title and ordered environment directories; the fourth `workspace.dialogs.directoryFlow` opens the native directory picker. Blank creation and realignment read the default environment's first directory with `WorkspaceView.path` as the row-fallback, native fork preserves `atSeq`, and duplicate Workspace titles follow the Host's id-based identity rules. The Sidebar passes the new `collapsed` owner through to WorkspaceBrowser.
+
+Cordis associated service keys use `remote:<namespace>` and `uiSession:sessionStatus` throughout injection and test providers; dotted property reads are unchanged. The vendored `default-workspace.ts` remains unchanged. Full context-menu/recent-view re-vendoring and unrelated upstream UI refactors remain deferred.
+
+Validation and acceptance boundaries are recorded in [the compatibility record](docs/reviews/dsh-0.4.0-rc.1-compatibility.md).
+
 ## Upstream sync checklist (per DSH adaptation round)
 
 

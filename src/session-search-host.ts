@@ -20,7 +20,9 @@ interface SearchSnapshot {
 function scopeFacts(ctx: Context) {
   return {
     workspaces: ctx.workspaceRegistry.list().map(item => ({
-      id: item.id, title: item.title, path: item.path, sessionIds: [...item.sessionIds].sort(),
+      id: item.id, title: item.title,
+      path: ctx.workspaceRegistry.environments.mainDirectory(item.defaultEnvironmentId),
+      sessionIds: [...item.sessionIds].sort(),
     })),
     archived: [...ctx.workspaceRegistry.archivedSessionIds].sort(),
   }

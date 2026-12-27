@@ -25,11 +25,11 @@ A Canvas Session chosen inside the graph for inspection or an explicit action. S
 _Avoid_: Current session, opened session
 
 **Workspace**:
-A named Harness grouping with a canonical working directory and an accounted set of sessions. Removing a Workspace retains its directory and Session logs; adding the same canonical directory through this package restores currently unaccounted Sessions whose headers resolve to that directory, without restoring the removed Workspace identity, manual order, browser arrangement, or Workspace Folders.
+A named Harness grouping with a durable identity, an owned default environment, and an accounted set of sessions. The environment holds ordered directory resources, whose first resource is the main directory used for new Sessions and directory-based scope fallback. Removing a Workspace retains its directories and Session logs; adding the same canonical main directory through this package restores currently unaccounted Sessions whose headers resolve to that directory, without restoring the removed Workspace identity, manual order, browser arrangement, or Workspace Folders.
 _Avoid_: Project, directory, Workspace Scope
 
 **Workspace Scope**:
-The named graph scope resolved for the Viewed Session, preferring formal Workspace membership over a matching current working directory. It contains non-archived sessions accounted to that Workspace or sharing its current working directory.
+The named graph scope resolved for the Viewed Session, preferring formal Workspace membership over a matching default-environment main directory. It contains non-archived sessions accounted to that Workspace or sharing that main directory.
 _Avoid_: Project scope, current directory
 
 **Directory Scope**:

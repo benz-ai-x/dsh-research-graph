@@ -1,5 +1,4 @@
 import type { Context } from '@deepseek-ai/cordis'
-import type { CreateAgentFromDataOptions } from '@deepseek-ai/dsh-agent'
 import { createUserMessage } from '@deepseek-ai/dsh-llm'
 import type { Session } from '@deepseek-ai/dsh-session'
 import { SessionSeq, type SessionId } from '@deepseek-ai/dsh-session/types'
@@ -57,8 +56,8 @@ async function nativeControllerFork(host: Host, source: Session): Promise<Sessio
   Object.assign(host.ctx.agents, {
     presetForObservation: () => undefined,
     composeAgent: async () => ({}),
-    createFromData: async (data: SessionData, options: CreateAgentFromDataOptions) => {
-      const session = host.ctx.sessions.prepare(data, { mode: options.mode })
+    createFromData: async (data: SessionData) => {
+      const session = host.ctx.sessions.prepare(data, { mode: 'create' })
       host.ctx.effect(function* () {
         yield host.ctx.sessions.enter(session)
         host.ctx.sessions.announce(session)

@@ -125,6 +125,8 @@ export interface SidebarPanelActionsOwnerProps {
  * boundary. Business data and actions arrive through the region's own inject.
  */
 export interface SidebarSectionOwnerProps {
+  /** Whether the sidebar is closed, including a drawer that retains its wide layout. */
+  collapsed: boolean
   /** Shell fold-state output: wide renders the full browser, rail the icon column. */
   wide: boolean
   /** Rail icons request expansion; the browser rides the wide flip for focus. */

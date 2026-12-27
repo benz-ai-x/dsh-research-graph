@@ -41,7 +41,7 @@ import type {} from '@deepseek-ai/dsh-client-ui-layout/client'
 import type {} from '@deepseek-ai/dsh-client-ui-session/client'
 import type {} from '@deepseek-ai/dsh-client-ui-session-status/client'
 import {
-  type ArchiveSessionInjected, type DirectoryFlowSlotName, type ForkSessionInjected, menuOpenStateFactory, type PinSessionInjected,
+  type ArchiveSessionInjected, type DirectoryFlowSlotName, type EditProjectDialogInjected, type ForkSessionInjected, menuOpenStateFactory, type PinSessionInjected,
   type SessionArchiveConfirmInjected, type SessionArchiveConfirmRequest,
   type RenameSessionInjected, type RowToast, type RowToastInjected, type RowToastState, type SessionRenameDialogInjected,
   type SessionIdInjected, type WorkspaceBrowserInjected, type WorkspacePickerInjected,
@@ -54,6 +54,7 @@ import { createWorkspaceFolderSync } from './folder-sync.ts'
 // Local delta vs upstream: creating a Workspace restores matching unaccounted Sessions.
 import { createWorkspaceWithRestoredMembership } from './create-workspace.ts'
 import { WorkspaceBrowser } from './rows/WorkspaceBrowser.tsx'
+import { EditProjectDialog } from './EditProjectDialog.tsx'
 import { ArchiveSessionMenuItem, ArchiveSessionRowButton, SessionArchiveConfirmDialog } from './session-actions/ArchiveSession.tsx'
 import { derive } from './session-actions/derived.ts'
 import { ForkSessionMenuItem } from './session-actions/ForkSession.tsx'
@@ -68,6 +69,7 @@ import { en, zh, type WorkspaceKey } from './locales.ts'
 export type { StartSessionOptions, UiWorkspace } from './navigation.ts'
 export type {
   DirectoryFlowOwnerProps, DirectoryFlowSlotName, DirectoryPickingHooks, DirectoryPickingInjected,
+  EditProjectDialogInjected, EditProjectDialogProps,
   MenuOpenState, RowToast, SessionRenameTarget, SessionRowOwnerProps, UseMenuOpenState, WorkspaceBrowserInjected,
   SessionRowScheduleOwnerProps,
   WorkspaceBrowserProps,
@@ -119,13 +121,13 @@ const NS = 'workspace'
  * declaration through `slots.inject()` instead of assuming order.
  */
 export const inject = [
-  'slots', 'sessions', 'workspaces', 'locale', 'remote', 'remote.directoryPicker', 'layout', 'shortcuts', 'remoteAccess',
-  'uiSession.sessionStatus',
+  'slots', 'sessions', 'workspaces', 'locale', 'remote', 'remote:directoryPicker', 'layout', 'shortcuts', 'remoteAccess',
+  'uiSession:sessionStatus',
   // Local delta vs upstream: the Workspace-folder records this package's own
   // Host service publishes (virtual per-Workspace session folders).
-  'remote.sessionGraphFolders',
+  'remote:sessionGraphFolders',
   // Local delta vs upstream: the package-owned Host service restores Workspace membership.
-  'remote.sessionGraphWorkspaces',
+  'remote:sessionGraphWorkspaces',
 ]
 
 /**
@@ -148,6 +150,13 @@ export function apply(ctx: Context): void {
   const rowToast = createSnapshotStore<RowToastState | null>(null)
   let toastSeq = 0
   const notify = (toast: RowToast): void => { rowToast.set({ ...toast, seq: ++toastSeq }) }
+  // The Edit workspace dialog answers one request at a time; a later request replaces an open one.
+  const editProjectRequest = createSnapshotStore<WorkspaceId | null>(null)
+  const requestProjectEdit = (workspaceId: WorkspaceId): void => {
+    const access = ctx.remoteAccess.source('workspace', workspaceId, 'workspace/rename')
+    if (!access.getSnapshot()) return
+    editProjectRequest.set(workspaceId)
+  }
   // Local delta vs upstream: per-Workspace folder records synchronize through
   // polling and focus refreshes because the Remote has no push channel.
   const folderRecords = createSnapshotStore<readonly WorkspaceFolderRecord[]>([])
@@ -164,7 +173,7 @@ export function apply(ctx: Context): void {
     folderSync.dispose()
   }, 'workspace folder synchronization')
   const uiWorkspace = new UiWorkspaceService(
-    ctx, ctx.remote.directoryPicker, workspaces, sessions, viewInstance.actions, notify,
+    ctx, ctx.remote.directoryPicker, workspaces, sessions, viewInstance.actions, notify, requestProjectEdit,
   )
   ctx.slots.provideRoot({
     hooks: { workspaces: workspaces.list },
@@ -177,11 +186,7 @@ export function apply(ctx: Context): void {
   ctx.effect(() => ctx.locale.register(NS, { zh, en }), 'ui-workspace: dictionaries')
   const shortcutControls = createWorkspaceShortcutControls()
 
-  const searchSessions: WorkspaceBrowserInjected['searchSessions'] = async (query, signal) => {
-    const result = await sessions.search(query, signal)
-    if (!result.ok) throw new Error(result.error.message)
-    return result.value
-  }
+  const searchSessions: WorkspaceBrowserInjected['searchSessions'] = (request, signal) => sessions.searchStream(request, signal)
 
   // Stable per-surface occupancy sources (the renderer's hook cache keys by
   // source identity): true while the surface's directory-flow hole is filled.
@@ -196,6 +201,7 @@ export function apply(ctx: Context): void {
   }
   const pickerFlowSource = flowSource('conversation.hero.workspace.directoryFlow')
   const factoryFlowSource = flowSource('workspace.picker.directoryFlow')
+  const dialogsFlowSource = flowSource('workspace.dialogs.directoryFlow')
   const openSession: WorkspaceBrowserInjected['open'] = (sessionId) => {
     uiWorkspace.openSession(sessionId)
   }
@@ -325,6 +331,20 @@ export function apply(ctx: Context): void {
   })
   // Local delta vs upstream: native Workspace creation is followed by Host membership restoration.
   const createWorkspace = createWorkspaceWithRestoredMembership(workspaces, ctx.remote.sessionGraphWorkspaces)
+  const editProjectInjected = (): EditProjectDialogInjected => ({
+    hooks: {
+      editProjectRequest, directoryFlow: dialogsFlowSource, hostInfo,
+      environments: workspaces.environments, unavailableDirectories: workspaces.unavailableDirectories,
+    },
+    settleEditProject: () => { editProjectRequest.set(null) },
+    checkFolders: (resources) => { void workspaces.checkResources(resources) },
+    saveProject: async ({ workspaceId, defaultEnvironmentId }, change) => {
+      if (change.title !== undefined) await workspaces.rename(workspaceId, change.title)
+      if (change.resources === undefined) return
+      await workspaces.updateEnvironment(defaultEnvironmentId, change.resources)
+      uiWorkspace.realignBlank(workspaceId)
+    },
+  })
   const browserInjected = (): WorkspaceBrowserInjected => ({
     // Explicit group actions keep their target; unscoped New Session inherits
     // the current Session Workspace before the recent-Workspace fallback.
@@ -334,7 +354,7 @@ export function apply(ctx: Context): void {
     searchResultLimit: sessions.searchResultLimit,
     requestSessionRename,
     notifyArchivedNotOpenable: () => { notify({ kind: 'archivedNotOpenable' }) },
-    renameWorkspace: async (workspaceId, title) => { await workspaces.rename(workspaceId, title) },
+    editProject: requestProjectEdit,
     deleteWorkspace: async (workspaceId) => { await workspaces.delete(workspaceId) },
     insertWorkspaceBefore: async (workspaceId, beforeWorkspaceId) => {
       await workspaces.insertBefore(workspaceId, beforeWorkspaceId)
@@ -411,6 +431,10 @@ export function apply(ctx: Context): void {
       name: 'shell.overlay', id: 'workspace.row-toast', inject: rowToastInjected,
       children: { 'workspace.toast': { kind: 'keyed', scope: 'root' } },
     }, RowActionToast)
+    yield ctx.slots.register({
+      name: 'shell.overlay', id: 'workspace.edit-project', locale: NS, inject: editProjectInjected,
+      children: { 'workspace.dialogs.directoryFlow': { kind: 'single', scope: 'root' } },
+    }, EditProjectDialog)
   })
   ctx.slots.inject('conversation.hero.workspace', () => ctx.slots.register(
     {

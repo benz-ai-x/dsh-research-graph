@@ -122,6 +122,22 @@ describe('Research Topics public Host interface', () => {
     expect(await restarted.invoke('list')).toEqual([created])
     expect(restarted.ctx.llm.stream).not.toHaveBeenCalled()
   })
+  it('prefers formal Workspace ownership when two Workspaces share a directory', async () => {
+    const root = await mkdtemp(join(tmpdir(), 'session-graph-topics-'))
+    cleanups.push(() => rm(root, { recursive: true, force: true }))
+    const host = await topicHost(root, cleanups)
+    host.workspaceDirectories['environment-b'] = '/a'
+    const source = await createSession(host.ctx, undefined, { meta: { cwd: '/a' } })
+    host.workspaces[1]!.sessionIds.push(source.id)
+    const topicId = '1bb797e8-16ad-4d78-8f41-c0a5efaf8451'
+    await host.invoke('write', { kind: 'create', topicId, title: '共享目录研究' })
+    await host.invoke('write', { kind: 'add', topicId, sessionIds: [source.id] })
+
+    expect((await host.invoke('read', { topicId })).sources).toMatchObject([{
+      sessionId: source.id, workspace: { id: 'b', title: 'Research B' },
+    }])
+  })
+
   it('keeps cross-Workspace references independent in two topics and retains them across restart', async () => {
     const root = await mkdtemp(join(tmpdir(), 'session-graph-topics-'))
     cleanups.push(() => rm(root, { recursive: true, force: true }))

@@ -124,8 +124,9 @@ export class ResearchTopicsService extends TypertRemoteService {
     const bySession = new Map<string, NonNullable<ResearchTopicReference['workspace']>>()
     const byPath = new Map<string, NonNullable<ResearchTopicReference['workspace']>>()
     for (const workspace of this.ctx.workspaceRegistry.list()) {
-      const label = { id: String(workspace.id), title: workspace.title.trim() || workspace.path }
-      if (!byPath.has(workspace.path)) byPath.set(workspace.path, label)
+      const path = this.ctx.workspaceRegistry.environments.mainDirectory(workspace.defaultEnvironmentId)
+      const label = { id: String(workspace.id), title: workspace.title.trim() || path }
+      if (!byPath.has(path)) byPath.set(path, label)
       for (const id of workspace.sessionIds) if (!bySession.has(id)) bySession.set(id, label)
     }
     return source => bySession.get(source.id) ?? (source.cwd === undefined ? undefined : byPath.get(source.cwd))

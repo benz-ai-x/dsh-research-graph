@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import type { SessionListState, SessionSummary } from '@deepseek-ai/dsh-api-session-controller/client'
+import type { SessionListState, SessionSearchItem, SessionSummary } from '@deepseek-ai/dsh-api-session-controller/client'
 import type { WorkspaceView } from '@deepseek-ai/dsh-api-workspace-controller/client'
 import type { SessionId } from '@deepseek-ai/dsh-session/types'
 import type { SessionStatusSnapshot } from '@deepseek-ai/dsh-client-ui-session-status/client'
 import type { WorkspaceFolderRecord } from '../src/workspace-folder.ts'
-import { currentRowSessionId, deriveGroups, folderViewKey, UNGROUPED_KEY } from '../src/client/workspace/tree.ts'
+import { currentRowSessionId, deriveGroups, deriveSearchResults, folderViewKey, UNGROUPED_KEY } from '../src/client/workspace/tree.ts'
 
 const id = (value: string): SessionId => value as SessionId
 
@@ -34,6 +34,7 @@ function listState(byId: Record<string, SessionSummary>): SessionListState {
 function workspace(value: string, sessionIds: string[]): WorkspaceView {
   return {
     workspaceId: value,
+    defaultEnvironmentId: `${value}-environment`,
     path: `/host/${value}`,
     title: `Workspace ${value}`,
     sessionIds: sessionIds.map(id),
@@ -195,5 +196,36 @@ describe('Workspace tree folders', () => {
     )
     expect(groups[0]?.folders[0]?.containsCurrent).toBe(true)
     expect(groups[0]?.folders[0]?.sessions.map(node => node.id)).toEqual(['s2'])
+  })
+})
+
+describe('Workspace streamed search results', () => {
+  it('retains the indexed title, field, snippet, and highlights', () => {
+    const hit: SessionSearchItem = {
+      sessionId: id('s1'),
+      title: 'Indexed title',
+      field: 'prompt',
+      snippet: 'before needle after',
+      highlights: [{ start: 7, end: 13 }],
+    }
+    const results = deriveSearchResults(
+      listState({ s1: session('s1', { title: '', displayTitle: '' }) }),
+      [workspace('w1', ['s1'])],
+      'needle',
+      [],
+      'default',
+      noStatuses,
+      { items: [hit], hasMore: true },
+      20,
+    )
+    expect(results.hasMore).toBe(true)
+    expect(results.items).toHaveLength(1)
+    expect(results.items[0]).toMatchObject({
+      id: id('s1'),
+      title: 'Indexed title',
+      field: 'prompt',
+      snippet: 'before needle after',
+      highlights: [{ start: 7, end: 13 }],
+    })
   })
 })

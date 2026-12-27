@@ -86,7 +86,7 @@ declare module '@deepseek-ai/cordis' {
       }
     }
     readonly remoteAccess: {
-      source: (scope: string, id: string, action?: import('@deepseek-ai/dsh-api-remote-access/client').RemoteEndpoint) => boolean
+      source: (scope: string, id: string, action?: import('@deepseek-ai/dsh-api-remote-access/client').RemoteEndpoint) => import('@deepseek-ai/dsh-client-ui-slots').HostObservable<boolean>
     }
     readonly sessionData: import('@deepseek-ai/dsh-session-data').SessionDataService
     readonly sessionPersistence: {
@@ -131,7 +131,7 @@ declare module '@deepseek-ai/cordis' {
     }
     readonly sessionController: {
       rename: (request: { readonly sessionId: import('@deepseek-ai/dsh-session/types').SessionId; readonly title: string }) => Promise<{ readonly title: string; readonly seq: number }>
-      page: (request: {
+      events: (request: {
         readonly address: { readonly kind: 'session'; readonly sessionId: import('@deepseek-ai/dsh-session/types').SessionId }
         readonly throughSeq: number
       }, signal: AbortSignal) => Promise<unknown>
@@ -174,10 +174,13 @@ declare module '@deepseek-ai/cordis' {
     }
     readonly workspaceRegistry: {
       readonly archivedSessionIds: readonly import('@deepseek-ai/dsh-session/types').SessionId[]
+      readonly environments: {
+        mainDirectory: (id: string) => string
+      }
       list: () => readonly {
         readonly id: import('@deepseek-ai/dsh-workspace/types').WorkspaceId
         readonly title: string
-        readonly path: string
+        readonly defaultEnvironmentId: string
         readonly sessionIds: readonly import('@deepseek-ai/dsh-session/types').SessionId[]
         attachSession: (sessionId: import('@deepseek-ai/dsh-session/types').SessionId) => Promise<void>
       }[]
@@ -196,6 +199,14 @@ declare module '@deepseek-ai/cordis' {
           readonly agentPreset?: string
         }
         readonly events: readonly { readonly type: string; readonly seq: number; readonly time: number; readonly data: unknown }[]
+        readonly cursor: number
+        readonly persistedEventCount?: import('@deepseek-ai/dsh-session/types').SessionLogOffset
+        readonly data: {
+          readEvents: (
+            start: import('@deepseek-ai/dsh-session/types').SessionLogOffset,
+            end?: import('@deepseek-ai/dsh-session/types').SessionLogOffset,
+          ) => Promise<readonly { readonly type: string; readonly seq: number; readonly time: number; readonly data: unknown }[]>
+        }
         [Symbol.dispose]: () => void
       }>
       listSessions: (signal?: AbortSignal) => Promise<readonly {

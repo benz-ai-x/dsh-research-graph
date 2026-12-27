@@ -84,10 +84,18 @@ describe('current Harness public APIs', () => {
       await mountSessionStore(ctx)
       const session = await createSession(ctx, undefined, { meta: { cwd: '/test' } })
       ctx.provide('sessionController', { resolveAgent: async () => ({ agent: { id: session.id, session } }) })
-      ctx.provide('workspaceRegistry', { archivedSessionIds: [], list: () => [] })
+      const workspaces = [
+        { id: 'directory-fallback', defaultEnvironmentId: 'environment-fallback', sessionIds: [] },
+        { id: 'formal-owner', defaultEnvironmentId: 'environment-owner', sessionIds: [session.id] },
+      ]
+      ctx.provide('workspaceRegistry', {
+        archivedSessionIds: [],
+        list: () => workspaces,
+        environments: { mainDirectory: (id: string) => id === 'environment-fallback' ? '/test' : '/owner' },
+      })
       const target = await sessionMergeDependenciesFromHarness(ctx)
         .resolveTarget(session.id, new AbortController().signal)
-      expect(target).toMatchObject({ targetSessionId: session.id, cwd: '/test', events: [] })
+      expect(target).toMatchObject({ targetSessionId: session.id, workspaceId: 'formal-owner', cwd: '/test', events: [] })
       session.append('turn/start', { turn: 1 })
       expect(target.events).toEqual([])
     } finally {

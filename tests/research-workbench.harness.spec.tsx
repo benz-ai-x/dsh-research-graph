@@ -87,7 +87,7 @@ describe('Research Workbench user actions', () => {
     const byId = Object.fromEntries(['a', 'b', 'archived', 'blank', 'subagent'].map(id => [id, { id, displayTitle: `${id} 的讨论`, cwd: `/${id}`, blank: id === 'blank', origin: id === 'subagent' ? 'subagent' : undefined }]))
     const props = { t, mergeResearchSessions: merge, topics: client.topics,
       useSessions: (select: (value: unknown) => unknown) => select({ ids: Object.keys(byId), byId }),
-      useWorkspaces: (select: (value: unknown) => unknown) => select({ archivedSessionIds: ['archived'], items: ['a', 'b', 'research'].map(id => ({ workspaceId: id, title: `${id} 工作区`, path: `/${id}`, sessionIds: [id] })) }),
+      useWorkspaces: (select: (value: unknown) => unknown) => select({ archivedSessionIds: ['archived'], items: ['a', 'b', 'research'].map(id => ({ workspaceId: id, defaultEnvironmentId: `${id}-environment`, title: `${id} 工作区`, path: `/${id}`, sessionIds: [id] })) }),
     } as unknown as GraphViewProps
     const complete = vi.fn()
     function Entry() {
@@ -129,7 +129,7 @@ describe('Research Workbench user actions', () => {
         groups: [{ id: 'research', name: '研究供应商', models: [{ id: 'synthesizer', name: '综合者' }] }],
       }) },
       useSessions: (select: (value: unknown) => unknown) => select({ ids: ['a', 'b'], byId }),
-      useWorkspaces: (select: (value: unknown) => unknown) => select({ archivedSessionIds: [], items: ['research'].map(id => ({ workspaceId: id, title: `${id} 工作区`, path: `/${id}`, sessionIds: [] })) }),
+      useWorkspaces: (select: (value: unknown) => unknown) => select({ archivedSessionIds: [], items: ['research'].map(id => ({ workspaceId: id, defaultEnvironmentId: `${id}-environment`, title: `${id} 工作区`, path: `/${id}`, sessionIds: [] })) }),
     } as unknown as GraphViewProps
     const complete = vi.fn()
     render(<KnowledgeProvider {...client} t={t}>
@@ -161,7 +161,7 @@ describe('Research Workbench user actions', () => {
     const byId = Object.fromEntries(['a', 'b'].map(id => [id, { id, displayTitle: `${id} 的讨论`, cwd: `/${id}`, blank: false }]))
     const props = { t, mergeResearchSessions: merge, topics: client.topics,
       useSessions: (select: (value: unknown) => unknown) => select({ ids: ['a', 'b'], byId }),
-      useWorkspaces: (select: (value: unknown) => unknown) => select({ archivedSessionIds: [], items: ['research'].map(id => ({ workspaceId: id, title: `${id} 工作区`, path: `/${id}`, sessionIds: [] })) }),
+      useWorkspaces: (select: (value: unknown) => unknown) => select({ archivedSessionIds: [], items: ['research'].map(id => ({ workspaceId: id, defaultEnvironmentId: `${id}-environment`, title: `${id} 工作区`, path: `/${id}`, sessionIds: [] })) }),
     } as unknown as GraphViewProps
     const complete = vi.fn()
     render(<KnowledgeProvider {...client} t={t}>
@@ -190,7 +190,7 @@ describe('Research Workbench user actions', () => {
     const api: ResearchReuseApi = { prepare: vi.fn(async () => record), submit: vi.fn(async () => ({ ...record, stage: 'accepted', targetCreated: true, acceptedAt: 2000 })),
       read: vi.fn(async () => record), forSession: vi.fn(async () => []), relations: vi.fn(async () => []) }
     const open = vi.fn()
-    render(<ResearchReuseProvider api={api} workspaces={[{ workspaceId: 'b', title: '工作区 B', path: '/b', sessionIds: [], createdAt: '', updatedAt: '' } as never]}
+    render(<ResearchReuseProvider api={api} workspaces={[{ workspaceId: 'b', defaultEnvironmentId: 'b-environment', title: '工作区 B', path: '/b', sessionIds: [], createdAt: '', updatedAt: '' } as never]}
       viewedId={'a' as SessionId} openSession={open} stayInResearch t={t}><KnowledgeProvider {...client} t={t}>
       <KnowledgeReader card={card} read={client.read} t={t} /></KnowledgeProvider></ResearchReuseProvider>)
     fireEvent.change(screen.getByRole('combobox', { name: '修订版本' }), { target: { value: old.revisionId } })

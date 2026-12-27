@@ -17,7 +17,7 @@ import { mountSessionStore } from './session-store.ts'
 interface TopicHostWorkspace {
   id: string
   title: string
-  path: string
+  defaultEnvironmentId: string
   sessionIds: string[]
   attachSession(sessionId: string): Promise<void>
 }
@@ -41,15 +41,20 @@ export async function topicHost(
   await ctx.plugin(TypertRegistry)
   await ctx.plugin(SqliteSessionQueryEngine, { path: ':memory:', openAt: 'never' })
   const workspaces = [
-    { id: 'a', title: 'Research A', path: '/a', sessionIds: [] as string[] },
-    { id: 'b', title: 'Research B', path: '/b', sessionIds: [] as string[] },
+    { id: 'a', title: 'Research A', defaultEnvironmentId: 'environment-a', sessionIds: [] as string[] },
+    { id: 'b', title: 'Research B', defaultEnvironmentId: 'environment-b', sessionIds: [] as string[] },
   ].map(row => Object.assign(row, {
     attachSession: async (sessionId: string) => {
       if (!row.sessionIds.includes(sessionId)) row.sessionIds.push(sessionId)
     },
   }))
+  const workspaceDirectories: Record<string, string> = { 'environment-a': '/a', 'environment-b': '/b' }
   const archivedSessionIds: string[] = []
-  ctx.provide('workspaceRegistry', { list: () => workspaces, archivedSessionIds })
+  ctx.provide('workspaceRegistry', {
+    list: () => workspaces,
+    archivedSessionIds,
+    environments: { mainDirectory: (id: string) => workspaceDirectories[id]! },
+  })
   ctx.provide('llm', { stream: vi.fn(() => { throw new Error('Topics must not call a model') }) })
   // The released branch flow adopts its persisted seed through agents.resume.
   ctx.provide('agents', { get: () => undefined, resume: vi.fn(async () => {}) })
@@ -71,5 +76,5 @@ export async function topicHost(
     namespace: 'sessionGraphFolders', method, args: request === undefined ? {} : { request },
     peer: ownerPeer(ctx), signal,
   })
-  return { ctx, workspaces, archivedSessionIds, invoke, invokeFolders }
+  return { ctx, workspaces, workspaceDirectories, archivedSessionIds, invoke, invokeFolders }
 }

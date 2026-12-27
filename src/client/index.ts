@@ -51,7 +51,7 @@ export type { GraphViewInjected, GraphViewProps } from './GraphView.tsx'
  * absent: it is provided by this package's own workspace half, so waiting for
  * it here would deadlock the fiber.
  */
-export const inject = ['slots', 'sessions', 'workspaces', 'locale', 'remote', 'remote.session', 'uiSession.sessionStatus']
+export const inject = ['slots', 'sessions', 'workspaces', 'locale', 'remote', 'remote:session', 'uiSession:sessionStatus']
 
 const SESSION_GRAPH_REMOTE: TypertRemoteContribution = {
   package: SESSION_DIGEST_REMOTE.package,
@@ -410,20 +410,20 @@ export async function apply(ctx: Context): Promise<() => Promise<void>> {
       'workspaces',
       'uiWorkspace',
       'locale',
-      'remote.session',
-      'remote.models',
-      'remote.sessionGraphDigest',
-      'remote.sessionGraphTitle',
-      'remote.sessionGraphMerge',
-      'remote.sessionGraphHistory',
-      'remote.sessionGraphSearch',
-      'remote.sessionGraphTopics',
-      'remote.sessionGraphFolders',
-      'remote.sessionGraphWorkspaces',
-      'remote.sessionGraphKnowledge',
-      'remote.sessionGraphReuse',
-      'remote.sessionGraphBranch',
-      'remote.sessionGraphBranchOrigin',
+      'remote:session',
+      'remote:models',
+      'remote:sessionGraphDigest',
+      'remote:sessionGraphTitle',
+      'remote:sessionGraphMerge',
+      'remote:sessionGraphHistory',
+      'remote:sessionGraphSearch',
+      'remote:sessionGraphTopics',
+      'remote:sessionGraphFolders',
+      'remote:sessionGraphWorkspaces',
+      'remote:sessionGraphKnowledge',
+      'remote:sessionGraphReuse',
+      'remote:sessionGraphBranch',
+      'remote:sessionGraphBranchOrigin',
     ],
     registerUi,
   )

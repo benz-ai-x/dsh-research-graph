@@ -75,6 +75,9 @@ for (const [face, entries] of [
     typeRoots: [resolve(root, 'node_modules/@types'), resolve(root, 'scripts/types')],
     types: ['node'],
     noEmit: true,
+    // Source calls still check every consumed API under the upstream declaration
+    // policy; only published plugin declarations retain strict library checking.
+    skipLibCheck: face.startsWith('Published') ? false : upstream.options.skipLibCheck,
     incremental: false,
     composite: false,
   })

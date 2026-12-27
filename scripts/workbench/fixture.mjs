@@ -193,6 +193,7 @@ export function apply(ctx) {
         sources.push({ sessionId, title, workspaceId: String(workspace.id), beforeEvents: (await inspectSession(ctx, sessionId)).events.length })
       }
       const targetWorkspace = spaces[2]
+      const targetPath = ctx.workspaceRegistry.environments.mainDirectory(targetWorkspace.defaultEnvironmentId)
       const { sessionId: targetSessionId } = await ctx.sessionController.create({ workspaceId: targetWorkspace.id })
       await ctx.sessionController.selectModel({ sessionId: targetSessionId, provider, model })
       const projection = await ctx.sessionGraphMerge.submit({ operationId: randomUUID(), sourceIds: sources.map(source => source.sessionId),
@@ -200,11 +201,11 @@ export function apply(ctx) {
       await completed(targetSessionId)
       await ctx.sessionController.rename({ sessionId: targetSessionId, title: '汇聚：缓存性能与权限边界' })
       const target = await inspectSession(ctx, targetSessionId)
-      if (target.meta.cwd !== targetWorkspace.path || target.meta.parentSession !== undefined) throw new Error('Cross-workspace Merge target has an unexpected location or parent')
+      if (target.meta.cwd !== targetPath || target.meta.parentSession !== undefined) throw new Error('Cross-workspace Merge target has an unexpected location or parent')
       for (const source of sources) if ((await inspectSession(ctx, source.sessionId)).events.length !== source.beforeEvents) throw new Error('Cross-workspace Merge modified a source')
       if (projection.sources.map(source => source.sessionId).join(',') !== sources.map(source => source.sessionId).join(',')) throw new Error('Cross-workspace capture did not match the selected sources')
       await ctx.sessionGraphTopics.write({ kind: 'add', topicId, sessionIds: [...sources.map(source => source.sessionId), targetSessionId] }, signal)
-      crossWorkspace = { topicId, sources, targetSessionId, targetWorkspaceId: String(targetWorkspace.id), targetPath: targetWorkspace.path, projection }
+      crossWorkspace = { topicId, sources, targetSessionId, targetWorkspaceId: String(targetWorkspace.id), targetPath, projection }
       await writeFile(join(root, 'cross-workspace.json'), JSON.stringify(crossWorkspace, null, 2))
     }
     let exploration

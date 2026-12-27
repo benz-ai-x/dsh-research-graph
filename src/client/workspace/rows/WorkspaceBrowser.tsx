@@ -24,7 +24,7 @@ import {
   IconWorkspaceTreeOutlineRegular, Menu, Modal, Tooltip,
 } from '@deepseek-ai/dsh-client-ui-primitives'
 import type {
-  SessionListState, SessionSearchResultItem,
+  SessionListState, SessionSearchArchived, SessionSearchItem,
 } from '@deepseek-ai/dsh-api-session-controller/client'
 import type { WorkspaceId, WorkspaceView } from '@deepseek-ai/dsh-api-workspace-controller/client'
 // Local delta vs upstream: inline the controller's default-workspace helper.
@@ -53,7 +53,7 @@ import css from './WorkspaceBrowser.module.css'
 const EXPAND_SLIDE_MS = 300
 /** Pause between the latest keystroke and a Host content-search request. */
 const SEARCH_DEBOUNCE_MS = 250
-/** `session.search` wire bound, measured in JavaScript UTF-16 code units. */
+/** `session.searchStream` wire bound, measured in JavaScript UTF-16 code units. */
 const SEARCH_QUERY_MAX_CODE_UNITS = 500
 /** Non-blank Session rows visible per Workspace while no Session raises its watermark. */
 const SESSION_WATERMARK_BASE = 5
@@ -109,7 +109,7 @@ function raiseWatermarks(
   return raised
 }
 
-/** Keep controlled input and RPC payload inside the session.search wire contract. */
+/** Keep controlled input and RPC payload inside the session.searchStream wire contract. */
 function sanitizeSearchQuery(value: string): string {
   const withoutNul = value.replaceAll('\0', '')
   if (withoutNul.length <= SEARCH_QUERY_MAX_CODE_UNITS) return withoutNul
@@ -298,8 +298,8 @@ type SessionTreeProps = Pick<
   rowState: SessionRowState
   /** Switch the archived filter back to the default hide-archived view. */
   onLeaveArchivedOnly: () => void
-  /** Open the browser-owned rename dialog for a real Workspace group. */
-  onRenameRequest: (workspaceId: WorkspaceId, currentTitle: string) => void
+  /** Open the Edit workspace dialog for a real Workspace group. */
+  onEditRequest: (workspaceId: WorkspaceId) => void
   /** Open the browser-owned delete-confirmation dialog for a real Workspace group. */
   onDeleteRequest: (workspaceId: WorkspaceId, currentTitle: string) => void
   /** Open the browser-owned folder dialogs for a real Workspace group. */
@@ -350,11 +350,10 @@ function allSessionsArchived(
 /**
  * Local delta vs upstream: one real Workspace row of the tree, bound to the
  * Workspace-wide archive (DSH 0.2.3-alpha.4 "archive all sessions"). Upstream
- * registers `workspace.archiveAllSessions` as a context-menu action and
- * rechecks access when its menu opens; this older shell builds the row menu
- * itself, so the row reads the calling Peer's grant for the endpoint through
- * the standard Workspace access hook and passes the action between Rename and
- * Delete, in upstream's order. Without the grant the entry is absent.
+ * registers `workspace.edit` and `workspace.archiveAllSessions` as context-menu
+ * actions and rechecks access when its menu opens; this older shell builds the
+ * row menu itself, so the row reads the calling Peer's grants through the
+ * standard Workspace access hook. Entries without their grant are absent.
  */
 function ArchiveAllProjectRow({
   workspaceId, allArchived, archiveAllSessions, useWorkspaceAccess, actions, ...rest
@@ -366,12 +365,14 @@ function ArchiveAllProjectRow({
   readonly useWorkspaceAccess: SessionTreeProps['useWorkspaceAccess']
   readonly actions: Omit<NonNullable<ComponentProps<typeof ProjectRowItem>['actions']>, 'archiveAllSessions'>
 }) {
+  const edit = useWorkspaceAccess(workspaceId, 'workspace/rename') ? actions.edit : undefined
   const allowed = useWorkspaceAccess(workspaceId, 'workspace/archiveAllSessions')
   return (
     <ProjectRowItem
       {...rest}
       actions={{
         ...actions,
+        edit,
         archiveAllSessions: allowed
           ? { disabled: allArchived, run: () => { archiveAllSessions(workspaceId) } }
           : undefined,
@@ -385,7 +386,7 @@ function SessionTree({
   list, useSessionStatus, startSession, open, writeFolder, workspaces, ungroupedSessionIds,
   rowState, onLeaveArchivedOnly, archiveAllSessions, useWorkspaceAccess,
   workspaceReady, animationResetKey, usePanelInfo,
-  onRenameRequest, onDeleteRequest, onSessionRenameRequest,
+  onEditRequest, onDeleteRequest, onSessionRenameRequest,
   onFolderCreateRequest, onFolderRenameRequest, onFolderDeleteRequest,
   renderSlot,
   insertWorkspaceBefore,
@@ -702,7 +703,7 @@ function SessionTree({
               archiveAllSessions={archiveAllSessions}
               useWorkspaceAccess={useWorkspaceAccess}
               actions={{
-                rename: () => { onRenameRequest(workspaceId, group.label) },
+                edit: () => { onEditRequest(workspaceId) },
                 delete: () => { onDeleteRequest(workspaceId, group.label) },
                 // Local delta vs upstream: folders are created from the Workspace
                 // row menu.
@@ -987,10 +988,16 @@ function FlatList({
 
 interface RemoteSearchState {
   query: string
-  status: 'idle' | 'loading' | 'ready' | 'error'
-  items: readonly SessionSearchResultItem[]
+  /** `loading` may already carry the hits streamed so far. */
+  status: 'idle' | 'loading' | 'ready' | 'unavailable' | 'error'
+  items: readonly SessionSearchItem[]
   hasMore: boolean
+  /** Whether the Host search covered all searchable history. */
+  complete: boolean
 }
+
+/** Which archived Sessions the Host search returns under each sidebar archived filter. */
+const ARCHIVED_SEARCH: Record<ArchivedFilter, SessionSearchArchived> = { default: 'exclude', show: 'include', only: 'only' }
 
 /** Flat search body: local metadata matches plus the current Host result page. */
 function SearchResults({
@@ -1020,9 +1027,9 @@ function SearchResults({
   const panelActive = usePanelInfo(info => info.activePanelId !== null)
   const list = useSessions(s => s)
   const statuses = useSessionStatus(s => s)
-  const currentRemote = remote.query === query
+  const currentRemote: RemoteSearchState = remote.query === query
     ? remote
-    : { query, status: 'loading' as const, items: [], hasMore: false }
+    : { query, status: 'loading' as const, items: [], hasMore: false, complete: true }
   const results = useMemo(
     () => deriveSearchResults(
       list,
@@ -1071,8 +1078,15 @@ function SearchResults({
             ))}
           </div>
         )}
-        {!pending && results.items.length === 0 && (
+        {!pending && results.items.length === 0 && currentRemote.status === 'unavailable' && (
+          <div className={css.empty}>{t('search.metadataOnly')}</div>
+        )}
+        {!pending && results.items.length === 0 && currentRemote.complete
+          && (currentRemote.status === 'ready' || currentRemote.status === 'error') && (
           <div className={css.empty}>{t('search.noMatches')}</div>
+        )}
+        {!pending && !currentRemote.complete && (
+          <div className={css.searchStatus} role="status">{t('search.unavailable')}</div>
         )}
         {results.hasMore && (
           <div className={css.searchStatus}>
@@ -1093,6 +1107,7 @@ function SearchResults({
  */
 export function WorkspaceBrowser({
   wide,
+  collapsed,
   usePanelInfo,
   expandSidebar,
   useSessions,
@@ -1104,7 +1119,7 @@ export function WorkspaceBrowser({
   open,
   requestSessionRename,
   notifyArchivedNotOpenable,
-  renameWorkspace,
+  editProject,
   deleteWorkspace,
   insertWorkspaceBefore,
   unarchiveSession,
@@ -1285,6 +1300,7 @@ export function WorkspaceBrowser({
     status: 'idle',
     items: [],
     hasMore: false,
+    complete: true,
   })
   const searchRoot = useRef<HTMLDivElement | null>(null)
   const searchInput = useRef<HTMLInputElement | null>(null)
@@ -1355,76 +1371,50 @@ export function WorkspaceBrowser({
     return () => { document.removeEventListener('click', onClick) }
   }, [normalizedQuery, wide, searchExpanded, searchOnExpand])
 
+  const archivedSearch = ARCHIVED_SEARCH[archivedFilter]
+  // The Host filters archived Sessions when the search starts, so a changed archive set searches again unless
+  // archived Sessions are included either way.
+  const searchedArchive = archivedSearch === 'include' ? undefined : archivedSessionIds
   useEffect(() => {
-    if (normalizedQuery === '') {
-      setRemoteSearch({ query: '', status: 'idle', items: [], hasMore: false })
+    if (collapsed || normalizedQuery === '') {
+      setRemoteSearch({ query: '', status: 'idle', items: [], hasMore: false, complete: true })
       return
     }
     const controller = new AbortController()
-    setRemoteSearch({
-      query: normalizedQuery,
-      status: 'loading',
-      items: [],
-      hasMore: false,
-    })
+    const base = { query: normalizedQuery }
+    setRemoteSearch({ ...base, status: 'loading', items: [], hasMore: false, complete: true })
     const timer = window.setTimeout(() => {
-      searchSessions(normalizedQuery, controller.signal).then((result) => {
+      const run = async (): Promise<void> => {
+        const fresh = new Map<SessionId, SessionSearchItem>()
+        const frames = searchSessions({ ...base, archived: archivedSearch }, controller.signal)
+        for await (const frame of frames) {
+          if (controller.signal.aborted) return
+          if (frame.type === 'matches') {
+            for (const item of frame.items) fresh.set(item.sessionId, item)
+            setRemoteSearch({ ...base, status: 'loading', items: [...fresh.values()], hasMore: false, complete: true })
+          } else {
+            setRemoteSearch({
+              ...base,
+              status: frame.available ? 'ready' : 'unavailable',
+              items: [...fresh.values()],
+              hasMore: frame.hasMore,
+              complete: frame.complete,
+            })
+          }
+        }
+      }
+      run().catch(() => {
         if (controller.signal.aborted) return
-        setRemoteSearch({
-          query: normalizedQuery,
-          status: 'ready',
-          items: result.items,
-          hasMore: result.hasMore,
-        })
-      }).catch(() => {
-        if (controller.signal.aborted) return
-        setRemoteSearch({
-          query: normalizedQuery,
-          status: 'error',
-          items: [],
-          hasMore: false,
-        })
+        setRemoteSearch(previous => ({
+          ...previous, ...base, status: 'error', complete: true, hasMore: false,
+        }))
       })
     }, SEARCH_DEBOUNCE_MS)
     return () => {
       window.clearTimeout(timer)
       controller.abort()
     }
-  }, [normalizedQuery, searchSessions])
-
-  // Rename dialog (browser-owned so it outlives row unmounts during collapse).
-  // The stored title decides whether confirming is a real rename; the draft is
-  // seeded with the label on screen. They differ for a Workspace still
-  // carrying its automatic title, so confirming the prefill pins that name.
-  const [renameTarget, setRenameTarget] = useState<{ workspaceId: WorkspaceId; storedTitle: string } | null>(null)
-  const [renameDraft, setRenameDraft] = useState('')
-  const [renaming, setRenaming] = useState(false)
-  const [renameError, setRenameError] = useState<string | null>(null)
-  const renameTrimmed = renameDraft.trim()
-  // Self is excluded by identity, not by title: the draft is seeded with the
-  // localized label, which for an automatically titled Workspace equals its
-  // own displayed title without being a conflict with itself.
-  const renameDuplicate = renameTarget !== null && renameTrimmed !== ''
-    && workspaces.some(w => w.workspaceId !== renameTarget.workspaceId && w.title === renameTrimmed)
-  const renameBlocked = renaming || renameTrimmed === ''
-    || renameTarget === null || renameTrimmed === renameTarget.storedTitle || renameDuplicate
-  const closeRename = () => {
-    if (renaming) return
-    setRenameTarget(null)
-    setRenameError(null)
-  }
-  const confirmRename = () => {
-    if (renameBlocked) return
-    setRenaming(true)
-    setRenameError(null)
-    renameWorkspace(renameTarget.workspaceId, renameTrimmed).then(() => {
-      setRenaming(false)
-      setRenameTarget(null)
-    }).catch((reason: unknown) => {
-      setRenaming(false)
-      setRenameError(reason instanceof Error ? reason.message : String(reason))
-    })
-  }
+  }, [collapsed, normalizedQuery, archivedSearch, searchedArchive, searchSessions])
 
   // The search results' restore button; the row actions own the rest of the
   // Session verbs as slot entries.
@@ -1746,14 +1736,7 @@ export function WorkspaceBrowser({
                 onSessionRevealed={acknowledgeSessionReveal}
                 home={home}
                 t={t}
-                onRenameRequest={(workspaceId, displayTitle) => {
-                  setRenameTarget({
-                    workspaceId,
-                    storedTitle: storedWorkspaces.find(w => w.workspaceId === workspaceId)?.title ?? displayTitle,
-                  })
-                  setRenameDraft(displayTitle)
-                  setRenameError(null)
-                }}
+                onEditRequest={(workspaceId) => { editProject(workspaceId) }}
                 onDeleteRequest={(workspaceId, title) => {
                   setDeleteTarget({ workspaceId, title })
                   setDeleteError(null)
@@ -1775,41 +1758,6 @@ export function WorkspaceBrowser({
               />
             ))}
       </div>
-
-      <Modal
-        open={renameTarget !== null}
-        onClose={closeRename}
-        closeLabel={t('close')}
-        title={t('rename.workspace.title')}
-        footer={(
-          <>
-            <Button variant="outline" disabled={renaming} onClick={closeRename}>{t('cancel')}</Button>
-            <Button variant="primary" disabled={renameBlocked} onClick={confirmRename}>{t('rename')}</Button>
-          </>
-        )}
-      >
-        <input
-          className={css.renameInput}
-          value={renameDraft}
-          aria-label={t('field.workspaceName')}
-          data-modal-autofocus
-          disabled={renaming}
-          onFocus={(e) => { e.target.select() }}
-          onChange={(e) => { setRenameDraft(e.target.value); setRenameError(null) }}
-          onCompositionStart={() => { composingRef.current = true }}
-          onCompositionEnd={() => { composingRef.current = false }}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' && !composingRef.current) {
-              e.preventDefault()
-              confirmRename()
-            }
-          }}
-        />
-        {renameDuplicate && (
-          <div className={css.renameError} role="alert">{t('conflict.named', { name: renameTrimmed })}</div>
-        )}
-        {renameError !== null && <div className={css.renameError} role="alert">{renameError}</div>}
-      </Modal>
 
       <Modal
         open={deleteTarget !== null}

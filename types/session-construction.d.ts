@@ -7,6 +7,9 @@
  */
 import type { SessionEvent, SessionHeader, SessionId, SessionLogOffset, SessionOrigin } from '@deepseek-ai/dsh-session/types'
 
+export type { SessionLogOffset } from '@deepseek-ai/dsh-session/types'
+export declare function SessionLogOffset(value: number): SessionLogOffset
+
 export interface SessionHeaderMeta {
   readonly cwd?: string
   readonly parentSession?: SessionId
