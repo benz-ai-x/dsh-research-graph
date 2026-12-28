@@ -18,8 +18,8 @@ Detailed installation, research workflows, troubleshooting, and limits for DSH R
 Research Graph runs as a plugin inside DSH Web and DSH Desktop, and each plugin release runs only on the DSH version it was built for. Check yours with `dsh --version` and pick the matching command below; see [Compatibility](#compatibility) for other Host versions. These commands assume `dsh` and `pnpm` are on your `PATH`; see [Install](#install) for `npx`, source-checkout, and Desktop commands. Stop any running `dsh web` before installing.
 
 ```sh
-# DSH 0.2.2-rc.5 (npm `latest`), Node.js `>=24.9.0`
-dsh plugin --profile web add @benz-ai-x/dsh-research-graph@0.2.2-rc.5
+# DSH 0.4.0-rc.1 (npm `latest`), Node.js `^24.22.3 || >=26.13.1`
+dsh plugin --profile web add @benz-ai-x/dsh-research-graph@0.4.0-rc.1
 dsh web
 ```
 
@@ -35,7 +35,7 @@ Open the one-time authenticated URL printed by the command; do not share its tok
 2. Select a node, read **Original**, and choose **Save as knowledge** on a completed turn.
 3. Open the saved card in **Knowledge**, inspect its sources, and choose **Continue discussion** to preview the materials for another question.
 
-Plugin **0.4.0-rc.1** for DSH `0.4.0-rc.1` is available through npm `next`; npm `latest` resolves to **0.2.2-rc.5**, the release built for DSH `0.2.2-rc.5`. The pinned commands avoid installing a release built for another DSH version. See [Install and upgrade](#install) for local archives, Desktop installation, and migration from the previous package name.
+Plugin **0.4.0-rc.1** for DSH `0.4.0-rc.1` is available through npm `next` and `latest`, both resolving to the same release. The pinned commands avoid installing a release built for another DSH version. See [Install and upgrade](#install) for local archives, Desktop installation, and migration from the previous package name.
 
 ## Research workflow
 
@@ -103,7 +103,7 @@ The research workflow shipped in `0.1.5-rc.1`; `0.1.5-rc.2` adds the first UI/UX
 
 </details>
 
-Published prereleases use npm `next`; npm `latest` currently resolves to `0.2.2-rc.5`, the release built for DSH `0.2.2-rc.5`. The commands below pin the exact matching version. To install a local build, run `pnpm install --frozen-lockfile` and `pnpm pack --pack-destination .artifacts` in this repository, then use `dsh plugin --profile web add /absolute/path/plugin.tgz`.
+Published prereleases use npm `next`; npm `latest` currently also resolves to `0.4.0-rc.1`, the release built for DSH `0.4.0-rc.1`. The commands below pin the exact matching version. To install a local build, run `pnpm install --frozen-lockfile` and `pnpm pack --pack-destination .artifacts` in this repository, then use `dsh plugin --profile web add /absolute/path/plugin.tgz`.
 
 ## FAQ
 

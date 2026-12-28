@@ -76,7 +76,7 @@ If Research Graph helps you find or converge discussions, [star the project](htt
 
 | Item | Details |
 | --- | --- |
-| Plugin release | [0.4.0-rc.1](https://github.com/benz-ai-x/dsh-research-graph/releases/tag/v0.4.0-rc.1) for DSH `0.4.0-rc.1` (npm `next`) · [0.2.2-rc.5](https://github.com/benz-ai-x/dsh-research-graph/releases/tag/v0.2.2-rc.5) for DSH `0.2.2-rc.5` (npm `latest`) |
+| Plugin release | [0.4.0-rc.1](https://github.com/benz-ai-x/dsh-research-graph/releases/tag/v0.4.0-rc.1) for DSH `0.4.0-rc.1` (npm `next` and `latest`) |
 | Required Host | **The DSH version the installed plugin release was built for**: `0.4.0-rc.1` with Node.js `^24.22.3 \|\| >=26.13.1`, or `0.2.2-rc.5` with Node.js `>=24.9.0` · Web and Desktop |
 | Data | Research records and Workspace folders live on the DSH Host; view preferences and working positions stay in the browser, and Topic arrangements require explicit saving |
 | Model calls | Browsing, manual capture, and export make no model call; AI generation and new discussions use models on demand |
@@ -109,8 +109,8 @@ Browsing, searching, manual capture, and Markdown export make no model call. AI 
 Each plugin release runs only on the DSH version it was built for. Check yours with `dsh --version`, stop any running `dsh web`, then install the matching release with both `dsh` and `pnpm` on your `PATH`:
 
 ```sh
-# DSH 0.2.2-rc.5 (npm `latest`)
-dsh plugin --profile web add @benz-ai-x/dsh-research-graph@0.2.2-rc.5
+# DSH 0.4.0-rc.1 (npm `latest`)
+dsh plugin --profile web add @benz-ai-x/dsh-research-graph@0.4.0-rc.1
 dsh web
 ```
 
@@ -134,13 +134,13 @@ Install a release that matches your DSH Host with `dsh plugin --profile web add 
 
 | Plugin release | Required DSH | Notes |
 | --- | --- | --- |
-| `0.4.0-rc.1` | `0.4.0-rc.1` | Current release — adapts to Workspace environments, streamed Session search, stored-prefix Historical Branches, and the expanded Workspace editor; requires Node.js `^24.22.3 \|\| >=26.13.1`; npm `next` |
+| `0.4.0-rc.1` | `0.4.0-rc.1` | Current release — adapts to Workspace environments, streamed Session search, stored-prefix Historical Branches, and the expanded Workspace editor; requires Node.js `^24.22.3 \|\| >=26.13.1`; npm `next` and `latest` |
 | `0.3.0-alpha.1` | `0.3.0-alpha.1` | Previous release — adapts to service-bound Session Data and asynchronous Session Projections, and supports rewind Sessions in existing Canvas workflows; requires Node.js `^24.22.3 \|\| >=26.13.1` |
 | `0.2.3-alpha.4.1` | `0.2.3-alpha.4` | Adds the Workspace **Archive all sessions** action to the vendored sidebar; requires Node.js `^24.22.3 \|\| >=26.13.1` |
 | `0.2.3-alpha.3.1` | `0.2.3-alpha.3` | Adds project/feedback/release links and real-interface demos; requires Node.js `^24.22.3 \|\| >=26.13.1` |
 | `0.2.3-alpha.3` | `0.2.3-alpha.3` | Adapts to React 19 and Side Conversation boundaries; requires Node.js `^24.22.3 \|\| >=26.13.1` |
 | `0.2.3-alpha.2` | `0.2.3-alpha.2` | Retires plugin-owned Session Backup/Restore; requires Node.js `^24.22.3 \|\| >=26.13.1` |
-| `0.2.2-rc.5` | `0.2.2-rc.5` | DSH rc.5 adaptation with provider-refusal regression coverage; requires Node.js `>=24.9.0`; npm `latest` |
+| `0.2.2-rc.5` | `0.2.2-rc.5` | DSH rc.5 adaptation with provider-refusal regression coverage; requires Node.js `>=24.9.0` |
 | `0.2.2-rc.3.5` | `0.2.2-rc.3` | Host-linked extraction model selection plus richer Knowledge Card filtering, badges, and grouped source reading; requires Node.js `>=24.9.0` |
 | `0.2.2-rc.3.4` | `0.2.2-rc.3` | Reviewed Selected Session extraction with exact sources; requires Node.js `>=24.9.0` |
 | `0.2.2-rc.3.3` | `0.2.2-rc.3` | Native Session backup and on-demand restore with Workspace-aware filenames and no overwriting; requires Node.js `>=24.9.0` |

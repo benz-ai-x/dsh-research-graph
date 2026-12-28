@@ -18,8 +18,8 @@
 研图作为插件运行在 DSH Web 与 DSH Desktop 中，每个插件版本只能在它所适配的 DSH 版本上运行。先用 `dsh --version` 确认宿主版本并选择下方对应命令；其他宿主版本请先查[兼容性](#兼容性)。下方命令假定 `dsh` 与 `pnpm` 已在 `PATH` 中；使用 `npx`、源码或桌面端时参阅[安装](#安装)。安装前先停止正在运行的 `dsh web`。
 
 ```sh
-# DSH 0.2.2-rc.5（npm `latest`），Node.js `>=24.9.0`
-dsh plugin --profile web add @benz-ai-x/dsh-research-graph@0.2.2-rc.5
+# DSH 0.4.0-rc.1（npm `latest`），Node.js `^24.22.3 || >=26.13.1`
+dsh plugin --profile web add @benz-ai-x/dsh-research-graph@0.4.0-rc.1
 dsh web
 ```
 
@@ -35,7 +35,7 @@ dsh web
 2. 选择一个节点并阅读**原文**，从已完成轮次点击**保存为知识**。
 3. 在**知识库**打开卡片，核对来源后选择**继续讨论**，预览要带入的材料。
 
-适配 DSH `0.4.0-rc.1` 的插件 **0.4.0-rc.1** 使用 npm `next` 标签；npm `latest` 解析为 **0.2.2-rc.5**，即适配 DSH `0.2.2-rc.5` 的版本。固定版本可避免装入为其他 DSH 版本构建的插件。[安装与升级说明](#安装)包含本地归档、桌面端安装和旧包迁移步骤。
+适配 DSH `0.4.0-rc.1` 的插件 **0.4.0-rc.1** 使用 npm `next` 与 `latest` 标签，二者均解析为这一版本。固定版本可避免装入为其他 DSH 版本构建的插件。[安装与升级说明](#安装)包含本地归档、桌面端安装和旧包迁移步骤。
 
 ## 研究流程
 
@@ -103,7 +103,7 @@ flowchart LR
 
 </details>
 
-已发布的预发布版使用 npm `next`；npm `latest` 当前解析为 `0.2.2-rc.5`，即适配 DSH `0.2.2-rc.5` 的版本。下方命令固定到与 DSH 匹配的精确版本。如需安装本地构建，请在本仓库运行 `pnpm install --frozen-lockfile`、`pnpm pack --pack-destination .artifacts`，再用 `dsh plugin --profile web add /绝对路径/插件归档.tgz` 安装。
+已发布的预发布版使用 npm `next`；npm `latest` 当前也解析为 `0.4.0-rc.1`，即适配 DSH `0.4.0-rc.1` 的版本。下方命令固定到与 DSH 匹配的精确版本。如需安装本地构建，请在本仓库运行 `pnpm install --frozen-lockfile`、`pnpm pack --pack-destination .artifacts`，再用 `dsh plugin --profile web add /绝对路径/插件归档.tgz` 安装。
 
 ## 常见问题
 

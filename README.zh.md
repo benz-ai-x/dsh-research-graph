@@ -75,7 +75,7 @@ DSH `0.2.3-alpha.3` 的真实界面（固定演示数据）。点击图片查看
 
 | 项目 | 说明 |
 | --- | --- |
-| 当前插件 | 适配 DSH `0.4.0-rc.1` 的 [0.4.0-rc.1](https://github.com/benz-ai-x/dsh-research-graph/releases/tag/v0.4.0-rc.1)（npm `next`）· 适配 DSH `0.2.2-rc.5` 的 [0.2.2-rc.5](https://github.com/benz-ai-x/dsh-research-graph/releases/tag/v0.2.2-rc.5)（npm `latest`） |
+| 当前插件 | 适配 DSH `0.4.0-rc.1` 的 [0.4.0-rc.1](https://github.com/benz-ai-x/dsh-research-graph/releases/tag/v0.4.0-rc.1)（npm `next` 与 `latest`） |
 | 适配宿主 | **所用插件版本对应的 DSH 版本**：`0.4.0-rc.1` 搭配 Node.js `^24.22.3 \|\| >=26.13.1`，或 `0.2.2-rc.5` 搭配 Node.js `>=24.9.0` · Web 与 Desktop |
 | 数据保存 | 研究数据与工作区文件夹保存在 DSH Host；视图偏好和工作位置保存在浏览器，主题排列需显式保存 |
 | 模型调用 | 浏览、手工留卡与导出不调用模型；AI 生成与新讨论按需调用 |
@@ -108,8 +108,8 @@ DSH `0.2.3-alpha.3` 的真实界面（固定演示数据）。点击图片查看
 每个插件版本只能在它所适配的 DSH 版本上运行。先用 `dsh --version` 确认宿主版本，停止正在运行的 `dsh web`，再确保 `dsh`、`pnpm` 均在 `PATH` 中并安装对应版本：
 
 ```sh
-# DSH 0.2.2-rc.5（npm `latest`）
-dsh plugin --profile web add @benz-ai-x/dsh-research-graph@0.2.2-rc.5
+# DSH 0.4.0-rc.1（npm `latest`）
+dsh plugin --profile web add @benz-ai-x/dsh-research-graph@0.4.0-rc.1
 dsh web
 ```
 
@@ -133,13 +133,13 @@ dsh web
 
 | 插件版本 | 要求的 DSH | 备注 |
 | --- | --- | --- |
-| `0.4.0-rc.1` | `0.4.0-rc.1` | 当前版本——适配 Workspace 环境、流式 Session 搜索、仅继承已落盘前缀的历史分支及扩展的工作区编辑器，要求 Node.js `^24.22.3 \|\| >=26.13.1`；npm `next` |
+| `0.4.0-rc.1` | `0.4.0-rc.1` | 当前版本——适配 Workspace 环境、流式 Session 搜索、仅继承已落盘前缀的历史分支及扩展的工作区编辑器，要求 Node.js `^24.22.3 \|\| >=26.13.1`；npm `next` 与 `latest` |
 | `0.3.0-alpha.1` | `0.3.0-alpha.1` | 上一版本——适配服务绑定的 Session Data 与异步 Session Projection，并支持 rewind 会话进入既有 Canvas 工作流，要求 Node.js `^24.22.3 \|\| >=26.13.1` |
 | `0.2.3-alpha.4.1` | `0.2.3-alpha.4` | 自带侧栏新增工作区级**归档所有会话**，要求 Node.js `^24.22.3 \|\| >=26.13.1` |
 | `0.2.3-alpha.3.1` | `0.2.3-alpha.3` | 新增项目、反馈与版本发布入口及真实界面演示，要求 Node.js `^24.22.3 \|\| >=26.13.1` |
 | `0.2.3-alpha.3` | `0.2.3-alpha.3` | 适配 React 19 与侧会话边界，要求 Node.js `^24.22.3 \|\| >=26.13.1` |
 | `0.2.3-alpha.2` | `0.2.3-alpha.2` | 退役插件自有会话备份/恢复，要求 Node.js `^24.22.3 \|\| >=26.13.1` |
-| `0.2.2-rc.5` | `0.2.2-rc.5` | 适配 DSH rc.5 并覆盖提供方拒答回归，要求 Node.js `>=24.9.0`；npm `latest` |
+| `0.2.2-rc.5` | `0.2.2-rc.5` | 适配 DSH rc.5 并覆盖提供方拒答回归，要求 Node.js `>=24.9.0` |
 | `0.2.2-rc.3.5` | `0.2.2-rc.3` | Host 目录联动的提炼模型选择，以及更丰富的知识卡片筛选、徽章和分组来源阅读，要求 Node.js `>=24.9.0` |
 | `0.2.2-rc.3.4` | `0.2.2-rc.3` | 审核选定会话的提炼结果并保留准确来源，要求 Node.js `>=24.9.0` |
 | `0.2.2-rc.3.3` | `0.2.2-rc.3` | 原生会话备份与按需恢复，文件名包含工作区且不覆盖现有会话，要求 Node.js `>=24.9.0` |
