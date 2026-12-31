@@ -2,7 +2,7 @@
 
 This record covers two pieces of work completed on 2026-12-31:
 
-1. **Research Graph adaptation to DSH `0.4.0-rc.2`** on branch `feat/dsh-0.4.0-rc.2` (PR #129). Plugin source code is unchanged; `package.json` moves the plugin version, exact `@deepseek-ai/dsh-llm` peer, and every direct `@deepseek-ai/dsh-*` dependency to `0.4.0-rc.2`, with `pnpm-lock.yaml` updated accordingly. This is a **local candidate only**: it is **not published to npm**, has no release tag or GitHub Release, and npm `next` and `latest` both remain `0.4.0-rc.1`.
+1. **Research Graph adaptation to DSH `0.4.0-rc.2`** — merged into `main` via PR #129 (regular merge commit `f9e761d6912e4bb507fe949b64b81ca288c4b94c` of reviewed head `ed40df340c09c111dfe55291429128df92dfa621`, whose Standards and Spec code-review axes both passed and whose Node 24, Node 26, and `Matching DSH release` CI jobs all passed; merge tree verified identical to `ed40df3`). Plugin source code is unchanged; `package.json` moves the plugin version, exact `@deepseek-ai/dsh-llm` peer, and every direct `@deepseek-ai/dsh-*` dependency to `0.4.0-rc.2`, with `pnpm-lock.yaml` updated accordingly. The package is **not published to npm**, has no release tag or GitHub Release, and npm `next` and `latest` both remain `0.4.0-rc.1`.
 2. **8010 production deployment upgrade from DSH `0.3.0-rc.4` to `0.4.0-rc.2`**, together with the private 24PA bundle, the four official profile plugins, and Research Graph (installed on 8010 from the local candidate archive). The deployment passed two isolated rehearsals, a joint quiesced cutover with automatic rollback protection, post-cutover ledger/session checks, and real-browser acceptance.
 
 ## Scope and method
