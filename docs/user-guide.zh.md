@@ -368,7 +368,7 @@ Viewed Session 的图范围身份变化时（例如目录变为具名工作区�
 <a id="enable-discussion-search"></a>
 ### 启用讨论搜索
 
-DSH `0.2.3-alpha.3`、`0.2.3-alpha.4`、`0.3.0-alpha.1`、`0.4.0-rc.1` 与 `0.4.0-rc.2` 默认关闭全文索引。若提示「全文索引尚未启用」，在当前 profile 的 `cordis.patch.yml` 中加入以下覆盖项（web profile 位于 `$DSH_HOME/profiles/web/cordis.patch.yml`）：
+DSH `0.2.3-alpha.3`、`0.2.3-alpha.4`、`0.3.0-alpha.1` 与 `0.4.0-rc.1` 默认关闭全文索引。若提示「全文索引尚未启用」，在当前 profile 的 `cordis.patch.yml` 中加入以下覆盖项（web profile 位于 `$DSH_HOME/profiles/web/cordis.patch.yml`）：
 
 ```yaml
 - id: session-query-sqlite
